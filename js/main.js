@@ -116,4 +116,7 @@ function kapiBekle() {
     if (/[?&]test/.test(location.search)) window.__o = { W, girdi, adim, ren, kam, K, kayit, son, basla, get durum() { return durum; }, ciz, menuKare, FP, ag, menu, E, get giris() { return giris; }, girisKare };
   } catch (e) { console.error(e); $('#yukle span').textContent = 'Açılamadı: ' + e.message; }
 })();
-if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {
+  const S = navigator.serviceWorker, eski = !!S.controller; S.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
+  if (eski) S.addEventListener('controllerchange', () => { if (durum !== 'oyun' && durum !== 'dur' && durum !== 'gecis' && !ag.bagli) location.reload(); }); // yeni sürüm indi
+}
