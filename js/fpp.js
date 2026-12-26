@@ -3,7 +3,6 @@ import * as T from 'three';
 import { W } from './dunya.js';
 import { PI, clamp, lerp, yumusa, aciFark, kayit, rnd } from './cekirdek.js';
 import { Asker, askerGeo } from './karakter.js';
-import { SILAH } from './silah.js';
 import { girdi as g } from './girdi.js';
 
 const OLCEK = .4, kay = new T.Vector3(), v = new T.Vector3(), q = new T.Quaternion(), m = new T.Matrix4(), m2 = new T.Matrix4(), bir = new T.Vector3(1, 1, 1), eu = new T.Euler(0, 0, 0, 'YXZ');
@@ -25,24 +24,24 @@ export const FP = {
   sil() { this.G?.removeFromParent(); this.A?.sil(); this.A = null; },
   sec(a) { this.ac = a; const o = W.oyuncu; document.body.classList.toggle('fp', a); if (o) { this.yaw = o.nisan; this.pit = 0; } if (!a) document.exitPointerLock?.(); W.gorunumDegisti?.(); },
   /** ekran pikseli kadar bakış */
-  bak(dx, dy, k = .0022) { const s = k * kayit.ayar.duy * lerp(1, this.dur ? .28 : .62, this.ads); this.yaw -= dx * s; this.pit = clamp(this.pit - dy * s, -1.25, 1.2); this.sx += dx * s; this.sy += dy * s; },
+  bak(dx, dy, k = .0022) { const s = k * kayit.ayar.duy * lerp(1, this.dur ? this.dur / 55 : .62, this.ads); this.yaw -= dx * s; this.pit = clamp(this.pit - dy * s, -1.25, 1.2); this.sx += dx * s; this.sy += dy * s; },
   /** oyuncunun gövdesi görünmez ama gölgesi düşer */
   govde(o) {
     const A = o.asker, gz = this.ac && !o.oldu; gorunmez ??= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); if (A.mesh.userData.gz !== gz) { A.mesh.userData.gz = gz; A.mesh.material = gz ? gorunmez : A.mal; } if (A.silah) { A.silah.userData.mal ??= A.silah.material; A.silah.material = gz ? gorunmez : A.silah.userData.mal; }
   },
   kamera(kam, dt) {
-    const o = W.oyuncu, S = SILAH[o.silah], hed = o.oldu ? .22 : o.boy * .905; this.y = lerp(this.y, hed, yumusa(o.oldu ? 5 : 14, dt)); this.dur = !!S.surgu; const ads = !o.oldu && o.dol <= 0 && o.at <= 0 && o.degis <= 0 && g.sabit ? 1 : 0; this.ads = lerp(this.ads, ads, yumusa(13, dt));
+    const o = W.oyuncu, S = o.sl, hed = o.oldu ? .22 : o.boy * .905; this.y = lerp(this.y, hed, yumusa(o.oldu ? 5 : 14, dt)); this.dur = S.durbun || 0; const ads = !o.oldu && o.dol <= 0 && o.at <= 0 && o.degis <= 0 && g.sabit ? 1 : 0; this.ads = lerp(this.ads, ads, yumusa(13, dt));
     const h = o.hizG || 0; this.sal += Math.min(h, 7) * dt * 1.75; const yz = o.kay > 0 ? 0 : Math.min(1, h / 5) * (1 - this.ads * .7), by = Math.abs(Math.sin(this.sal)) * .035 * yz, bx = Math.cos(this.sal) * .022 * yz; const sa = W.sarsinti * .022; W.sarsinti *= Math.exp(-dt * 7.5);
     // tepme bakışı kaldırır, sonra bir kısmı geri iner
     const dn = this.tY * (1 - Math.exp(-dt * 9)); this.tY -= dn; this.pit -= dn * .55; this.roll = lerp(this.roll, o.oldu ? .9 : o.kay > 0 ? .06 : 0, yumusa(6, dt)); this.sx *= Math.exp(-dt * 10); this.sy *= Math.exp(-dt * 10);
-    const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.kx = -c * bx; this.ky = this.y - by + .02; this.kz = s * bx; kam.position.set(o.x + this.kx, this.ky, o.z + this.kz); eu.set(this.pit + rnd(-sa, sa), this.yaw + PI + rnd(-sa, sa), this.roll + rnd(-sa, sa)); kam.quaternion.setFromEuler(eu); const f = lerp(kayit.ayar.fov ?? 62, this.dur ? 15 : 44, this.ads) + (o.kos ? 5 : 0); this.fov = lerp(this.fov ?? 62, f, yumusa(16, dt)); if (Math.abs(kam.fov - this.fov) > .02) { kam.fov = this.fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld();
+    const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.kx = -c * bx; this.ky = this.y - by + .02; this.kz = s * bx; kam.position.set(o.x + this.kx, this.ky, o.z + this.kz); eu.set(this.pit + rnd(-sa, sa), this.yaw + PI + rnd(-sa, sa), this.roll + rnd(-sa, sa)); kam.quaternion.setFromEuler(eu); const f = lerp(kayit.ayar.fov ?? 62, this.dur || 44, this.ads) + (o.kos ? 5 : 0); this.fov = lerp(this.fov ?? 62, f, yumusa(16, dt)); if (Math.abs(kam.fov - this.fov) > .02) { kam.fov = this.fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld();
     this.gorunum(kam, dt, o, S); this.govde(o);
   },
   /** ateş edildi: silah geri teper, bakış kalkar */
   tepti(S) { const k = 1 - this.ads * .35; this.tZ = Math.min(1.6, this.tZ + S.tep * .75); const d = S.tep * .0125 * k * (S.sac || S.surgu ? 2 : 1); this.pit = Math.min(1.2, this.pit + d); this.tY += d * .8; this.yaw += rnd(-1, 1) * S.tep * .0035 * k; if (this.A) this.A.tepme = 0; },
   gorunum(kam, dt, o, S) {
     const A = this.A; if (!A) return; const dur = this.dur && this.ads > .86; document.body.classList.toggle('durbun', dur); this.G.visible = !o.oldu && !dur; if (!this.G.visible) return;
-    if (this.ad !== o.silah) { this.ad = o.silah; A.silahTak(o.silah); A.silah.castShadow = false; this.cek = 1; const b = A.silah.geometry.boundingBox; this.ust = b.max.y; A.silah.receiveShadow = false; }
+    if (this.ad !== o.s) { this.ad = o.s; A.silahTak(o.silah, o.s.ek); A.silah.castShadow = false; this.cek = 1; const b = A.silah.geometry.boundingBox; this.ust = b.max.y; A.silah.receiveShadow = false; }
     this.cek = lerp(this.cek, 0, yumusa(9, dt)); this.tZ *= Math.exp(-dt * 15); const B = o.asker.ust, k = A.kisa ? 'tabDur' : 'atesDur', oz = o.dol > 0 || o.at > 0; if (oz && B.ad !== 'kos') { if (A.ust.ad !== B.ad || Math.abs(A.ust.t - B.t) > .25) A.ust.oyna(B.ad, { dongu: false, yeniden: true, gecis: .1, hiz: B.hiz, bas: B.t }); } else A.ust.oyna(k, { gecis: .16 });
     A.ik = o.asker.ik; A.kalca = A.nisan = 0; this.G.matrix.identity(); this.G.matrixWorld.identity(); A.guncel(dt);
     const kos = this.kosK = lerp(this.kosK || 0, o.kos && !oz ? 1 : 0, yumusa(9, dt)), a = this.ads * (1 - kos), y = Math.sin(this.sal * 2) * .006, x = Math.cos(this.sal) * .009, yz = Math.min(1, (o.hizG || 0) / 4) * (1 - a * .85), ne = Math.sin(W.t * 1.5) * .0016 * (1 - a * .6), kis = A.kisa ? 1 : 0;

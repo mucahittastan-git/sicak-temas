@@ -7,6 +7,7 @@ import { olumKlip, oluGuncel } from './oyuncu.js';
 import { TUR } from './dusman.js';
 import { ses } from './ses.js';
 import { ag } from './ag.js';
+import { coz } from './ekler.js';
 import * as T from 'three';
 const v = new T.Vector3(), S_ = ag.say;
 export const TURAD = Object.keys(TUR), SILAD = Object.keys(SILAH);
@@ -15,11 +16,11 @@ export const bayrak = o => (o.egik ? 1 : 0) | (o.kay > 0 ? 2 : 0) | (o.kos ? 4 :
 export class Kukla {
   constructor(o) { // {kim: oyuncu no | no: düşman no, tur, taraf, x, z, silah}
     Object.assign(this, { kukla: 1, tur: o.tur, T: TUR[o.tur] || { ad: 'Oyuncu', p: 150 }, taraf: o.taraf, kimlik: o.kim, no: o.no, ad: o.ad, x: o.x, z: o.z, gx: o.x, gz: o.z, vx: 0, vz: 0, nisan: 0, gn: 0, can: 100, canTam: 100, boy: 1.78, boyT: 1.78, r: o.tur === 'agir' || o.tur === 'patron' ? .36 : .3, seri: 0, isaret: 0, b: 0, adim: 0, sonAtes: -9, kay: 0, dol: 0, at: 0, durum: 'savas', gorT: 0, hizG: 0 });
-    this.asker = new Asker(TUR[o.tur] ? o.tur : 'operator', W.sahne); this.asker.kok.scale.setScalar(this.r > .31 ? 1.15 : 1.08); this.asker.kok.position.set(this.x, 0, this.z); this.tak(o.silah || 'karabina');
+    this.asker = new Asker(TUR[o.tur] ? o.tur : 'operator', W.sahne); this.asker.kok.scale.setScalar(this.r > .31 ? 1.15 : 1.08); this.asker.kok.position.set(this.x, 0, this.z); this.tak(o.silah || 'karabina', 0);
   }
-  tak(ad) { if (this.silah === ad || !SILAH[ad]) return; this.silah = ad; this.asker.silahTak(ad); }
+  tak(ad, ek = 0) { if (this.silah === ad && this.ek === ek || !SILAH[ad]) return; this.silah = ad; this.ek = ek; this.sus = coz(ad, ek).includes('susturucu'); this.asker.silahTak(ad, ek); }
   /** [x, z, nişan, bayrak, silah, can, eğim] */
-  durumAl(d) { const F = W.harita.f; this.gx = S_(d[0], -F.w / 2, F.w / 2, this.gx); this.gz = S_(d[1], -F.d / 2, F.d / 2, this.gz); this.gn = S_(d[2], -1e4, 1e4, this.gn); const b = d[3] | 0; if ((b & 2) && !(this.b & 2)) { this.asker.tumOyna('kay', { ust: 0, gir: 9, dongu: true }); ses.yer('kayma', this.x, this.z, .8); } if (!(b & 2) && this.b & 2) this.asker.tumBirak(6); if ((b & 16) && !(this.b & 16)) { const S = SILAH[this.silah]; this.asker.ust.oyna(this.asker.kisa ? 'tabDoldur' : 'doldur', { dongu: false, yeniden: true, hiz: klipSure('doldur') / (S.tek ? 1.6 : S.d) }); ses.yer('sarjorCik', this.x, this.z, .5); W.sonra(1, () => ses.yer('sarjorTak', this.x, this.z, .5)); } this.b = b; this.kay = b & 2 ? 1 : 0; this.egik = !!(b & 1); this.kos = !!(b & 4); this.dol = b & 16 ? 1 : 0; this.can = S_(d[5], 0, 1, 1) * this.canTam; this.tak(SILAD[d[4]]); this.sonDurum = W.t; if (uz(this.x, this.z, this.gx, this.gz) > 4) { this.x = this.gx; this.z = this.gz; } }
+  durumAl(d) { const F = W.harita.f; this.gx = S_(d[0], -F.w / 2, F.w / 2, this.gx); this.gz = S_(d[1], -F.d / 2, F.d / 2, this.gz); this.gn = S_(d[2], -1e4, 1e4, this.gn); const b = d[3] | 0; if ((b & 2) && !(this.b & 2)) { this.asker.tumOyna('kay', { ust: 0, gir: 9, dongu: true }); ses.yer('kayma', this.x, this.z, .8); } if (!(b & 2) && this.b & 2) this.asker.tumBirak(6); if ((b & 16) && !(this.b & 16)) { const S = SILAH[this.silah]; this.asker.ust.oyna(this.asker.kisa ? 'tabDoldur' : 'doldur', { dongu: false, yeniden: true, hiz: klipSure('doldur') / (S.tek ? 1.6 : S.d) }); ses.yer('sarjorCik', this.x, this.z, .5); W.sonra(1, () => ses.yer('sarjorTak', this.x, this.z, .5)); } this.b = b; this.kay = b & 2 ? 1 : 0; this.egik = !!(b & 1); this.kos = !!(b & 4); this.dol = b & 16 ? 1 : 0; this.can = S_(d[5], 0, 1, 1) * this.canTam; this.tak(SILAD[d[4]], this.kimlik === undefined ? 0 : S_(d[7], 0, 255, 0) | 0); this.sonDurum = W.t; if (uz(this.x, this.z, this.gx, this.gz) > 4) { this.x = this.gx; this.z = this.gz; } }
   duy() { } gordu() { }
   ates(m) { if (this.oldu) return; this.nisan = this.gn = S_(m.a, -1e4, 1e4); this.sonAtes = W.t; this.atisU = S_(m.u, 4, 16, 10); atisYap(this, this.nisan, S_(m.dy, -3, 3), S_(m.y, .3, 1.9, 1.3), SILAH[this.silah].sac ? .02 : .004); }
   bombaAt(m) { if (this.oldu) return; const F = W.harita.f, tx = S_(m.x, -F.w / 2, F.w / 2, this.x), tz = S_(m.z, -F.d / 2, F.d / 2, this.z); this.at = .5; this.nisan = this.gn = Math.atan2(tx - this.x, tz - this.z); this.asker.ust.oyna('bomba', { dongu: false, yeniden: true, gecis: .06, hiz: klipSure('bomba') / .6, bas: klipSure('bomba') * .4 }); this.asker.ik = 0; firlat(this, tx, tz, !!m.sis); }

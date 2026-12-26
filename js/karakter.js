@@ -3,7 +3,8 @@ import * as T from 'three';
 import { ASKERLER } from './veri/askerler.js';
 import { KLIPLER } from './veri/klipler.js';
 import { b64, clamp, lerp, yumusa, aciFark, PI } from './cekirdek.js';
-import { silahMesh, geoAc } from './modeller.js';
+import { geoAc } from './modeller.js';
+import { ekliMesh } from './ekler.js';
 
 const ISK = ASKERLER.iskelet, KEM = KLIPLER.kemik, NK = KEM.length, FPS = KLIPLER.fps;
 const ix = Object.fromEntries(ISK.map((b, i) => [b.ad, i])), ki = Object.fromEntries(KEM.map((n, i) => [n, i]));
@@ -128,8 +129,8 @@ export class Asker {
     this.silahKok = new T.Group(); this.silahKok.matrixAutoUpdate = false; this.kemik[ix.hand_r].add(this.silahKok); this.namlu = new T.Object3D(); this.lazer = new T.Object3D(); this.solEl = new T.Object3D(); this.kovanCik = new T.Object3D(); this.silahKok.add(this.namlu, this.lazer, this.solEl, this.kovanCik);
     sahne?.add(this.kok);
   }
-  silahTak(ad) {
-    if (this.silah) this.silahKok.remove(this.silah); this.silahAd = ad; const { mesh, d } = silahMesh(ad); this.silah = mesh; this.goz = d.goz; this.silahKok.add(mesh); this.kisa = KISA.has(ad);
+  silahTak(ad, ek = 0) {
+    if (this.silah) this.silahKok.remove(this.silah); this.silahAd = ad; const { mesh, d } = ekliMesh(ad, ek); this.silah = mesh; this.goz = d.goz; this.silahKok.add(mesh); this.kisa = KISA.has(ad);
     this.silahKok.matrix.copy(this.kisa ? EL.kisa : EL.uzun); this.namlu.position.set(0, .05, d.namlu); this.lazer.position.fromArray(d.lazer); this.solEl.position.fromArray(d.sol); this.kovanCik.position.fromArray(d.kovan);
   }
   /** duvar ya da siper arkasında kalan yerleri düz renk gösterir */

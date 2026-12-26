@@ -12,7 +12,7 @@ export const TUR = {
   kosucu: { ad: 'Baskıncı', can: 85, silah: 'pompali', h: 6, cesit: [['pompali', 6], ['mikro', 5, [6, 10]]], g: 17, kos: 5.6, seri: [1, 2], ara: [.9, 1.5], tepki: .4, mes: [2.5, 6], p: 120 },
   nisanci: { ad: 'Nişancı', can: 75, silah: 'keskin', h: 46, g: 28, kos: 3.8, seri: [1, 1], ara: [2, 3], tepki: .7, mes: [14, 24], lazer: 1.15, p: 180 },
   agir: { ad: 'Ağır', can: 330, silah: 'lmg', g: 19, kos: 2.7, seri: [14, 24], ara: [1.1, 1.8], tepki: .8, mes: [6, 13], zirh: .72, p: 260 },
-  patron: { ad: 'Kara Miralay', can: 1350, silah: 'lmg', h: 8, g: 24, kos: 4.3, seri: [12, 20], ara: [.8, 1.3], tepki: .45, mes: [6, 14], zirh: .85, bomba: 1, patron: 1, p: 1500 }
+  patron: { ad: 'Kara Miralay', can: 1150, silah: 'lmg', h: 8, g: 24, kos: 4.3, seri: [12, 20], ara: [.8, 1.3], tepki: .45, mes: [6, 14], zirh: .85, bomba: 1, patron: 1, p: 1500 }
 };
 /** bu düşmanın uğraştığı oyuncu: yaşayanların en yakını */
 const hedefSec = d => { let e = W.oyuncu, eu = e.oldu ? 1e6 : uz(d.x, d.z, e.x, e.z); for (const p of W.dost) { if (p.oldu) continue; const u = uz(d.x, d.z, p.x, p.z) + (d.H === p ? -2 : 0); if (u < eu) { eu = u; e = p; } } return e; };

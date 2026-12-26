@@ -3,20 +3,22 @@ import * as T from 'three';
 import { W } from './dunya.js';
 import { PI, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, titret, kayit } from './cekirdek.js';
 import { Asker, klipSure } from './karakter.js';
-import { SILAH, atisYap, firlat, silahDusur, dusenGuncel, ATIM } from './silah.js';
+import { atisYap, firlat, silahDusur, dusenGuncel, ATIM } from './silah.js';
 import { ses } from './ses.js';
+import { silahKur } from './ilerleme.js';
 import { girdi as g } from './girdi.js';
 const v = new T.Vector3();
 export class Oyuncu {
   constructor(x, z, silahlar) {
     this.taraf = 'oyuncu'; this.x = x; this.z = z; this.vx = this.vz = 0; this.can = 100; this.zirh = 50; this.boy = 1.78; this.r = .3; this.nisan = 0; this.asker = new Asker('operator', W.sahne); this.asker.kok.scale.setScalar(1.08);
-    this.S = silahlar.map(ad => ({ ad, mermi: SILAH[ad].s, yedek: SILAH[ad].y })); this.i = 0; this.asker.silahTak(this.S[0].ad); this.asker.kalca = this.nisan = PI * .75; this.bomba = 3; this.sis = 2; this.ates = 0; this.sac = 0; this.kay = 0; this.kayBek = 0; this.adim = 0; this.sonVur = -9; this.nisanli = 0; this.sabit = 0; this.dol = 0; this.sonAtes = -9; this.degis = 0; this.at = 0; this.stat = { atis: 0, isabet: 0, kafa: 0, oldurme: 0, hasar: 0 };
+    this.S = silahlar.map(silahKur); this.i = 0; this.asker.silahTak(this.S[0].ad, this.S[0].ek); this.asker.kalca = this.nisan = PI * .75; this.bomba = 3; this.sis = 2; this.ates = 0; this.sac = 0; this.kay = 0; this.kayBek = 0; this.adim = 0; this.sonVur = -9; this.nisanli = 0; this.sabit = 0; this.dol = 0; this.sonAtes = -9; this.degis = 0; this.at = 0; this.stat = { atis: 0, isabet: 0, kafa: 0, oldurme: 0, hasar: 0 };
   }
   get s() { return this.S[this.i]; } get silah() { return this.s.ad; }
+  /** eldeki silahın eklentili değerleri */ get sl() { return this.s.S; }
   siperde() { const F = W.harita.f, dx = Math.sin(this.nisan), dz = Math.cos(this.nisan); for (const a of [0, -.6, .6]) { const c = Math.cos(a), s = Math.sin(a), R = F.isin(this.x, .6, this.z, dx * c - dz * s, 0, dx * s + dz * c, 1.35); if (R && R.e.h < 1.35) return true; } return false; }
-  silahSec(i) { if (this.oldu || i === this.i || !this.S[i] || this.at > 0) return; this.dolIptal(); this.i = i; this.degis = .42; this.asker.silahTak(this.silah); ses.cal('kumas0', .6); this.seriK = 0; ses.cal(SILAH[this.silah].grup === 'tab' ? 'tabKur' : 'surgu', .5, { gecik: .12 }); }
+  silahSec(i) { if (this.oldu || i === this.i || !this.S[i] || this.at > 0) return; this.dolIptal(); this.i = i; this.degis = .42; this.asker.silahTak(this.silah, this.s.ek); ses.cal('kumas0', .6); this.seriK = 0; ses.cal(this.sl.grup === 'tab' ? 'tabKur' : 'surgu', .5, { gecik: .12 }); }
   dolIptal() { if (this.dol > 0) { this.dol = 0; this.asker.ik = 1; this.dolUst = null; } }
-  doldur() { const S = SILAH[this.silah], s = this.s; if (this.dol > 0 || s.mermi >= S.s || this.degis > 0 || this.at > 0 || this.oldu) return; if (!s.yedek) { ses.cal('bos', .6); return; } this.dol = this.dolSure = S.tek ? S.d : S.d; this.dolAdim = 0; this.dolUst = 'doldur'; this.ustOyna(this.asker.kisa ? 'tabDoldur' : 'doldur', S.tek ? 1.6 : S.d); }
+  doldur() { const S = this.sl, s = this.s; if (this.dol > 0 || s.mermi >= S.s || this.degis > 0 || this.at > 0 || this.oldu) return; if (!s.yedek) { ses.cal('bos', .6); return; } this.dol = this.dolSure = S.tek ? S.d : S.d; this.dolAdim = 0; this.dolUst = 'doldur'; this.ustOyna(this.asker.kisa ? 'tabDoldur' : 'doldur', S.tek ? 1.6 : S.d); }
   ustOyna(ad, sure) { this.asker.ust.oyna(ad, { dongu: false, yeniden: true, gecis: .1, hiz: klipSure(ad) / sure }); }
   kayBasla() {
     if (this.kay > 0 || this.kayBek > 0 || this.oldu) return; let dx = this.vx, dz = this.vz, h = Math.hypot(dx, dz); if (g.mx || g.mz) { dx = g.mx; dz = g.mz; h = Math.hypot(dx, dz); } if (h < .1) { dx = Math.sin(this.nisan); dz = Math.cos(this.nisan); h = 1; } this.kdx = dx / h; this.kdz = dz / h; this.kay = this.kaySure = .82; this.kayHiz = 9.2; this.kayIz = 0; this.kayT = 0; this.egik = false; this.asker.tumOyna('kay', { ust: 0, gir: 9, dongu: true }); this.sonKay = W.t; ses.cal('kayma', .95, { hiz: 1.05 }); ses.cal('kumas0', .5); W.gurultu(this.x, this.z, 6, this); this.stat.kay = (this.stat.kay || 0) + 1;
@@ -29,7 +31,7 @@ export class Oyuncu {
   kanla(o) { const A = this.asker; v.set(o.x - o.dx * .12, clamp(o.y, .3, 1.7), o.z - o.dz * .12); A.kok.worldToLocal(v); A.kanEkle(v, rnd(.09, .15)); }
   ol(o) { this.can = 0; this.oldu = W.t || .01; this.dolIptal(); this.sonO = o; const A = this.asker; if (this.kay > 0) this.kay = 0; olumKlip(this, o); ses.cal('olum' + (Math.random() * 4 | 0), .9); W.oyuncuOldu?.(o); }
   guncel(dt) {
-    const A = this.asker, S = SILAH[this.silah], F = W.harita.f, fp = W.fp.ac, dk = g.dokun && !fp; if (this.oldu) return oluGuncel(this, dt);
+    const A = this.asker, S = this.sl, F = W.harita.f, fp = W.fp.ac, dk = g.dokun && !fp; if (this.oldu) return oluGuncel(this, dt);
     this.kayBek -= dt; this.degis -= dt; this.sac *= Math.exp(-dt * 6); if (g.kay) { g.kay = false; this.kayBasla(); }
     // nişan
     const nisanVar = g.nisanVar; let hed = this.nisan, kilit = null; if (nisanVar) hed = g.nisan; else if (Math.hypot(g.mx, g.mz) > .2 && W.t - this.sonAtes > .5) hed = Math.atan2(g.mx, g.mz);
