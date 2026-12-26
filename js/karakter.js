@@ -11,6 +11,14 @@ const HAR = KEM.map(n => ix[n]), ALT = KEM.map(n => /^(root|pelvis|thigh|calf|fo
 const IBM = ISK.map(b => new T.Matrix4().fromArray(b.ibm));
 const KLIP = {};
 for (const [ad, k] of Object.entries(KLIPLER.klip)) KLIP[ad] = { n: k.n, hiz: k.hiz, sure: (k.n - 1) / FPS, q: new Int16Array(b64(k.q).buffer), p: new Int16Array(b64(k.p).buffer) };
+{ // nişan duruşunun kaynağı ateş klibi: içindeki tepmeler silahı sürekli sarsıyordu. Yalnız ilk karesi kullanılır, tepme atışta ayrıca verilir
+  const k = KLIP.atesDur; for (let i = 1; i < k.n; i++) { k.q.copyWithin(i * NK * 4, 0, NK * 4); k.p.copyWithin(i * 6, 0, 6); }
+}
+// döngünün son kareleri ilk kareye yumuşakça bağlanır ki başa dönerken sıçramasın
+for (const ad of ['tasi', 'tabDur', 'cokDur', 'nobet']) {
+  const { n, q, p } = KLIP[ad], m = Math.min(n - 1, 30), w = NK * 4;
+  for (let i = n - 1 - m; i < n; i++) { const x = (i - (n - 1 - m)) / m, a = x * x * (3 - 2 * x); for (let o = 0; o < w; o += 4) { let s = 0; for (let j = 0; j < 4; j++) s += q[o + j] * q[i * w + o + j]; s = s < 0 ? -1 : 1; let l = 0; const v = [0, 1, 2, 3].map(j => { const c = q[i * w + o + j] * s * (1 - a) + q[o + j] * a; l += c * c; return c; }); l = 32767 / Math.sqrt(l); for (let j = 0; j < 4; j++) q[i * w + o + j] = v[j] * l; } for (let j = 0; j < 6; j++) p[i * 6 + j] = lerp(p[i * 6 + j], p[j], a); }
+}
 export const klipSure = ad => KLIP[ad].sure;
 
 const geo = {}; export const askerGeo = ad => geo[ad] ??= sade(geoAc(ASKERLER[ad]));
@@ -135,7 +143,7 @@ export class Asker {
   hareket(vx, vz, nisan, { kos = false, egik = false, dt }) {
     const h = Math.hypot(vx, vz), on = this.kisa ? 'tabDur' : 'atesDur'; this.nisan = nisan; let klip, hedef = nisan, oran = 1, adim = 1;
     // hızlanma ve fren yönüne hafif yatış
-    const iv = yumusa(9, dt); this.ax = lerp(this.ax || 0, dt ? (vx - (this.ovx ?? vx)) / dt : 0, iv); this.az = lerp(this.az || 0, dt ? (vz - (this.ovz ?? vz)) / dt : 0, iv); this.ovx = vx; this.ovz = vz;
+    const iv = yumusa(7, dt), iD = (a, b) => dt ? clamp((a - (b ?? a)) / dt, -26, 26) : 0; this.ax = lerp(this.ax || 0, iD(vx, this.ovx), iv); this.az = lerp(this.az || 0, iD(vz, this.ovz), iv); // sınır: duvara değince ya da kare atlayınca gövde tek karede savrulmasın this.ovx = vx; this.ovz = vz;
     if (h < .25) {
       const f = aciFark(this.kalca, nisan); hedef = Math.abs(f) > .9 || this.donuyor ? nisan : this.kalca; this.donuyor = Math.abs(f) > .12 && (this.donuyor || Math.abs(f) > .9);
       if (this.donuyor) { klip = egik ? 'cokYuru' : 'yuru'; oran = 1.25; adim = .35; } else klip = egik ? 'cokDur' : on;
@@ -160,6 +168,7 @@ export class Asker {
     const kp = ki.pelvis * 4, ks = ki.spine_01 * 4;
     q0.fromArray(U.Q, 0).multiply(q1.fromArray(U.Q, kp)).multiply(q1.fromArray(U.Q, ks)); // üst klibin omurgası
     let don = aciFark(this.kalca, this.nisan); don = clamp(don, -2.1, 2.1); q2.setFromAxisAngle(YU, don); q0.premultiply(q2);
+    if (tg < .5) { this.nefes = ((this.nefes ?? Math.random() * 6) + dt * 1.7) % (PI * 2); q2.setFromAxisAngle(v0.set(Math.cos(don), 0, -Math.sin(don)), Math.sin(this.nefes) * .0045); q0.premultiply(q2); }
     if (this.egil || this.tepme) { q2.setFromAxisAngle(v0.set(Math.cos(don), 0, -Math.sin(don)), this.egil - this.tepme * .09); q0.premultiply(q2); }
     q1.fromArray(A.Q, 0).multiply(q3.fromArray(A.Q, kp)).invert(); K[ix.spine_01].quaternion.copy(q1.multiply(q0));
     if (tg > 0) { const Q = this.tum.Q, P = this.tum.P; for (let b = 0; b < NK; b++) { if (!ALT[b] && !this.tumUst) continue; const k = K[HAR[b]]; k.quaternion.slerp(q0.fromArray(Q, b * 4), tg); } K[0].position.lerp(v0.fromArray(P, 0), tg); K[1].position.lerp(v0.fromArray(P, 3), tg);
