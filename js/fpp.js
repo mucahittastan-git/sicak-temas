@@ -17,6 +17,7 @@ function kolGeo() {
 }
 export const FP = {
   ac: false, yaw: 0, pit: 0, y: 1.6, ads: 0, tY: 0, tZ: 0, sal: 0, sx: 0, sy: 0, roll: 0, geri: 0,
+  kx: 0, ky: 1.6, kz: 0,
   kur() { // yeni oyuncu için kolları hazırla
     this.sil(); const A = this.A = new Asker('operator', null, kolGeo(), true); A.mesh.castShadow = false; this.G = new T.Group(); this.G.matrixAutoUpdate = false; this.G.add(A.kok); W.sahne.add(this.G); this.G.visible = false; this.ad = null; this.pit = 0; this.ads = 0; this.tY = this.tZ = this.roll = 0;
     for (const k of ['atesDur', 'tabDur']) if (!R0[k]) { A.silahTak(k === 'tabDur' ? 'tabanca' : 'karabina'); A.ust.oyna(k, { gecis: 0, yeniden: true }); A.ust.g = 1; A.ust.guncel(0); A.guncel(0); R0[k] = A.silahKok.matrixWorld.clone().invert(); }
@@ -34,7 +35,7 @@ export const FP = {
     const h = o.hizG || 0; this.sal += Math.min(h, 7) * dt * 1.75; const yz = o.kay > 0 ? 0 : Math.min(1, h / 5) * (1 - this.ads * .7), by = Math.abs(Math.sin(this.sal)) * .035 * yz, bx = Math.cos(this.sal) * .022 * yz; const sa = W.sarsinti * .022; W.sarsinti *= Math.exp(-dt * 7.5);
     // tepme bakışı kaldırır, sonra bir kısmı geri iner
     const dn = this.tY * (1 - Math.exp(-dt * 9)); this.tY -= dn; this.pit -= dn * .55; this.roll = lerp(this.roll, o.oldu ? .9 : o.kay > 0 ? .06 : 0, yumusa(6, dt)); this.sx *= Math.exp(-dt * 10); this.sy *= Math.exp(-dt * 10);
-    const c = Math.cos(this.yaw), s = Math.sin(this.yaw); kam.position.set(o.x - c * bx, this.y - by + .02, o.z + s * bx); eu.set(this.pit + rnd(-sa, sa), this.yaw + PI + rnd(-sa, sa), this.roll + rnd(-sa, sa)); kam.quaternion.setFromEuler(eu); const f = lerp(kayit.ayar.fov ?? 62, this.dur ? 15 : 44, this.ads) + (o.kos ? 5 : 0); this.fov = lerp(this.fov ?? 62, f, yumusa(16, dt)); if (Math.abs(kam.fov - this.fov) > .02) { kam.fov = this.fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld();
+    const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.kx = -c * bx; this.ky = this.y - by + .02; this.kz = s * bx; kam.position.set(o.x + this.kx, this.ky, o.z + this.kz); eu.set(this.pit + rnd(-sa, sa), this.yaw + PI + rnd(-sa, sa), this.roll + rnd(-sa, sa)); kam.quaternion.setFromEuler(eu); const f = lerp(kayit.ayar.fov ?? 62, this.dur ? 15 : 44, this.ads) + (o.kos ? 5 : 0); this.fov = lerp(this.fov ?? 62, f, yumusa(16, dt)); if (Math.abs(kam.fov - this.fov) > .02) { kam.fov = this.fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld();
     this.gorunum(kam, dt, o, S); this.govde(o);
   },
   /** ateş edildi: silah geri teper, bakış kalkar */
