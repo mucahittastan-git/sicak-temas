@@ -4,7 +4,7 @@ import { ASKERLER } from './veri/askerler.js';
 import { KLIPLER } from './veri/klipler.js';
 import { b64, clamp, lerp, yumusa, aciFark, PI } from './cekirdek.js';
 import { geoAc } from './modeller.js';
-import { ekliMesh } from './ekler.js';
+import { ekliMesh, parcaMesh } from './ekler.js';
 
 const ISK = ASKERLER.iskelet, KEM = KLIPLER.kemik, NK = KEM.length, FPS = KLIPLER.fps;
 const ix = Object.fromEntries(ISK.map((b, i) => [b.ad, i])), ki = Object.fromEntries(KEM.map((n, i) => [n, i]));
@@ -65,7 +65,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.004,.004),kan*.93);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.46,.9,kumas),.32,kan);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.9,.35,.25)*uFlas+diffuseColor.rgb*.16+vec3(.075,.075,.1)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);');
   };
-  m.defines = { ...m.defines, KAM: elde ? '2.6' : '1.', DOK: elde ? '5200.' : '1500.', DOG: elde ? '.22' : '1.' }; if (!LOD.uzak) m.defines.DETAY = 1; m.customProgramCacheKey = () => 'asker'; return m;
+  m.defines = { ...m.defines, KAM: elde ? '2.6' : '1.', DOK: elde ? '5200.' : '1500.', DOG: elde ? '0.' : '1.' }; if (!LOD.uzak) m.defines.DETAY = 1; m.customProgramCacheKey = () => 'asker'; return m;
 }
 
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), m0 = new T.Matrix4(), YU = new T.Vector3(0, 1, 0), XU = new T.Vector3(1, 0, 0);
@@ -133,6 +133,16 @@ export class Asker {
     if (this.silah) this.silahKok.remove(this.silah); this.silahAd = ad; const { mesh, d } = ekliMesh(ad, ek); this.silah = mesh; this.goz = d.goz; this.silahKok.add(mesh); this.kisa = KISA.has(ad);
     this.silahKok.matrix.copy(this.kisa ? EL.kisa : EL.uzun); this.namlu.position.set(0, .05, d.namlu); this.lazer.position.fromArray(d.lazer); this.solEl.position.fromArray(d.sol); this.kovanCik.position.fromArray(d.kovan);
   }
+  /** sol elde kalkan. kalkanAcik 0: önünü kapatır, 1: ateş için yana açık, 2: indirilmiş */
+  kalkanTak() { this.kalkan = parcaMesh('kalkan'); this.kalkanAcik = this.kalkanA = 0; this.kok.add(this.kalkan); }
+  kalkanTut(dt) {
+    const K = this.kemik, k = this.kalkan, a = this.kalkanA = lerp(this.kalkanA, this.kalkanAcik, yumusa(13, dt)), y = Math.min(a, 1), i = Math.max(0, a - 1), eg = K[ix.spine_03].getWorldPosition(v0).y / this.kok.scale.y - 1.2, f = aciFark(this.kalca, this.nisan);
+    v1.set(lerp(.05, .4, y), 1.2 + eg, lerp(.47, .27, y)).applyAxisAngle(YU, f); const H = K[ix.hand_l]; if (i) v1.lerp(this.kok.worldToLocal(H.getWorldPosition(v2)).add(v3.set(.05, -.12, .06).applyAxisAngle(YU, f)), i); k.position.copy(v1); k.rotation.set(i * .35, f + lerp(0, .95, y) + i * .3, i * .25, 'YXZ'); k.updateMatrixWorld(true);
+    if (i < .5) ikiKemik(K[ix.upperarm_l], K[ix.lowerarm_l], H, k.localToWorld(v0.set(0, -.03, -.14)));
+    if (y < .98) { // tabanca kalkanın kenarından bakar
+      const R = K[ix.hand_r]; R.getWorldQuaternion(qA); R.getWorldPosition(v3); const p = this.kok.localToWorld(v0.set(-.27, 1.24 + eg, .3).applyAxisAngle(YU, f)).lerp(v3, y); ikiKemik(K[ix.upperarm_r], K[ix.lowerarm_r], R, p); R.parent.getWorldQuaternion(q3); R.quaternion.copy(q3.invert().multiply(qA)); R.updateMatrixWorld(true);
+    }
+  }
   /** duvar ya da siper arkasında kalan yerleri düz renk gösterir */
   siluet(v) {
     if (v && !this.sl) { const s = this.sl = new T.SkinnedMesh(this.mesh.geometry, SIL); s.bind(this.mesh.skeleton, new T.Matrix4()); s.frustumCulled = false; s.renderOrder = .5; s.onBeforeRender = (r, S, c, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }; this.kok.add(s); } if (this.sl) this.sl.visible = v;
@@ -178,7 +188,7 @@ export class Asker {
     this.silahKok.matrix.copy(this.kisa ? EL.kisa : EL.uzun); if (this.tepme > .01) this.silahKok.matrix.multiply(m0.makeTranslation(0, this.tepme * .006, -this.tepme * .045));
     this.kok.updateMatrixWorld(true);
     if (tg < .3 && Math.abs((this.adimB ?? 1) - 1) > .04) this.adimUzat();
-    if (this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
+    if (this.kalkan) this.kalkanTut(dt); else if (this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
   }
   /** adım boyunu gerçek hıza uydurur: ayak basarken yerde kaymaz */
   adimUzat() {

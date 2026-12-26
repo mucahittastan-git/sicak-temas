@@ -10,6 +10,7 @@ import { Efekt } from './efekt.js';
 import { Asker } from './karakter.js';
 import { Oyuncu } from './oyuncu.js';
 import { bombaGuncel, ATIM } from './silah.js';
+import { alevGuncel, alevKur, ALEV_R } from './alev.js';
 import { girdi, kur, oku, sifirla } from './girdi.js';
 import { GOREV, acikMi, takim } from './gorev.js';
 import './dusman.js';
@@ -22,17 +23,22 @@ import { Giris, SAHNE, menuKam } from './giris.js';
 import { hud, menu } from './arayuz.js';
 import { tonKur, cevreKur, Parlama } from './isik.js';
 import { LOD } from './karakter.js';
+import { TUR } from './dusman.js';
+import { parcaMesh } from './ekler.js';
 
 // mp: çizilecek en çok milyon nokta. Retina ekranda tam çözünürlük (7-8 milyon) ekran kartını boğuyordu
 const KAL = { dusuk: { dpr: 1, golge: 1024, lamba: 1, en: 7, dusuk: 1 }, orta: { dpr: 1.6, mp: 2.6, golge: 2048, lamba: 2, en: 9, cevre: 1 }, yuksek: { dpr: 2, mp: 5, golge: 3072, lamba: 3, en: 11, cevre: 1, parla: 1 }, masa: { dpr: 2, mp: 2.8, golge: 2048, lamba: 3, en: 11, cevre: 1, parla: 1 } };
 const mobil = matchMedia('(pointer:coarse)').matches; const kalSec = () => KAL[kayit.ayar.q] ? kayit.ayar.q : mobil && (navigator.hardwareConcurrency || 4) < 6 ? 'dusuk' : mobil || zayif ? 'orta' : 'masa'; let zayif = false; // en düşük çözünürlükte bile yavaş kalan bilgisayar
 let kalAd = kalSec(), kal = W.kal = KAL[kalAd], ren, kam, sahne, durum = 'yukle', w, h, dpr, menuA, sonG = 0, par = null; const yuk = (f, t) => { $('#yukle u').style.width = f * 100 + '%'; if (t) $('#yukle span').textContent = t; };
 const ciz = () => { if (kal.parla && par) par.ciz(sahne, kam); else ren.render(sahne, kam); };
+let isindi = 0;
 /** görünmeyen efektler dahil bütün gölgelendiricileri önceden derler; yoksa ilk atışta, patlamada oyun takılır */
 async function isit() {
-  const g = new T.Group(); for (const [ad, mal] of [['bomba', metalMal], ['bomba', esyaMal]]) { const m = new T.Mesh(esyaGeo(ad), mal); m.castShadow = m.receiveShadow = true; g.add(m); } g.position.copy(kam.position); sahne.add(g);
+  const g = new T.Group(); for (const [ad, mal] of [['bomba', metalMal], ['bomba', esyaMal]]) { const m = new T.Mesh(esyaGeo(ad), mal); m.castShadow = m.receiveShadow = true; g.add(m); } for (const p of ['kalkan', 'molotof']) g.add(parcaMesh(p));
+  const an = isindi ? [] : Object.keys(TUR).map(t => { const a = new Asker(t, g); a.siluet(true); return a; }); isindi = 1; // düşman modelleri görev ortasında değil burada açılır
+  g.position.copy(kam.position); sahne.add(g);
   ren.setRenderTarget(kal.parla && par ? par.A : null); try { await ren.compileAsync(sahne, kam); } catch { } ren.setRenderTarget(null);
-  const L = []; sahne.traverse(o => { L.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); ciz(); for (const [o, v, f] of L) { o.visible = v; o.frustumCulled = f; } g.removeFromParent(); ciz();
+  const L = []; sahne.traverse(o => { L.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); ciz(); for (const [o, v, f] of L) { o.visible = v; o.frustumCulled = f; } g.removeFromParent(); for (const a of an) a.sil(); ciz();
 }
 const cevre = () => { LOD.uzak = !!kal.dusuk; const H = W.harita; if (!H) return; sahne.environment = kal.cevre ? cevreKur(ren, H.isikAd, H.I) : null; sahne.environmentIntensity = .62; H.gok.intensity = H.I.o * (kal.cevre ? .85 : 1.25); };
 function boyut() { ekran.olc(); w = ekran.w; h = ekran.h; const enC = Math.min(devicePixelRatio || 1, kal.dpr, Math.sqrt((kal.mp ?? 99) * 1e6 / (w * h))) * (W.olc ?? 1); dpr = enC; ren.setPixelRatio(dpr); ren.setSize(w, h, false); if (kal.parla) { (par ??= new Parlama(ren)).boyut(w * dpr, h * dpr); } kam.aspect = w / h; kam.updateProjectionMatrix(); document.documentElement.style.setProperty('--k', kayit.ayar.olcek * clamp(h / 390, .82, 1.32)); }
@@ -47,7 +53,7 @@ let onz, uyariH = [], lazer, lazerN; function yardimcilar() {
 }
 function yardimGuncel() {
   const o = W.oyuncu, p = girdi.onizle; onz.g.visible = onz.n.visible = !!p && !o.oldu; if (p && !o.oldu) { const c = p.iptal ? 0x888888 : p.sis ? 0xdfe6ee : 0xff8a2a, r = p.sis ? 3.4 : 4.2; onz.g.position.set(p.x, 0, p.z); onz.g.scale.set(r, 1, r); onz.a.material.color.set(c); onz.i.material.color.set(c); const d = uz(o.x, o.z, p.x, p.z), t = clamp(.45 + d * .05, .5, 1.2), vy = (7 * t * t - 1.7) / t; for (let i = 0; i < 18; i++) { const f = (i + .5) / 18, s = f * t; onz.O.position.set(lerp(o.x, p.x, f), Math.max(.05, 1.7 + vy * s - 7 * s * s), lerp(o.z, p.z, f)); onz.O.updateMatrix(); onz.n.setMatrixAt(i, onz.O.matrix); } onz.n.instanceMatrix.needsUpdate = true; }
-  let k = 0; for (const b of W.bomba) { if (b.sis || k >= 5) continue; const m = uyariH[k++], kal = b.fit - b.t; m.visible = true; m.position.set(b.y > .3 ? b.tx : b.x, .04, b.y > .3 ? b.tz : b.z); m.scale.set(4.4, 1, 4.4); m.material.opacity = .35 + .5 * Math.abs(Math.sin(kal * 9)); } for (; k < 5; k++) uyariH[k].visible = false;
+  let k = 0; for (const b of W.bomba) { if (b.sis === 1 || k >= 5) continue; const sise = b.sis === 2; const m = uyariH[k++], kal = sise ? b.t : b.fit - b.t; m.visible = true; m.position.set(b.y > .3 ? b.tx : b.x, .04, b.y > .3 ? b.tz : b.z); { const r = sise ? ALEV_R : 4.4; m.scale.set(r, 1, r); } m.material.opacity = .35 + .5 * Math.abs(Math.sin(kal * 9)); } for (; k < 5; k++) uyariH[k].visible = false;
   const ac = !FP.ac && kayit.ayar.lazer && !o.oldu && o.dol <= 0 && o.at <= 0 && !o.kos && (girdi.nisanVar || W.t - o.sonAtes < .5); lazer.visible = ac; const y = o.asker.lazer.getWorldPosition(lv); let l = 24; { const dx = Math.sin(o.nisan), dz = Math.cos(o.nisan), R = W.harita.f.isin(o.x, o.kay > 0 ? .75 : o.egik ? .82 : 1.32, o.z, dx, 0, dz, 24); if (R) l = R.t; let v = 0; for (const L of [W.dusman, W.hedef]) for (const d of L) { if (d.oldu || d.kapali) continue; const rx = d.x - o.x, rz = d.z - o.z, t = rx * dx + rz * dz; if (t > .3 && t < l && Math.abs(rx * dz - rz * dx) < .34) { l = t - .1; v = 1; } } W.nisanU = v ? l : Math.min(l, o.sl.sac ? 6 : o.sl.roket ? 10 : 9); const ex = o.x + dx * l, ez = o.z + dz * l; lazerN.visible = ac && l < 23.9; if (ac) { const L = uz(y.x, y.z, ex, ez); lazer.position.copy(y); lazer.rotation.y = Math.atan2(ex - y.x, ez - y.z); lazer.scale.z = Math.max(.1, L); lazerN.position.set(ex, y.y, ez); } }
 } const lv = new T.Vector3();
 // --- kamera
@@ -67,7 +73,7 @@ function kamera(dt) {
 }
 // --- görev akışı
 function sahneKur(ad, isik) {
-  for (const d of [...W.dusman, ...W.dost]) d.sil(); W.dost = []; W.ag = null; W.ekYok = 0; ust = false; for (const m of W.gec) { m.removeFromParent(); } for (const b of W.bomba) b.m.removeFromParent(); W.oyuncu?.sil(); W.oyuncu = null; W.alan = null; W.dusman = []; W.hedef = []; W.gec = []; W.esya = []; W.bomba = []; W.bekle = []; W.efekt?.temizle(); W.harita?.sil(); menuA?.sil(); menuA = null; W.t = 0; W.sarsinti = 0; W.bitti = false; W.olumsuz = false; W.kusatma = 0; W.yavas = 0; W.patronVur = null; W.puan = 0; W.oyuncuOldu = () => W.sonra(2.4, () => son(false, 'Vuruldun')); W.kaybet = t => { if (!W.bitti) son(false, t); }; W.kazan = () => { if (!W.bitti) { W.bitti = true; hud.duyuru('GÖREV TAMAM'); W.sonra(1.4, () => son(true)); } };
+  for (const d of [...W.dusman, ...W.dost]) d.sil(); W.dost = []; W.ag = null; W.ekYok = 0; ust = false; for (const m of W.gec) { m.removeFromParent(); } for (const b of W.bomba) b.m.removeFromParent(); W.oyuncu?.sil(); W.oyuncu = null; W.alan = null; W.dusman = []; W.hedef = []; W.gec = []; W.esya = []; W.bomba = []; W.alev = []; W.bekle = []; W.efekt?.temizle(); W.harita?.sil(); menuA?.sil(); menuA = null; W.t = 0; W.sarsinti = 0; W.bitti = false; W.olumsuz = false; W.kusatma = 0; W.yavas = 0; W.patronVur = null; W.puan = 0; W.oyuncuOldu = () => W.sonra(2.4, () => son(false, 'Vuruldun')); W.kaybet = t => { if (!W.bitti) son(false, t); }; W.kazan = () => { if (!W.bitti) { W.bitti = true; hud.duyuru('GÖREV TAMAM'); W.sonra(1.4, () => son(true)); } };
   const H = W.harita = HARITA[ad](kal, isik); sahne.add(H.g); H.gokM = gokKur(H.isikAd, H.I); H.g.add(H.gokM); H.cop.push(H.gokM.geometry, H.gokM.material); sahne.background = new T.Color(H.I.dis).multiplyScalar(.35); ren.toneMappingExposure = H.I.poz; cevre(); W.efekt.N.m.uniforms.isik.value.set(H.isikAd === 'gece' ? 0x8f98bd : H.isikAd === 'aksam' ? 0xffe9da : 0xffffff).multiplyScalar(H.isikAd === 'gece' ? .75 : .95); lazer.visible = lazerN.visible = onz.g.visible = onz.n.visible = false; for (const m of uyariH) m.visible = false;
 }
 async function anaMenu() {
@@ -96,7 +102,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 const fr = new T.Frustum(), pm = new T.Matrix4(), kure = new T.Sphere(new T.Vector3(), 1.6); const ev = new T.Vector3(); let son0 = 0, ort = 16, olT = 0, kareS = 0;
 export function adim(dt) {
   oku(); W.zaman(dt); W.yolHak = 2; const o = W.oyuncu; o.guncel(dt); if (uz(o.x, o.z, o.yx ?? 99, o.yz ?? 99) > 1.6) { o.yx = o.x; o.yz = o.z; o.yerT = W.t; }
-  kamera(dt); pm.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse.copy(kam.matrixWorld).invert()); fr.setFromProjectionMatrix(pm); for (const d of [...W.dusman]) { kure.center.set(d.x, .9, d.z); d.gorun = fr.intersectsSphere(kure); d.asker.kok.visible = d.gorun; ev.set(d.x, 1, d.z).applyMatrix4(pm); d.ekranda = d.gorun && Math.abs(ev.x) < .94 && Math.abs(ev.y) < .9; d.guncel(dt); } for (const d of [...W.dost]) d.guncel(dt); for (const t of W.hedef) t.guncel(dt); for (let i = W.esya.length; i--;) if (W.esya[i].guncel(dt)) W.esya.splice(i, 1); bombaGuncel(dt); if (durum !== 'oyun') return; if (!W.bitti) W.gorev.guncel(dt); { const u = FP.ac ? 9 : 0; W.harita.guncel(dt, o.x, o.z, FP.ac, o.x + Math.sin(FP.yaw) * u, o.z + Math.cos(FP.yaw) * u); } yardimGuncel(); W.efekt.dipGolge([o, ...W.dusman, ...W.dost]); W.efekt.guncel(dt, kam); hud.guncel(dt, kam, w, h);
+  kamera(dt); pm.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse.copy(kam.matrixWorld).invert()); fr.setFromProjectionMatrix(pm); for (const d of [...W.dusman]) { kure.center.set(d.x, .9, d.z); d.gorun = fr.intersectsSphere(kure); d.asker.kok.visible = d.gorun; ev.set(d.x, 1, d.z).applyMatrix4(pm); d.ekranda = d.gorun && Math.abs(ev.x) < .94 && Math.abs(ev.y) < .9; d.guncel(dt); } for (const d of [...W.dost]) d.guncel(dt); for (const t of W.hedef) t.guncel(dt); for (let i = W.esya.length; i--;) if (W.esya[i].guncel(dt)) W.esya.splice(i, 1); bombaGuncel(dt); alevGuncel(dt); if (durum !== 'oyun') return; if (!W.bitti) W.gorev.guncel(dt); { const u = FP.ac ? 9 : 0; W.harita.guncel(dt, o.x, o.z, FP.ac, o.x + Math.sin(FP.yaw) * u, o.z + Math.cos(FP.yaw) * u); } yardimGuncel(); W.efekt.dipGolge([o, ...W.dusman, ...W.dost]); W.efekt.guncel(dt, kam); hud.guncel(dt, kam, w, h);
 }
 /** yavaşsa çözünürlüğü tek adımda gereken yere indirir; aynı görevde yeniden aynı yere çıkıp takılma yapmaz */
 let tavan = 1; function olcek(ms) {
@@ -125,7 +131,7 @@ function kapiBekle() {
 (async () => {
   try {
     yuk(.1); ren = new T.WebGLRenderer({ canvas: $('#tuval'), antialias: kalAd === 'orta', powerPreference: 'high-performance' }); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.debug.checkShaderErrors = /[?&]test/.test(location.search); tonKur(ren); sahne = W.sahne = new T.Scene(); kam = W.kam = new T.PerspectiveCamera(36, 1, .5, 160); boyut(); addEventListener('resize', boyut); window.visualViewport?.addEventListener('resize', boyut); addEventListener('orientationchange', () => { boyut(); setTimeout(boyut, 250); setTimeout(boyut, 700); }); $('#tuval').addEventListener('webglcontextlost', e => { e.preventDefault(); if (durum === 'oyun') dur(); });
-    await Promise.all(['700 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '900 40px "Big Shoulders Stencil"'].map(f => document.fonts.load(f, 'AŞıİ'))); yuk(.4, 'Modeller'); await new Promise(r => setTimeout(r, 20)); W.efekt = new Efekt(sahne, kal.dusuk); yardimcilar(); kur(); $('#olcum').hidden = !kayit.ayar.olc; const i = GOREV.findIndex((g, i) => acikMi(i) && !kayit.gorev[g.id]); menu.sec(i < 0 ? 0 : i); await anaMenu(); yuk(.7, 'Dokular'); await dokularHazir(); await isit(); yuk(1); requestAnimationFrame(kare); setTimeout(() => { if (/[?&]test/.test(location.search) && !/[?&]giris/.test(location.search)) $('#yukle').classList.add('git'); else kapiBekle(); W.hazir = true; }, 120);
+    await Promise.all(['700 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '900 40px "Big Shoulders Stencil"'].map(f => document.fonts.load(f, 'AŞıİ'))); yuk(.4, 'Modeller'); await new Promise(r => setTimeout(r, 20)); W.efekt = new Efekt(sahne, kal.dusuk); alevKur(sahne); yardimcilar(); kur(); $('#olcum').hidden = !kayit.ayar.olc; const i = GOREV.findIndex((g, i) => acikMi(i) && !kayit.gorev[g.id]); menu.sec(i < 0 ? 0 : i); await anaMenu(); yuk(.7, 'Dokular'); await dokularHazir(); await isit(); yuk(1); requestAnimationFrame(kare); setTimeout(() => { if (/[?&]test/.test(location.search) && !/[?&]giris/.test(location.search)) $('#yukle').classList.add('git'); else kapiBekle(); W.hazir = true; }, 120);
     if (/[?&]test/.test(location.search)) window.__o = { W, girdi, adim, ren, kam, K, kayit, son, basla, get durum() { return durum; }, ciz, menuKare, FP, ag, menu, E, get giris() { return giris; }, girisKare };
   } catch (e) { console.error(e); $('#yukle span').textContent = 'Açılamadı: ' + e.message; }
 })();

@@ -4,6 +4,8 @@ import { W } from './dunya.js';
 import { PI, TAU, clamp, lerp, rnd, uz, titret, kayit } from './cekirdek.js';
 import { ses } from './ses.js';
 import { esyaGeo, metalMal } from './modeller.js';
+import { alevKoy } from './alev.js';
+import { parcaMesh } from './ekler.js';
 
 /** grup: doldurma sesi, seri: tek basışta atış, yuva 2: yan silah, tek: fişek fişek dolar
  * ar: atış arası sn, h: hasar, s: şarjör, y: yedek, d: doldurma sn, sp: saçılma (rad), tep: tepme */
@@ -51,10 +53,12 @@ export function patlat(x, z, g, h, kim, y = .3) {
 }
 // --- el bombaları
 export const ATIM = 15; const G = 14;
-export function firlat(k, tx, tz, sis) {
+/** sis: 0 el bombası, 1 sis, 2 yanan şişe */
+export function firlat(k, tx, tz, sis = 0) {
+  sis = +sis; const sise = sis === 2;
   if (W.ag && !k.kukla) W.ag.bomba(k, tx, tz, sis);
-  const x = k.x + Math.sin(k.nisan) * .4, z = k.z + Math.cos(k.nisan) * .4, y = 1.7, d = uz(x, z, tx, tz), sure = clamp(.45 + d * .05, .5, 1.2), m = new T.Mesh(esyaGeo(sis ? 'sisBomba' : 'bomba'), metalMal); m.castShadow = true; m.scale.setScalar(1.35); W.sahne.add(m);
-  W.bomba.push({ m, x, y, z, vx: (tx - x) / sure, vz: (tz - z) / sure, vy: (G * sure * sure / 2 - y + .08) / sure, t: 0, fit: sis ? 1.3 : k.taraf === 'oyuncu' ? sure + .55 : sure + 1.15, sis, kim: k, tx, tz, r: rnd(6), sek: 0 }); ses.yer('firlat', x, z, .7);
+  const x = k.x + Math.sin(k.nisan) * .4, z = k.z + Math.cos(k.nisan) * .4, y = 1.7, d = uz(x, z, tx, tz), sure = clamp(.45 + d * .05, .5, 1.2) + (sise ? .3 : 0), m = sise ? parcaMesh('molotof') : new T.Mesh(esyaGeo(sis ? 'sisBomba' : 'bomba'), metalMal); m.castShadow = true; m.scale.setScalar(1.35); W.sahne.add(m);
+  W.bomba.push({ m, x, y, z, vx: (tx - x) / sure, vz: (tz - z) / sure, vy: (G * sure * sure / 2 - y + .08) / sure, t: 0, fit: sise ? 4 : sis ? 1.3 : k.taraf === 'oyuncu' ? sure + .55 : sure + 1.15, sis, kim: k, tx, tz, r: rnd(6), sek: 0 }); ses.yer('firlat', x, z, .7);
 }
 /** bombaatar mermisi: nişan alınan uzaklığa yay çizer, değdiği yerde patlar */
 function bombaSur(k, a, y, b, h) {
@@ -64,13 +68,17 @@ function bombaSur(k, a, y, b, h) {
 function temasPatla(b, i, x, z) { b.m.removeFromParent(); W.bomba.splice(i, 1); patlat(x, z, .82, b.temas, b.kim, Math.max(.3, b.y)); }
 export function bombaGuncel(dt) {
   for (let i = W.bomba.length; i--;) { const b = W.bomba[i]; b.t += dt; const F = W.harita.f, h = Math.hypot(b.vx, b.vz), adim = h * dt;
-    if (b.temas) { const R = F.isin(b.x, Math.max(.06, b.y), b.z, b.vx / h, 0, b.vz / h, adim + .1); if (R) { temasPatla(b, i, b.x + b.vx / h * Math.max(0, R.t - .15), b.z + b.vz / h * Math.max(0, R.t - .15)); continue; } b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= G * dt; b.y += b.vy * dt; b.m.position.set(b.x, b.y, b.z); b.m.rotation.set(-Math.atan2(b.vy, h), b.yon, b.t * 20, 'YXZ'); if (Math.random() < .8) W.efekt.N.at(b.x, b.y, b.z, 0, .2, 0, { o: .5, s0: .08, s1: .3, k: Math.random() * 3 | 0, c: [.8, .78, .75], a: .35, d: 2 }); if (b.y < .08 || W.dusman.some(d => !d.oldu && b.y < d.boy + .1 && uz(d.x, d.z, b.x, b.z) < .55) || b.kim?.taraf === 'dusman' && !W.oyuncu.oldu && b.y < W.oyuncu.boy + .1 && uz(W.oyuncu.x, W.oyuncu.z, b.x, b.z) < .55 || W.hedef.some(d => !d.kapali && b.y < d.boy && uz(d.x, d.z, b.x, b.z) < .5)) temasPatla(b, i, b.x, b.z); continue; } if (h > .05) { const R = F.isin(b.x, Math.max(.06, b.y), b.z, b.vx / h, 0, b.vz / h, adim + .08); if (R && R.nx * b.vx + R.nz * b.vz < 0) { const k = 1.45 * (b.vx * R.nx + b.vz * R.nz); b.vx -= k * R.nx; b.vz -= k * R.nz; b.vx *= .6; b.vz *= .6; ses.yer('bombaSek' + (Math.random() * 2 | 0), b.x, b.z, .5); } }
+    if (b.temas) { const R = F.isin(b.x, Math.max(.06, b.y), b.z, b.vx / h, 0, b.vz / h, adim + .1); if (R) { temasPatla(b, i, b.x + b.vx / h * Math.max(0, R.t - .15), b.z + b.vz / h * Math.max(0, R.t - .15)); continue; } b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= G * dt; b.y += b.vy * dt; b.m.position.set(b.x, b.y, b.z); b.m.rotation.set(-Math.atan2(b.vy, h), b.yon, b.t * 20, 'YXZ'); if (Math.random() < .8) W.efekt.N.at(b.x, b.y, b.z, 0, .2, 0, { o: .5, s0: .08, s1: .3, k: Math.random() * 3 | 0, c: [.8, .78, .75], a: .35, d: 2 }); if (b.y < .08 || W.dusman.some(d => !d.oldu && b.y < d.boy + .1 && uz(d.x, d.z, b.x, b.z) < .55) || b.kim?.taraf === 'dusman' && !W.oyuncu.oldu && b.y < W.oyuncu.boy + .1 && uz(W.oyuncu.x, W.oyuncu.z, b.x, b.z) < .55 || W.hedef.some(d => !d.kapali && b.y < d.boy && uz(d.x, d.z, b.x, b.z) < .5)) temasPatla(b, i, b.x, b.z); continue; }
+    if (b.sis === 2) { const R = h > .05 && F.isin(b.x, Math.max(.06, b.y), b.z, b.vx / h, 0, b.vz / h, adim + .1), y = b.y + (b.vy - G * dt) * dt; if (R || y < .08) { b.m.removeFromParent(); W.bomba.splice(i, 1); alevKoy(b.x, b.z, b.kim); continue; } b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= G * dt; b.y = y; b.r += dt * 9; b.m.position.set(b.x, b.y, b.z); b.m.rotation.set(b.r, b.r * .3, 0); W.efekt.N.at(b.x, b.y + .08, b.z, 0, .5, 0, { o: .3, s0: .26, s1: .05, k: Math.random() * 3 | 0, c: [3, 1.35, .34], c1: [.8, .1, .02], a: .9 }); continue; }
+    if (h > .05) { const R = F.isin(b.x, Math.max(.06, b.y), b.z, b.vx / h, 0, b.vz / h, adim + .08); if (R && R.nx * b.vx + R.nz * b.vz < 0) { const k = 1.45 * (b.vx * R.nx + b.vz * R.nz); b.vx -= k * R.nx; b.vz -= k * R.nz; b.vx *= .6; b.vz *= .6; ses.yer('bombaSek' + (Math.random() * 2 | 0), b.x, b.z, .5); } }
     b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= G * dt; b.y += b.vy * dt; if (b.y < .07) { b.y = .07; if (b.vy < -1.2) ses.yer('bombaSek' + (b.sek++ % 2), b.x, b.z, .55); b.vy = b.vy < -1.2 ? -b.vy * .32 : 0; b.vx *= .55; b.vz *= .55; } b.r += h * dt * 3; b.m.position.set(b.x, b.y, b.z); b.m.rotation.set(b.r, b.r * .7, 0);
     if (b.t > b.fit) { b.m.removeFromParent(); W.bomba.splice(i, 1); if (b.sis) W.efekt.sisBas(b.x, b.z, F); else patlat(b.x, b.z, 1, 130, b.kim); } }
 }
 // --- ölünün elinden düşen silah
 export function silahDusur(k, vx, vz) {
-  const A = k.asker, s = A.silah; if (!s) return; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); A.silahKok.remove(s); A.silah = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen = { m: s, vx: vx + rnd(-.8, .8), vy: rnd(.6, 1.8), vz: vz + rnd(-.8, .8), w: new T.Vector3(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(0, rnd(TAU), PI / 2 * (rnd() < .5 ? 1 : -1), 'YXZ')) };
+  const A = k.asker, s = A.silah; if (A.kalkan) kalkanDus(k, vx, vz); if (!s) return; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); A.silahKok.remove(s); A.silah = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen = { m: s, vx: vx + rnd(-.8, .8), vy: rnd(.6, 1.8), vz: vz + rnd(-.8, .8), w: new T.Vector3(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(0, rnd(TAU), PI / 2 * (rnd() < .5 ? 1 : -1), 'YXZ')) };
 }
+/** ölen kalkanlının kalkanı yere yatar */
+function kalkanDus(k, vx, vz) { const A = k.asker, s = A.kalkan; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); s.removeFromParent(); A.kalkan = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen2 = { m: s, vx: vx + rnd(-.5, .5), vy: .6, vz: vz + rnd(-.5, .5), w: new T.Vector3(rnd(-2, 2), rnd(-1, 1), rnd(-2, 2)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(-PI / 2, rnd(TAU), 0, 'YXZ')) }; }
 const qd = new T.Quaternion(), vw = new T.Vector3();
 export function dusenGuncel(d, dt) { if (!d || d.dur > 1) return; const p = d.m.position; d.vy -= 11 * dt; p.x += d.vx * dt; p.z += d.vz * dt; p.y += d.vy * dt; const F = W.harita.f, [x, z] = F.it(p.x, p.z, .12); p.x = x; p.z = z; if (p.y <= .05) { p.y = .05; if (d.vy < -1.4) { ses.yer('metal' + (Math.random() * 3 | 0), p.x, p.z, .4); d.vy *= -.25; } else d.vy = 0; d.vx *= .82; d.vz *= .82; d.dur += dt * 2.2; d.m.quaternion.slerp(d.hedef, 1 - Math.exp(-14 * dt)); } else { const h = d.w.length() * dt; d.m.quaternion.premultiply(qd.setFromAxisAngle(vw.copy(d.w).normalize(), h)); } }

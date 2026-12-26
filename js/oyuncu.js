@@ -25,7 +25,7 @@ export class Oyuncu {
   }
   bombaAt(tx, tz, sis) { if (this.at > 0 || this.oldu || (sis ? this.sis : this.bomba) <= 0) return; this.dolIptal(); if (sis) this.sis--; else this.bomba--; const d = uz(this.x, this.z, tx, tz); if (d > ATIM) { tx = this.x + (tx - this.x) / d * ATIM; tz = this.z + (tz - this.z) / d * ATIM; } this.at = .75; this.atB = { tx, tz, sis }; this.nisan = Math.atan2(tx - this.x, tz - this.z); this.asker.ust.oyna('bomba', { dongu: false, yeniden: true, gecis: .08, hiz: klipSure('bomba') / .85 }); this.asker.ik = 0; ses.cal('pim', .7); }
   vur(h, o) {
-    if (this.oldu || W.bitti || W.t < this.koru) return; if (this.kay > 0 && !o.patlama) h *= .55; h *= W.zor ?? 1; this.sonVur = W.t; this.stat.hasar += h; const z = Math.min(this.zirh, h * .55); this.zirh -= z; this.can -= h - z; const A = this.asker; A.titre = Math.min(1, A.titre + .5); W.sars(.12 + h * .006); titret(o.patlama ? 90 : 35); ses.cal('et' + (Math.random() * 3 | 0), .7); if (rnd() < .5) ses.cal('aci' + (Math.random() * 4 | 0), .5); W.efekt.kan(o.x, o.y, o.z, o.dx, o.dz, .7, W.harita.f); if (kayit.ayar.kan) this.kanla(o); W.hud.hasar(o.kim && o.kim !== this ? Math.atan2(o.kim.x - this.x, o.kim.z - this.z) : Math.atan2(-o.dx, -o.dz), h);
+    if (this.oldu || W.bitti || W.t < this.koru) return; if (this.kay > 0 && !o.patlama && !o.ates) h *= .55; h *= W.zor ?? 1; this.sonVur = W.t; this.stat.hasar += h; const z = Math.min(this.zirh, h * .55); this.zirh -= z; this.can -= h - z; const A = this.asker; A.titre = Math.min(1, A.titre + .5); W.sars(.12 + h * .006); titret(o.patlama ? 90 : 35); if (!o.ates) ses.cal('et' + (Math.random() * 3 | 0), .7); if (rnd() < (o.ates ? .25 : .5)) ses.cal('aci' + (Math.random() * 4 | 0), .5); if (!o.ates) { W.efekt.kan(o.x, o.y, o.z, o.dx, o.dz, .7, W.harita.f); if (kayit.ayar.kan) this.kanla(o); } W.hud.hasar(o.kim && o.kim !== this ? Math.atan2(o.kim.x - this.x, o.kim.z - this.z) : Math.atan2(-o.dx, -o.dz), h);
     if (this.can <= 0) { if (W.olumsuz) { this.can = 60; return; } this.ol(o); }
   }
   kanla(o) { const A = this.asker; v.set(o.x - o.dx * .12, clamp(o.y, .3, 1.7), o.z - o.dz * .12); A.kok.worldToLocal(v); A.kanEkle(v, rnd(.09, .15)); }
@@ -77,7 +77,7 @@ export function olumKlip(k, o) {
 }
 const g0 = new T.Vector3();
 export function oluGuncel(k, dt) {
-  const A = k.asker, t = W.t - k.oldu; dusenGuncel(k.dusen, dt); if (t > k.olSure) { if (!k.golYok) { k.golYok = 1; if (kayit.ayar.kan) { A.kemikYer('spine_02', g0); W.efekt.L.gol(g0.x, g0.z, rnd(1.1, 1.7), 9); } } return; }
+  const A = k.asker, t = W.t - k.oldu; dusenGuncel(k.dusen, dt); dusenGuncel(k.dusen2, dt); if (t > k.olSure) { if (!k.golYok) { k.golYok = 1; if (kayit.ayar.kan) { A.kemikYer('spine_02', g0); W.efekt.L.gol(g0.x, g0.z, rnd(1.1, 1.7), 9); } } return; }
   const s = Math.exp(-dt * 3.2); k.vx *= s; k.vz *= s;[k.x, k.z] = W.harita.f.it(k.x + k.vx * dt, k.z + k.vz * dt, .3); A.kalca = aciYak(A.kalca, k.olKalca, yumusa(12, dt)); A.nisan = A.kalca; A.kok.position.set(k.x, 0, k.z); A.guncel(dt); A.kemikYer('spine_02', g0); if (!k.yere && g0.y < .42) { k.yere = 1; ses.yer('dusus' + (Math.random() * 3 | 0), k.x, k.z, .9); for (let i = 0; i < 5; i++) W.efekt.adimTozu(g0.x + rnd(-.4, .4), g0.z + rnd(-.4, .4), rnd(-2, 2), rnd(-2, 2)); if (kayit.ayar.kan) W.efekt.L.koy(2, g0.x, 0, g0.z, rnd(.9, 1.3), .9); }
   if (kayit.ayar.kan && !k.yere && rnd() < dt * 14) W.efekt.L.koy(7, g0.x + rnd(-.2, .2), 0, g0.z + rnd(-.2, .2), rnd(.06, .16), .95);
 }

@@ -55,6 +55,9 @@ function birlestir(ad, L, d) {
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 3, true)); g.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(I), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return { g, d: yeni };
 }
+const pg = {};
+/** silaha takılmayan parçalar: kalkan, yanan şişe */
+export const parcaMesh = ad => { const m = new T.Mesh(pg[ad] ??= geoAc(EKM[ad]), metalMal); m.castShadow = true; m.frustumCulled = false; m.renderOrder = 1; return m; };
 /** silahın modeli ve tutma noktaları; kod 0 ise düz silah */
 export function ekliMesh(ad, kod = 0) {
   const L = kod ? coz(ad, kod) : []; if (!L.length) return silahMesh(ad); const k = ad + kodla(L); let b = onb.get(k); if (!b) onb.set(k, b = birlestir(ad, L, MODEL.silah[ad]));
