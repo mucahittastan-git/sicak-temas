@@ -1,0 +1,42 @@
+// Dokunmatik çift çubuk, klavye, fare ve oyun kolu
+import { clamp, kayit, $, uz, ekran } from './cekirdek.js';
+import { W } from './dunya.js';
+import { ATIM } from './silah.js';
+export const girdi = { mx: 0, mz: 0, nisan: 0, nisanVar: false, ates: false, sabit: false, kos: false, egil: false, kay: false, dokun: false, fare: { x: 0, y: 0 }, onizle: null, nokta: { x: 0, z: 0 } };
+const g = girdi, tus = {}; let solP, sagP, bomP, solO, sagO; g.yerBul = () => null; g.dur = () => { }; g.acik = () => false;
+export function sifirla() { for (const k in tus) delete tus[k]; solP = sagP = bomP = undefined; Object.assign(g, { mx: 0, mz: 0, nisanVar: !g.dokun, ates: false, sabit: false, kos: false, egil: false, kay: false, bomba: null, onizle: null, etkilesim: false }); cubukSok('sol'); cubukSok('sag'); }
+const cubukSok = n => { const e = $('#c' + n); if (e) { e.classList.remove('var'); e.style.left = e.style.top = ''; e.firstElementChild.style.transform = ''; } };
+const dokunMod = d => { if (g.dokun === d) return; g.dokun = d; document.body.classList.toggle('dokun', d); dispatchEvent(new Event('resize')); if (!d) g.nisanVar = true; else g.nisanVar = false; };
+export function kur() {
+  const al = $('#dokunma'), R = () => 52 * kayit.ayar.olcek;
+  const it = (n, o, e) => { const r = R(), p = ekran.k(e), dx = p.x - o.x, dy = p.y - o.y, l = Math.hypot(dx, dy), k = l > r ? r / l : 1; $('#c' + n).firstElementChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; return [clamp(dx / r, -1.5, 1.5), clamp(dy / r, -1.5, 1.5), l / r]; };
+  al.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return; dokunMod(true); if (!g.acik()) return; e.preventDefault(); const p = ekran.k(e), sol = p.x < ekran.w * .45, n = sol ? 'sol' : 'sag'; if (sol ? solP !== undefined : sagP !== undefined) return; const o = p, c = $('#c' + n); c.classList.add('var'); c.style.left = o.x + 'px'; c.style.top = o.y + 'px'; if (sol) { solP = e.pointerId; solO = o; } else { sagP = e.pointerId; sagO = o; }
+  });
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { dokunMod(false); const p = ekran.k(e); g.fare.x = p.x; g.fare.y = p.y; return; }
+    if (e.pointerId === solP) { const [x, y, l] = it('sol', solO, e); if (l < .16) g.mx = g.mz = 0; else { const k = Math.min(1, l) / l; g.mx = x * k; g.mz = y * k; } if (l > 1.25) { const s = 1 - 1.25 / l, p = ekran.k(e); solO.x += (p.x - solO.x) * s; solO.y += (p.y - solO.y) * s; const c = $('#csol'); c.style.left = solO.x + 'px'; c.style.top = solO.y + 'px'; } }
+    else if (e.pointerId === sagP) { const [x, y, l] = it('sag', sagO, e); if (l > .2) { g.nisanVar = true; g.nisan = Math.atan2(x, y); if (!g.ates && l > .62) g.yeniAtes = true; g.ates = l > .62; $('#csag').classList.toggle('ates', g.ates); } }
+    else if (e.pointerId === bomP) bombaSur(e);
+  }, { passive: true });
+  const bitir = e => { if (e.pointerId === solP) { solP = undefined; g.mx = g.mz = 0; cubukSok('sol'); } else if (e.pointerId === sagP) { sagP = undefined; g.ates = g.nisanVar = false; $('#csag').classList.remove('ates'); cubukSok('sag'); } else if (e.pointerId === bomP) { bomP = undefined; const o = g.onizle; g.onizle = null; if (o && !o.iptal && e.type === 'pointerup') g.bomba = [o.x, o.z, o.sis]; document.querySelectorAll('.basili').forEach(b => b.classList.remove('basili')); } };
+  addEventListener('pointerup', bitir); addEventListener('pointercancel', bitir);
+  const bombaSur = e => { const o = W.oyuncu, q = ekran.k(e), dx = q.x - bomO.x, dy = q.y - bomO.y, l = Math.hypot(dx, dy), p = g.onizle; if (!p) return; if (l < 14) { const a = o.nisan; p.x = o.x + Math.sin(a) * 8; p.z = o.z + Math.cos(a) * 8; p.iptal = false; } else { const m = clamp(l / 95, .12, 1) * ATIM; p.x = o.x + dx / l * m; p.z = o.z + dy / l * m; } const r = $('#biptal').getBoundingClientRect(); p.iptal = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; $('#biptal').classList.toggle('ust', p.iptal); }; let bomO;
+  const dug = (id, f) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (e.pointerType !== 'mouse') dokunMod(true); if (g.acik()) f(e); });
+  dug('#dkay', () => g.kay = true); dug('#degil', () => { g.egil = !g.egil; }); dug('#ddol', () => g.doldur = true); dug('#silahkutu', () => g.degis = true); dug('#dkul', () => g.etkilesim = true); dug('#ddur', () => g.dur());
+  for (const [id, sis] of [['#dbomba', false], ['#dsis', true]]) dug(id, e => { const o = W.oyuncu; if (!o || (sis ? o.sis : o.bomba) <= 0 || bomP !== undefined) return; bomP = e.pointerId; bomO = ekran.k(e); g.onizle = { sis, x: 0, z: 0 }; $(id).classList.add('basili'); try { $(id).releasePointerCapture(e.pointerId); } catch { } bombaSur(e); });
+  // fare
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dokunMod(false); if (!g.acik() || e.target.closest('button,.panel')) return; if (e.button === 0) { if (g.onizle) { const o = g.onizle; g.onizle = null; g.bomba = [o.x, o.z, o.sis]; g.yut = true; return; } g.ates = true; g.yeniAtes = true; } if (e.button === 2) { if (g.onizle) g.onizle = null; else g.sabit = true; } });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') return; if (e.button === 0) g.ates = false; if (e.button === 2) g.sabit = false; }); addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('wheel', () => { if (g.acik()) g.degis = true; }, { passive: true });
+  addEventListener('keydown', e => { if (e.target.closest?.('input,select')) return; const k = e.code; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(k)) e.preventDefault(); if (e.repeat) return; if (k === 'Escape' || k === 'KeyP') { g.dur(); return; } if (!g.acik()) return; tus[k] = 1; if (k.length === 4) dokunMod(false); if (k === 'KeyC') g.egil = !g.egil; if (k === 'Space') g.kay = true; if (k === 'KeyR') g.doldur = true; if (k === 'KeyQ') g.degis = true; if (k === 'Digit1') g.sec = 0; if (k === 'Digit2') g.sec = 1; if (k === 'KeyE') g.etkilesim = true; if (k === 'KeyG' || k === 'KeyF') { const s = k === 'KeyF', o = W.oyuncu; if (g.onizle?.sis === s) { const p = g.onizle; g.onizle = null; g.bomba = [p.x, p.z, p.sis]; } else if (o && (s ? o.sis : o.bomba) > 0) g.onizle = { sis: s, x: 0, z: 0 }; } });
+  addEventListener('keyup', e => { delete tus[e.code]; if (e.code === 'KeyE') g.etkilesim = false; }); addEventListener('blur', () => { for (const k in tus) delete tus[k]; g.ates = g.sabit = false; });
+  document.body.classList.toggle('dokun', g.dokun = matchMedia('(pointer:coarse)').matches); dispatchEvent(new Event('resize')); for (const n of ['gesturestart', 'dblclick', 'selectstart']) document.addEventListener(n, e => e.preventDefault());
+  document.addEventListener('touchmove', e => { if (!e.target.closest?.('.panel')) e.preventDefault(); }, { passive: false }); g.nisanVar = !g.dokun; addEventListener('pointerup', e => { if (e.target?.id !== 'dkul') return; g.etkilesim = false; });
+}
+let kolOnce = [];
+export function oku() {
+  if (g.elle) { g.elle(); return; }
+  if (!g.dokun) { const x = (tus.KeyD || tus.ArrowRight ? 1 : 0) - (tus.KeyA || tus.ArrowLeft ? 1 : 0), z = (tus.KeyS || tus.ArrowDown ? 1 : 0) - (tus.KeyW || tus.ArrowUp ? 1 : 0), l = Math.hypot(x, z) || 1; g.mx = x / l; g.mz = z / l; g.kos = !!(tus.ShiftLeft || tus.ShiftRight); const o = W.oyuncu, p = g.yerBul(g.fare.x, g.fare.y); if (o && p) { g.nokta = p; g.nisan = Math.atan2(p.x - o.x, p.z - o.z); g.nisanVar = true; if (g.onizle) { const d = uz(o.x, o.z, p.x, p.z), m = Math.min(1, ATIM / d); g.onizle.x = o.x + (p.x - o.x) * m; g.onizle.z = o.z + (p.z - o.z) * m; } } }
+  const k = navigator.getGamepads?.()?.find?.(p => p?.connected); if (!k) return; const b = i => !!k.buttons[i]?.pressed, y = i => b(i) && !kolOnce[i], [lx, ly, rx, ry] = k.axes, L = Math.hypot(lx, ly), Rr = Math.hypot(rx || 0, ry || 0); if (L > .2) { g.mx = lx; g.mz = ly; g.kol = 1; } else if (g.kol) g.mx = g.mz = 0; if (Rr > .3) { g.nisanVar = true; g.nisan = Math.atan2(rx, ry); g.dokun = true; g.kolN = 1; } else if (g.kolN) g.nisanVar = false; if (g.kol) { if (y(7)) g.yeniAtes = true; if (b(7) !== !!kolOnce[7]) g.ates = b(7); g.sabit = b(6); g.kos = b(10); if (y(1)) g.kay = true; if (y(0)) g.egil = !g.egil; if (y(2)) g.doldur = true; if (y(3)) g.degis = true; if (y(9)) g.dur(); if (y(5) || y(4)) { const o = W.oyuncu; g.bomba = [o.x + Math.sin(o.nisan) * 9, o.z + Math.cos(o.nisan) * 9, y(4)]; } g.etkilesim = b(12); } kolOnce = k.buttons.map(q => q.pressed);
+}

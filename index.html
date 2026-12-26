@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gece Baskını: Sıcak Temas</title>
+<meta name="claude:search" content="Playable top-down tactical shooter in Turkish, seen from a high angled camera on a concrete range at dusk. Move with twin sticks on a phone or keyboard and mouse, take cover, crouch, slide while shooting, throw grenades and smoke. Seven missions: training range, warehouse raid, container port, outpost defence, night sabotage, boss hunt and endless survival, with blood, shell casings and five death animations.">
+<meta name="description" content="Yüksekten bakan taktik nişancı: siper al, yerde kay, sis at, yedi görevi bitir. Telefonda ve bilgisayarda oynanır.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17141b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sıcak Temas">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="alan">
+<canvas id="tuval"></canvas>
+<div id="golgele"></div><div id="karart"></div><div id="kirmizi"></div>
+<div id="dokunma"></div>
+<div id="ui">
+  <div id="izler"></div><div id="yonler"></div>
+  <div id="nisangah"><svg viewBox="-40 -40 80 80"><g class="tik"><path d="M0-10v-9M0 10v9M-10 0h-9M10 0h9"/></g><circle class="ic" r="1.4"/><circle class="hal" r="15"/><circle class="dol" r="15" pathLength="100" transform="rotate(-90)"/><path class="vur" d="M-6-6l-7-7M6-6l7-7M-6 6l-7 7M6 6l7 7"/></svg></div>
+  <div id="ust"><div id="skor"></div><div id="gorevkutu"><b></b><p></p></div><button id="dusac" hidden></button></div>
+  <div id="patron" hidden><span>Kara Miralay</span><i><b></b></i></div>
+  <div id="duyuru"><b></b><span></span></div><div id="akis"></div>
+  <div id="durum"><div class="cizgi can"><i></i></div><div class="cizgi zirh"><i></i></div><span id="cansayi"></span></div>
+  <button id="silahkutu" aria-label="Silah değiştir"><img alt=""><small></small><span><b></b><em></em></span></button>
+  <div id="cephane"><span id="sbomba"></span><span id="ssis"></span></div>
+  <div id="ipucu">SAĞ TIK sabit nişan, SHIFT koş, C eğil, BOŞLUK kay, R doldur, G bomba, F sis, Q silah</div>
+  <div class="cubuk" id="csol"><i></i></div><div class="cubuk" id="csag"><i></i></div>
+  <div id="dugmeler">
+    <button id="dkay" aria-label="Yerde kay"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><path d="M7 10l3 5 5 1 6 3M10 15l-6 2M9 11l5-1M2 21h13"/></svg><span>KAY</span></button>
+    <button id="degil" aria-label="Eğil"><svg viewBox="0 0 24 24"><circle cx="13" cy="5" r="2"/><path d="M12 8l-3 5 5 2-1 6M9 13l-3 3v5M12 9l5 3"/></svg><span>EĞİL</span></button>
+    <button id="ddol" aria-label="Doldur"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M10 9h4v7h-4z"/></svg><span>DOLDUR</span></button>
+    <button id="dbomba" aria-label="El bombası"><svg viewBox="0 0 24 24"><circle cx="12" cy="14.500" r="6"/><path d="M10 8.500V6h4v2.500M14 6l4 1v4"/></svg><span></span></button>
+    <button id="dsis" aria-label="Sis bombası"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.500 5.500 0 0 1 17 9.500 4.200 4.200 0 0 1 17 18zM9 21h2M14 21h3"/></svg><span></span></button>
+  </div>
+  <button id="dkul" hidden><i></i><span></span></button><div id="biptal">İPTAL</div>
+  <button id="ddur" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <pre id="olcum" hidden></pre>
+</div>
+<div id="menu" class="panel"></div>
+<div id="cevir"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="11" rx="2"/><path d="M8 4.500a9 9 0 0 1 8.500.2M17 2v3h-3"/></svg>Telefonu yana çevir</div>
+<div id="yukle"><b>SICAK TEMAS</b><i><u></u></i><span>Yükleniyor</span></div>
+</div>
+<noscript>Oyun için JavaScript gerekli.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
