@@ -21,12 +21,13 @@ const esyaKes = kesik(kareRenk(new T.MeshStandardMaterial({ vertexColors: true, 
 class Yigin { // birleştirilmiş kutular
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
   dort(a, b, c, d, n, uv, r) { const k = this.p.length / 3; for (const v of [a, b, c, d]) { this.p.push(...v); this.n.push(...n); this.c.push(r.r, r.g, r.b); } this.u.push(...uv); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
-  /** döndürülmüş kutu; m: doku ölçeği (metre), alt yüz yok */
+  /** döndürülmüş kutu; m: doku ölçeği (metre), yerden yüksekse alt yüzü de var */
   kutu(x, y, z, w, h, d, a, r, m = 2.4, ust = r, oran) {
     const c = Math.cos(a), s = Math.sin(a), N = (X, Y, Z) => [X * c + Z * s, Y, -X * s + Z * c], P = (X, Y, Z) => { const q = N(X, 0, Z); return [x + q[0], y + Y, z + q[2]]; }, W = w / 2, D = d / 2, o = x * .37 + z * .71;
     const yan = (A, B, n, g) => { const u0 = oran ? 0 : o, u1 = oran ? Math.round(g / m) || 1 : o + g / m, v1 = oran ? 1 : (y + h) / m, v0 = oran ? 0 : y / m; this.dort(P(A[0], 0, A[1]), P(B[0], 0, B[1]), P(B[0], h, B[1]), P(A[0], h, A[1]), n, [u0, v0, u1, v0, u1, v1, u0, v1], r); };
     yan([-W, D], [W, D], N(0, 0, 1), w); yan([W, -D], [-W, -D], N(0, 0, -1), w); yan([W, D], [W, -D], N(1, 0, 0), d); yan([-W, -D], [-W, D], N(-1, 0, 0), d);
     this.dort(P(-W, h, D), P(W, h, D), P(W, h, -D), P(-W, h, -D), [0, 1, 0], [o, 0, o + w / m, 0, o + w / m, d / m, o, d / m], ust);
+    if (y > .05) this.dort(P(-W, 0, -D), P(W, 0, -D), P(W, 0, D), P(-W, 0, D), [0, -1, 0], [o, 0, o + w / m, 0, o + w / m, d / m, o, d / m], y > 2.5 && w > 3 && d > 3 ? r.clone().multiplyScalar(3.4) : r); // tavan: ışık almadığı için açık renk
   }
   geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; }
 }
@@ -118,9 +119,9 @@ vec3 ds=uD*(.6+.8*bz)*(.55+.7*nz(vZ*9.));diffuseColor.rgb=mix(ic,ds,disM);`).rep
     for (const m of [tas, kag]) { m.receiveShadow = true; m.frustumCulled = false; this.g.add(m); this.cop.push(m, m.geometry, m.material); }
   }
   gizle(k) { const O = new T.Object3D(); O.position.set(k.x, -50, k.z); O.updateMatrix(); k.m.setMatrixAt(k.i, O.matrix); k.m.instanceMatrix.needsUpdate = true; if (k.e) this.f.cikar(k.e); k.gitti = true; }
-  guncel(dt, x, z) {
-    const g = this.gun, s = 38 / this.kal.golge, X = Math.round(x / s) * s, Z = Math.round(z / s) * s; g.target.position.set(X, 0, Z); g.position.copy(this.yon).multiplyScalar(42).add(g.target.position);
-    for (const b of this.binalar) { const ic = Math.abs(x - b.x) < b.W + .1 && Math.abs(z - b.z) < b.D + .1; b.u.value = clamp(b.u.value + (ic ? dt : -dt) * 4, 0, 1); }
+  guncel(dt, x, z, fp = false, gx = x, gz = z) {
+    const g = this.gun, s = 38 / this.kal.golge, X = Math.round(gx / s) * s, Z = Math.round(gz / s) * s; g.target.position.set(X, 0, Z); g.position.copy(this.yon).multiplyScalar(42).add(g.target.position);
+    for (const b of this.binalar) { const ic = Math.abs(x - b.x) < b.W + .1 && Math.abs(z - b.z) < b.D + .1; b.ac = Math.max(0, (b.ac || 0) - dt); b.u.value = fp ? 0 : clamp(b.u.value + (ic || b.ac > 0 ? dt : -dt) * 4, 0, 1); }
     if (this.lam.length) { this.lt = (this.lt || 0) - dt; if (this.lt <= 0) { this.lt = .25; this.lambalar.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)); } this.lam.forEach((l, i) => { const k = this.lambalar[i]; if (l.userData.k !== k) { l.intensity -= dt * 200; if (l.intensity <= 0) { l.userData.k = k; l.position.set(k.x, k.y - .1, k.z); l.color.set(k.renk); l.intensity = 0; } } else l.intensity = Math.min(k.g, l.intensity + dt * 200); }); }
   }
   sil() { this.g.removeFromParent(); for (const c of this.cop) c.dispose?.(); this.gun.dispose(); }

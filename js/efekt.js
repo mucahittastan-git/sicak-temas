@@ -1,5 +1,6 @@
 // Parçacık, iz, kan, kovan, patlama, sis ve ışık havuzları. Kare içinde nesne yaratılmaz.
 import * as T from 'three';
+import { W } from './dunya.js';
 import { rnd, sec, clamp, lerp, PI, TAU, kayit, uz } from './cekirdek.js';
 import { esyaGeo, esyaMal, metalMal, kareRenk } from './modeller.js';
 import { ses } from './ses.js';
@@ -71,7 +72,7 @@ class Leke {
 class Sacinti { // kovan, moloz, şarjör: basit fizikli küçük parçalar
   constructor(sahne, n, geo, mal, r, dus) { this.n = n; this.r = r; this.dus = dus; this.m = new T.InstancedMesh(geo, mal, n); this.m.frustumCulled = false; this.m.count = 0; this.m.castShadow = false; sahne.add(this.m); this.P = Array.from({ length: n }, () => ({ e: 0 })); this.i = -1; this.O = new T.Object3D(); }
   at(x, y, z, vx, vy, vz, b = 1) { const p = this.P[this.i = (this.i + 1) % this.n]; Object.assign(p, { x, y, z, vx, vy, vz, b, e: 1, s: 0, a: rnd(TAU), c: rnd(TAU), va: rnd(-22, 22), vc: rnd(-16, 16) }); this.m.count = Math.max(this.m.count, this.i + 1); }
-  guncel(dt) { let k = false; this.P.forEach((p, i) => { if (!p.e) return; k = true; p.vy -= 12 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.va * dt; p.c += p.vc * dt; if (p.y < this.r * p.b) { p.y = this.r * p.b; if (p.vy < -1.1) { if (!p.s++) this.dus?.(p); p.vy *= -.38; p.vx *= .55; p.vz *= .55; p.va *= .5; p.vc *= .5; } else { p.vy = 0; p.vx *= .8; p.vz *= .8; p.va *= .7; p.vc = 0; p.a = lerp(p.a, 0, .4); if (Math.abs(p.vx) + Math.abs(p.vz) < .05) p.e = 0; } } const O = this.O; O.position.set(p.x, p.y, p.z); O.rotation.set(p.a, p.c, 0); O.scale.setScalar(p.b); O.updateMatrix(); this.m.setMatrixAt(i, O.matrix); }); if (k) this.m.instanceMatrix.needsUpdate = true; }
+  guncel(dt) { let k = false; this.P.forEach((p, i) => { if (!p.e) return; k = true; p.vy -= 12 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.va * dt; p.c += p.vc * dt; if (p.y < this.r * p.b) { p.y = this.r * p.b; if (p.vy < -1.1) { if (!p.s++) this.dus?.(p); p.vy *= -.38; p.vx *= .55; p.vz *= .55; p.va *= .5; p.vc *= .5; } else { p.vy = 0; p.vx *= .8; p.vz *= .8; p.va *= .7; p.vc = 0; p.a = lerp(p.a, 0, .4); if (Math.abs(p.vx) + Math.abs(p.vz) < .05) p.e = 0; } } const O = this.O; O.position.set(p.x, p.y, p.z); O.rotation.set(p.a, p.c, 0); O.scale.setScalar(p.b * (W.fp.ac ? .5 : 1)); O.updateMatrix(); this.m.setMatrixAt(i, O.matrix); }); if (k) this.m.instanceMatrix.needsUpdate = true; }
   temizle() { for (const p of this.P) p.e = 0; this.m.count = 0; this.i = -1; }
 }
 const BEY = [1, 1, 1], ATES = [1, .72, .34], KOR = [1, .36, .08], DUM = [.55, .52, .54], KOYU = [.11, .1, .11], TOZ = [.62, .55, .5], KANR = [.42, .012, .012], KANK = [.2, .004, .006];

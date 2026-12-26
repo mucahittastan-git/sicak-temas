@@ -1,7 +1,7 @@
 // Modüllerin paylaştığı oyun durumu
 import { clamp, kayit, uz } from './cekirdek.js';
 export const W = {
-  dusman: [], hedef: [], bomba: [], bekle: [], t: 0, sarsinti: 0,
+  dusman: [], dost: [], ag: null, gorR: [12, 8], hedef: [], bomba: [], bekle: [], t: 0, sarsinti: 0,
   sonra(s, f) { this.bekle.push({ t: this.t + s, f }); },
   sars(g) { if (kayit.ayar.sars) this.sarsinti = Math.min(1.4, this.sarsinti + g); },
   /** ses duyuldu: düşmanlar tepki verir */
