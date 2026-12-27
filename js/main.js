@@ -22,7 +22,7 @@ import { FP } from './fpp.js';
 import { gokKur } from './gok.js';
 import { ZORLUK, zorluk, takili, oyunBasi, oyunSonu, vurdum } from './ilerleme.js';
 import { ag, agOlur, kodTemiz } from './ag.js';
-import { Giris, SAHNE, menuKam } from './giris.js';
+import { Giris, girisHazirla, SAHNE, menuKam } from './giris.js';
 import { hud, menu } from './arayuz.js';
 import { tonKur, cevreKur, Parlama } from './isik.js';
 import { LOD } from './karakter.js';
@@ -142,19 +142,27 @@ function menuKare(dt) {
 // --- açılış sahnesi
 let giris; function girisKare(dt) { W.zaman(dt); menuA.hareket(0, 0, SAHNE.yon, { dt }); menuA.guncel(dt); W.efekt.guncel(dt, kam); W.harita.guncel(dt, SAHNE.x, SAHNE.z); const bit = giris.kare(dt, kam, w / h < 1.2); W.harita.gokM.position.copy(kam.position); W.efekt.dipGolge([SAHNE]); ciz(); if (bit) girisBitir(); }
 function girisBitir() { if (durum !== 'giris') return; mT = giris.mT || 0; giris.bitir(); giris = null; durum = 'menu'; document.body.classList.remove('giris'); kam.fov = 36; kam.updateProjectionMatrix(); menuAc(); }
-const davet = kodTemiz(/[?&]oda=([^&]+)/.exec(location.search)?.[1]); function menuAc() { if (davet) menu.online(E, 'Oda kodu hazır, Katıl’a bas.', davet); else menu.ana(E); }
-/** ses için ilk dokunuşu bekler, sonra girişi oynatır */
+const davet = kodTemiz(/[?&]oda=([^&]+)/.exec(location.search)?.[1]); function menuAc() { swKur(); if (davet) menu.online(E, 'Oda kodu hazır, Katıl’a bas.', davet); else menu.ana(E); }
+/** dokunuşun ardından gelen tıklama, o an açılan menünün düğmesine düşmesin */
+const tikYut = () => { const f = e => { e.stopPropagation(); e.preventDefault(); bit(); }, bit = () => removeEventListener('click', f, true); addEventListener('click', f, true); setTimeout(bit, 500); };
+/** ses için ilk dokunuşu bekler, sonra girişi oynatır. Beklerken arkadaki sahne çizilmez, dokunuş hemen işlensin */
 function kapiBekle() {
-  const Y = $('#yukle'); Y.classList.add('bekle'); $('#yukle span').textContent = girdi.dokun ? 'Başlamak için dokun' : 'Başlamak için tıkla ya da bir tuşa bas'; menu.kapat(); const git = async e => { if (e.type === 'keydown' && e.code === 'Tab') return; removeEventListener('pointerup', git); removeEventListener('keydown', git); tamEkran(); const s = ses.ac(); await Promise.race([s, new Promise(r => setTimeout(r, 2500))]); Y.classList.add('git'); Y.classList.remove('bekle'); if (!kayit.ayar.giris || davet || matchMedia('(prefers-reduced-motion:reduce)').matches) { menuAc(); return; } menuA.silahTak('karabina'); menuA.ust.oyna('atesDur', { gecis: 0 }); menuA.kalca = menuA.nisan = SAHNE.yon; giris = new Giris(menuA, ren, W.harita.I.poz); durum = 'giris'; document.body.classList.add('giris'); setTimeout(() => { const gec = () => { removeEventListener('pointerdown', gec); removeEventListener('keydown', gec); girisBitir(); }; addEventListener('pointerdown', gec); addEventListener('keydown', gec); }, 700); }; addEventListener('pointerup', git); addEventListener('keydown', git);
+  const Y = $('#yukle'); Y.classList.add('bekle'); $('#yukle span').textContent = girdi.dokun ? 'Başlamak için dokun' : 'Başlamak için tıkla ya da bir tuşa bas'; menu.kapat(); durum = 'kapi';
+  const tus = e => { if (e.type !== 'keydown') tikYut(); else if (e.code === 'Enter' || e.code === 'Space') e.preventDefault(); };
+  const git = e => {
+    if (e.type === 'keydown' && e.code === 'Tab') return; removeEventListener('pointerup', git); removeEventListener('keydown', git); tus(e); Y.classList.add('git'); Y.classList.remove('bekle'); durum = 'menu'; tamEkran(); ses.ac();
+    if (!kayit.ayar.giris || davet || matchMedia('(prefers-reduced-motion:reduce)').matches) { menuAc(); return; }
+    menuA.silahTak('karabina'); menuA.ust.oyna('atesDur', { gecis: 0 }); menuA.kalca = menuA.nisan = SAHNE.yon; giris = new Giris(menuA, ren, W.harita.I.poz); durum = 'giris'; document.body.classList.add('giris');
+    // ilk 0,7 saniyede yalnızca Geç düğmesi atlar: çift dokunuş girişi kapatmasın
+    const t0 = performance.now(), gec = e => { if (durum === 'giris') { if (e.repeat || performance.now() - t0 < 700 && e.target?.id !== 'gatla') return; tus(e); girisBitir(); } removeEventListener('pointerdown', gec); removeEventListener('keydown', gec); }; addEventListener('pointerdown', gec); addEventListener('keydown', gec);
+  }; addEventListener('pointerup', git); addEventListener('keydown', git);
 }
 (async () => {
   try {
     yuk(.1); ren = new T.WebGLRenderer({ canvas: $('#tuval'), antialias: kalAd === 'orta', powerPreference: 'high-performance' }); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.debug.checkShaderErrors = /[?&]test/.test(location.search); tonKur(ren); sahne = W.sahne = new T.Scene(); kam = W.kam = new T.PerspectiveCamera(36, 1, .5, 160); boyut(); addEventListener('resize', boyut); window.visualViewport?.addEventListener('resize', boyut); addEventListener('orientationchange', () => { boyut(); setTimeout(boyut, 250); setTimeout(boyut, 700); }); $('#tuval').addEventListener('webglcontextlost', e => { e.preventDefault(); if (durum === 'oyun') dur(); });
-    await Promise.all(['700 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '900 40px "Big Shoulders Stencil"'].map(f => document.fonts.load(f, 'AŞıİ'))); yuk(.4, 'Modeller'); await new Promise(r => setTimeout(r, 20)); W.efekt = new Efekt(sahne, kal.dusuk); alevKur(sahne); yardimcilar(); kur(); $('#olcum').hidden = !kayit.ayar.olc; const i = GOREV.findIndex((g, i) => !g.hik && acikMi(i) && !kayit.gorev[g.id]); menu.sec(i < 0 ? 0 : i); await anaMenu(); yuk(.7, 'Dokular'); await dokularHazir(); await isit(); yuk(1); requestAnimationFrame(kare); setTimeout(() => { if (/[?&]test/.test(location.search) && !/[?&]giris/.test(location.search)) $('#yukle').classList.add('git'); else kapiBekle(); W.hazir = true; }, 120);
+    await Promise.all(['700 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '900 40px "Big Shoulders Stencil"'].map(f => document.fonts.load(f, 'AŞıİ'))); yuk(.4, 'Modeller'); const sesH = ses.hazirla(); await new Promise(r => setTimeout(r, 20)); W.efekt = new Efekt(sahne, kal.dusuk); alevKur(sahne); yardimcilar(); girisHazirla(); kur(); $('#olcum').hidden = !kayit.ayar.olc; const i = GOREV.findIndex((g, i) => !g.hik && acikMi(i) && !kayit.gorev[g.id]); menu.sec(i < 0 ? 0 : i); await anaMenu(); yuk(.7, 'Dokular'); await dokularHazir(); await isit(); await Promise.race([sesH, new Promise(r => setTimeout(r, 4000))]); yuk(1); requestAnimationFrame(kare); setTimeout(() => { if (/[?&]test/.test(location.search) && !/[?&]giris/.test(location.search)) $('#yukle').classList.add('git'); else kapiBekle(); W.hazir = true; }, 120);
     if (/[?&]test/.test(location.search)) window.__o = { W, girdi, adim, ren, kam, K, kayit, son, basla, get durum() { return durum; }, ciz, menuKare, FP, ag, menu, E, get giris() { return giris; }, girisKare };
   } catch (e) { console.error(e); $('#yukle span').textContent = 'Açılamadı: ' + e.message; }
 })();
-if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {
-  const S = navigator.serviceWorker, eski = !!S.controller; S.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
-  if (eski) S.addEventListener('controllerchange', () => { if (durum !== 'oyun' && durum !== 'dur' && durum !== 'gecis' && !ag.bagli) location.reload(); }); // yeni sürüm indi
-}
+/** Çevrimdışı kopya. Menü açılınca başlar, açılışla yarışmasın. Yeni sürüm inince sayfa yenilenmez: sw.js dosyaları zaten önce sunucudan alır, açık sayfa günceldir; yenileme girişi baştan oynatıyordu */
+let swOldu; const swKur = () => { if (swOldu || !('serviceWorker' in navigator) || location.protocol !== 'https:' || window.top !== window) return; swOldu = 1; setTimeout(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }), 1500); };

@@ -3,7 +3,11 @@ import { SES } from './veri/sesler.js';
 import { b64, clamp, kayit, rnd } from './cekirdek.js';
 let ac, ana, bas, fx, konus, telsizG, yanki, yankiG; const buf = {}, son = {}; let canli = 0; const D = { x: 0, z: 0, kulak: 0 };
 function yankiYap() { const n = ac.sampleRate * 1.5 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let s = 0; for (let i = 0; i < n; i++) { const t = i / n; s += ((Math.random() * 2 - 1) - s) * (.5 - .42 * t); d[i] = s * Math.pow(1 - t, 3.2) * (i < 900 ? i / 900 : 1); } for (const [t, g] of [[.045, .5], [.083, .36], [.137, .24]]) d[(t + c * .007) * ac.sampleRate | 0] += g; } return b; }
+const coz1 = async (c, n, s) => { if (buf[n]) return; try { const b = await c.decodeAudioData(b64(s).buffer), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } };
+let hz; const coz = c => Promise.all(Object.entries(SES).map(([n, s]) => coz1(c, n, s)));
 export const ses = {
+  /** kayıtları yükleme sırasında çözer. Ses bağlamı ancak dokunuşla açılabilir ama çözmek için dokunuş gerekmez; ilk dokunuşa bırakılırsa ekran saniyelerce tepkisiz kalır */
+  hazirla() { return hz ??= (async () => { try { await coz(new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000)); } catch { } })(); },
   D, hazir: false,
   async ac() {
     if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; }
@@ -11,10 +15,10 @@ export const ses = {
     fx = ac.createGain(); fx.connect(ana); konus = ac.createGain(); konus.gain.value = (kayit.ayar.soz ?? 1) * 1.15; konus.connect(ana);
     { telsizG = ac.createGain(); const f = (t, q, Q, g) => { const b = ac.createBiquadFilter(); b.type = t; b.frequency.value = q; if (Q) b.Q.value = Q; if (g) b.gain.value = g; return b; }, w = ac.createWaveShaper(), e = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; e[i] = Math.tanh(x * 2.6) / Math.tanh(2.6); } w.curve = e; telsizG.connect(f('highpass', 360, .8)).connect(w).connect(f('peaking', 1750, .9, 5)).connect(f('lowpass', 3500, .8)).connect(konus); }
     yanki = ac.createConvolver(); yanki.buffer = yankiYap(); yankiG = ac.createGain(); yankiG.gain.value = .5; yanki.connect(yankiG).connect(fx); ac.resume().catch(() => { });
-    await Promise.all(Object.entries(SES).map(async ([n, s]) => { try { const b = await ac.decodeAudioData(b64(s).buffer); const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } })); this.hazir = true;
+    await this.hazirla(); await coz(ac); this.hazir = true;
   },
   /** sonradan inen ses paketi (zombi modu); aynı paket ikinci kez çözülmez */
-  async ekle(L) { if (!ac) return; await Promise.all(Object.entries(L).map(async ([n, s]) => { if (buf[n]) return; try { const b = await ac.decodeAudioData(b64(s).buffer), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } })); },
+  async ekle(L) { if (!ac) return; await Promise.all(Object.entries(L).map(([n, s]) => coz1(ac, n, s))); },
   /** sürekli ses: düzeyi ve hızı sonradan değişir, birakinca söner */
   dongu(ad, g = 1, hiz = 1) { const k = buf[ad]; if (!k || ac.state !== 'running') return null; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = k.b; s.loop = true; s.loopStart = k.bas; s.loopEnd = Math.max(k.bas + .1, k.b.duration - .03); s.playbackRate.value = hiz; G.gain.value = 0; G.gain.setTargetAtTime(g, ac.currentTime, .25); s.connect(G).connect(fx); s.start(0, k.bas); return { duzey(v, h) { G.gain.setTargetAtTime(v, ac.currentTime, .12); if (h) s.playbackRate.setTargetAtTime(h, ac.currentTime, .1); }, birak() { G.gain.setTargetAtTime(0, ac.currentTime, .2); s.stop(ac.currentTime + 1); } }; },
   coz(b) { return ac ? ac.decodeAudioData(b) : Promise.reject(); },
