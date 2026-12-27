@@ -32,3 +32,10 @@ export function klavyeAc(hedef, { baslik, boy, kod = false, temiz = s => s.repla
   k.tus = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Enter' && e.target.closest?.('#klavye') && !e.target.closest('.tamam')) return; if (e.key === ' ' && e.target.closest?.('#klavye button')) return; e.preventDefault(); if (e.key === 'Enter' || e.key === 'Escape') bitir(); else if (e.key === 'Backspace') sil(); else if (e.key.length === 1 && v.length < boy) { const y = kod ? temiz(e.key) : e.key; if (y) { v += y; ust = false; goster(); } } };
   addEventListener('keydown', k.tus, true); goster(); $('#alan').append(d);
 }
+/** ayarlardaki seçim listesi. L: [[değer, ad]], sec: şimdiki değer, f(değer, ad) seçilince çağrılır */
+export function listeAc(baslik, L, sec, f) {
+  klavyeKapat(); const d = document.createElement('div'), k = K = { d, sil: 0 }; d.id = 'liste'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', baslik);
+  d.innerHTML = `<div><h2>${baslik}</h2>${L.map(([v, ad], i) => `<button type="button" class="btn${String(v) === String(sec) ? ' sec' : ''}" data-i="${i}">${ad}</button>`).join('')}</div>`;
+  d.onpointerdown = e => e.stopPropagation(); d.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b && e.target !== d) return; ses.cal('tik', .5); klavyeKapat(); if (b) f(...L[b.dataset.i]); };
+  k.tus = e => { if (e.key !== 'Escape') return; e.stopPropagation(); klavyeKapat(); }; addEventListener('keydown', k.tus, true); $('#alan').append(d);
+}
