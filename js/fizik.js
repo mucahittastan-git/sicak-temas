@@ -3,12 +3,17 @@ import { clamp } from './cekirdek.js';
 export class Fizik {
   constructor(w, d) { this.e = []; this.w = w; this.d = d; this.sis = []; this.H = .5; this.nx = Math.ceil(w / this.H); this.nz = Math.ceil(d / this.H); }
   /** x,z merkez; hw,hd yarı ölçü; a açı; y0,h düşey aralık */
-  ekle(x, z, hw, hd, h, o = {}) { const a = o.a || 0, b = { x, z, hw, hd, h, y0: 0, tip: 'beton', c: Math.cos(a), s: Math.sin(a), r: Math.hypot(hw, hd), ...o }; this.e.push(b); return b; }
-  cikar(b) { const i = this.e.indexOf(b); if (i >= 0) this.e.splice(i, 1); if (this.izgara) this.tara(b.x, b.z, b.r + 1); }
+  ekle(x, z, hw, hd, h, o = {}) { const a = o.a || 0, b = { x, z, hw, hd, h, y0: 0, tip: 'beton', c: Math.cos(a), s: Math.sin(a), r: Math.hypot(hw, hd), ...o }; this.e.push(b); this.kirli = 1; return b; }
+  cikar(b) { const i = this.e.indexOf(b); if (i >= 0) this.e.splice(i, 1); this.kirli = 1; if (this.izgara) this.tara(b.x, b.z, b.r + 1); }
+  /** kalabalık haritada (orman) yalnız yakındaki engeller: 4 metrelik kareler. Az engelde dizinin kendisi */
+  yakin(x0, z0, x1, z1) {
+    if (this.e.length < 260) return this.e; const K = 4, gx = Math.ceil(this.w / K) + 6; if (this.kirli || !this.kova) { this.kirli = 0; this.kova = new Map; this.damga = 0; for (const b of this.e) { b.dm = 0; for (let i = Math.floor((b.x - b.r + this.w / 2) / K); i <= (b.x + b.r + this.w / 2) / K; i++) for (let j = Math.floor((b.z - b.r + this.d / 2) / K); j <= (b.z + b.r + this.d / 2) / K; j++) { const k = (j + 3) * gx + i + 3; (this.kova.get(k) ?? this.kova.set(k, []).get(k)).push(b); } } }
+    const L = [], s = ++this.damga, a = Math.floor((Math.min(x0, x1) + this.w / 2) / K), b = Math.floor((Math.max(x0, x1) + this.w / 2) / K), c = Math.floor((Math.min(z0, z1) + this.d / 2) / K), d = Math.floor((Math.max(z0, z1) + this.d / 2) / K); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = this.kova.get((j + 3) * gx + i + 3); if (q) for (const e of q) if (e.dm !== s) { e.dm = s; L.push(e); } } return L;
+  }
   /** ışın: en yakın engel; {t, e, nx, ny, nz}. cam: 1 ise cam bölmeler görülmez */
   isin(ox, oy, oz, dx, dy, dz, max, atla, cam) {
     let en = max, R = null;
-    for (const b of this.e) {
+    for (const b of this.yakin(ox, oz, ox + dx * max, oz + dz * max)) {
       const rx = b.x - ox, rz = b.z - oz, h2 = dx * dx + dz * dz, pr = h2 > 0 ? clamp((rx * dx + rz * dz) / h2, 0, en) : 0, ex = rx - dx * pr, ez = rz - dz * pr; if (ex * ex + ez * ez > b.r * b.r || b === atla || b.gecir || cam && b.saydam) continue;
       const px = -rx * b.c + rz * b.s, pz = -rx * b.s - rz * b.c, qx = dx * b.c - dz * b.s, qz = dx * b.s + dz * b.c; let t0 = 0, t1 = en, n = 0, sg = 0;
       const dil = (p, q, h, id) => { if (Math.abs(q) < 1e-9) return Math.abs(p) <= h; let a = (-h - p) / q, c = (h - p) / q, s = -1; if (a > c) { const k = a; a = c; c = k; s = 1; } if (a > t0) { t0 = a; n = id; sg = s; } if (c < t1) t1 = c; return t0 <= t1; };
@@ -18,7 +23,7 @@ export class Fizik {
   }
   /** daireyi engellerin dışına iter; [x,z,çarptı] */
   it(x, z, r, y = .4) {
-    let c = false; for (let k = 0; k < 3; k++) { let oldu = false; for (const b of this.e) {
+    let c = false; const Y = this.yakin(x - r - .5, z - r - .5, x + r + .5, z + r + .5); for (let k = 0; k < 3; k++) { let oldu = false; for (const b of Y) {
       if (b.h < y || b.y0 > 1.5 || b.gecilir) continue; const rx = x - b.x, rz = z - b.z; if (rx * rx + rz * rz > (b.r + r) ** 2) continue;
       const lx = rx * b.c - rz * b.s, lz = rx * b.s + rz * b.c, qx = clamp(lx, -b.hw, b.hw), qz = clamp(lz, -b.hd, b.hd); let ex = lx - qx, ez = lz - qz, m = Math.hypot(ex, ez), it;
       if (m >= r) continue; if (m < 1e-6) { const ax = b.hw - Math.abs(lx), az = b.hd - Math.abs(lz); if (ax < az) { ex = Math.sign(lx) || 1; ez = 0; it = ax + r; } else { ex = 0; ez = Math.sign(lz) || 1; it = az + r; } } else { ex /= m; ez /= m; it = r - m; }
@@ -33,8 +38,8 @@ export class Fizik {
   // --- yol bulma
   hucre(x, z) { return [clamp((x + this.w / 2) / this.H | 0, 0, this.nx - 1), clamp((z + this.d / 2) / this.H | 0, 0, this.nz - 1)]; }
   yer(i) { return [(i % this.nx + .5) * this.H - this.w / 2, ((i / this.nx | 0) + .5) * this.H - this.d / 2]; }
-  dolu(x, z, r = .4) { if (Math.abs(x) > this.w / 2 - r || Math.abs(z) > this.d / 2 - r) return true; for (const b of this.e) { if (b.h < .4 || b.y0 > 1.5 || b.gecilir) continue; const rx = x - b.x, rz = z - b.z; if (rx * rx + rz * rz > (b.r + r) ** 2) continue; const lx = Math.abs(rx * b.c - rz * b.s) - b.hw, lz = Math.abs(rx * b.s + rz * b.c) - b.hd; if (Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) < r) return true; } return false; }
-  tara(x, z, r) { const [a, b] = x === undefined ? [0, 0] : this.hucre(x - r, z - r), [c, d] = x === undefined ? [this.nx - 1, this.nz - 1] : this.hucre(x + r, z + r); this.izgara ??= new Uint8Array(this.nx * this.nz); for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const k = j * this.nx + i, [px, pz] = this.yer(k); this.izgara[k] = this.dolu(px, pz) ? 1 : 0; } }
+  dolu(x, z, r = .4) { if (Math.abs(x) > this.w / 2 - r || Math.abs(z) > this.d / 2 - r) return true; for (const b of this.yakin(x - r, z - r, x + r, z + r)) { if (b.h < .4 || b.y0 > 1.5 || b.gecilir) continue; const rx = x - b.x, rz = z - b.z; if (rx * rx + rz * rz > (b.r + r) ** 2) continue; const lx = Math.abs(rx * b.c - rz * b.s) - b.hw, lz = Math.abs(rx * b.s + rz * b.c) - b.hd; if (Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) < r) return true; } return false; }
+  tara(x, z, r) { if (x === undefined) this.kirli = 1;  const [a, b] = x === undefined ? [0, 0] : this.hucre(x - r, z - r), [c, d] = x === undefined ? [this.nx - 1, this.nz - 1] : this.hucre(x + r, z + r); this.izgara ??= new Uint8Array(this.nx * this.nz); for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const k = j * this.nx + i, [px, pz] = this.yer(k); this.izgara[k] = this.dolu(px, pz) ? 1 : 0; } }
   bosHucre(x, z) { const [i, j] = this.hucre(x, z); if (!this.izgara[j * this.nx + i]) return j * this.nx + i; for (let r = 1; r < 10; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const X = i + a, Z = j + b; if (X >= 0 && Z >= 0 && X < this.nx && Z < this.nz && !this.izgara[Z * this.nx + X]) return Z * this.nx + X; } return -1; }
   yol(ax, az, bx, bz, ceza) {
     const nx = this.nx, N = nx * this.nz, A = this.bosHucre(ax, az), B = this.bosHucre(bx, bz); if (A < 0 || B < 0) return null; this.G ??= new Float32Array(N); this.K ??= new Int32Array(N); this.G.fill(1e9); const G = this.G, K = this.K, Y = [], bX = B % nx, bZ = B / nx | 0;

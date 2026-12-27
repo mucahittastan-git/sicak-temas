@@ -12,7 +12,10 @@ const ix = Object.fromEntries(ISK.map((b, i) => [b.ad, i])), ki = Object.fromEnt
 const HAR = KEM.map(n => ix[n]), ALT = KEM.map(n => /^(root|pelvis|thigh|calf|foot|ball)/.test(n));
 const IBM = ISK.map(b => new T.Matrix4().fromArray(b.ibm));
 const KLIP = {};
-for (const [ad, k] of Object.entries(KLIPLER.klip)) KLIP[ad] = { n: k.n, hiz: k.hiz, sure: (k.n - 1) / FPS, q: new Int16Array(b64(k.q).buffer), p: new Int16Array(b64(k.p).buffer) };
+/** yeni hareketler ekler; kemik sırası ana klip dosyasıyla aynı olmalı */
+export function klipEkle(V) { if (V.kemik.join() !== KEM.join()) throw new Error('klip kemikleri uymuyor'); klipAc(V.klip); }
+function klipAc(L) { for (const [ad, k] of Object.entries(L)) KLIP[ad] = { n: k.n, hiz: k.hiz, sure: (k.n - 1) / FPS, q: new Int16Array(b64(k.q).buffer), p: new Int16Array(b64(k.p).buffer) }; }
+klipAc(KLIPLER.klip);
 { // nişan duruşunun kaynağı ateş klibi: içindeki tepmeler silahı sürekli sarsıyordu. Yalnız ilk karesi kullanılır, tepme atışta ayrıca verilir
   const k = KLIP.atesDur; for (let i = 1; i < k.n; i++) { k.q.copyWithin(i * NK * 4, 0, NK * 4); k.p.copyWithin(i * 6, 0, 6); }
 }
@@ -23,7 +26,8 @@ for (const ad of ['tasi', 'tabDur', 'cokDur', 'nobet']) {
 }
 export const klipSure = ad => KLIP[ad].sure;
 
-const geo = {}; export const askerGeo = ad => geo[ad] ??= katli(geoAc(ASKERLER[ad]), ASKERLER[ad].l);
+const geo = {}; export const geoEkle = (ad, g) => { geo[ad] = g; };
+export const askerGeo = ad => geo[ad] ??= katli(geoAc(ASKERLER[ad]), ASKERLER[ad].l);
 export { LOD }; export const SIL = new T.MeshBasicMaterial({ color: 0x9c1f14, depthFunc: T.GreaterDepth, depthWrite: false });
 const golgeAc = (r, o, c, s, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }, golgeKapa = (r, o, c, s, g) => { const b = g.userData.bol[0]; g.setDrawRange(b[0], b[1]); };
 

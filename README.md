@@ -8,6 +8,8 @@ Yüksekten bakan ya da birinci şahıs (FPP) oynanan taktik nişancı oyunu. Tar
 - Bilgisayar: WASD, fare, `Shift` koş, `C` eğil, `Boşluk` kay, `R` doldur, `G` bomba, `F` sis, `V` görünüm.
 - Hikâye: yedi bölümlük "Kayıp Frekans", tek bir plaza kulesinde geçer: lobi, ofis katı, tadilat katı, bodrum, çatı ve yönetim katı. Cam bölmeler kırılır (telsiz, ara sahneler, kontrol noktaları, gizli dosyalar). Düşen düşmanın silahı yerden alınır: telefonda AL, bilgisayarda `E`.
 - Arkadaşlarla hikâye: yedi bölümün hepsi 2-4 kişiyle online oynanır. Online'da oda açılır, kod gönderilir, Hikâye ve bölüm seçilir. Düşeni arkadaşı kaldırır, herkes düşerse kontrol noktasına dönülür. Oda sahibinin bölümleri ve kaydı geçerlidir. Odadakilerin hepsinde aynı sürüm olmalı.
+- Zombi modu "Issız Orman": beş bölümde ormanın dibinden temiz bölgeye kaçış. Eğilerek ve çalılardan ilerlenir, koşan ve ateş eden duyulur, arkadan sessizce bıçaklanır (`E`). Toplanan odun, hurda, kumaş ve yakıt merkeze gider; orada evin, bölgen ve araban parça parça yapılır (`B` inşa, `H` sargı). Son bölüm kendi arabanla geçilir.
+- Zombi modu arkadaşlarla: bölümler ve merkez 2-4 kişiyle oynanır. Merkez oda sahibinindir, arkadaşları da kurar ve malzeme verir. Toplanan malzeme herkesin kendi merkezine de yazılır, arabaya birlikte binilir.
 - Modlar: 7 görev, Hayatta Kalma, Silah Yarışı, Bölge ve arkadaşla online Düello ile Omuz Omuza (oda koduyla 2-4 kişi).
 - Online oyun cihazdan cihaza bağlanır, odadakiler birbirinin IP adresini teknik olarak görebilir.
 - Android için `sicak-temas.apk` dosyası da kullanılabilir.

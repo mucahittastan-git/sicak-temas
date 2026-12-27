@@ -7,7 +7,7 @@ export const ruzgar = { value: 0 };
 
 function geo(P, N, K, X) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(X); return g; }
 /** ot öbeği: kıvrılan yapraklar; doku yok, yarı saydamlık yok */
-function otGeo(n) {
+export function otGeo(n) {
   const r = zar(5), P = [], N = [], K = [], X = []; for (let i = 0; i < n; i++) { const a = i / n * TAU + r(), d = r() * .10, h = .45 + r() * .55, e = .016 + r() * .012, x = Math.cos(a) * d, z = Math.sin(a) * d, ux = Math.cos(a), uz = Math.sin(a), yx = -uz * e, yz = ux * e, k = P.length / 3, b = .18 + r() * .4;
     for (const [t, w] of [[0, 1], [.55, .8]]) for (const s of [-1, 1]) { P.push(x + ux * b * t * t + yx * w * s, h * t, z + uz * b * t * t + yz * w * s); N.push(ux * .25, 1, uz * .25); K.push(...Array(3).fill(.35 + .6 * t)); }
     P.push(x + ux * b, h * (1 - b * .35), z + uz * b); N.push(ux * .25, 1, uz * .25); K.push(1.15, 1.12, .95); X.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4); } return geo(P, N, K, X);
@@ -21,7 +21,7 @@ function dalGeo(n, govde) {
     const t = r() * TAU, e = b * (.6 + r() * .7), ux = Math.cos(t), uz = Math.sin(t), eg = (r() - .3) * .9, k = P.length / 3, pr = .5 + .5 * Math.max(0, y) + r() * .22; for (const [f, g] of [[-1, 0], [0, .42], [1, 0], [0, -.42]]) { P.push(x + ux * f * e - uz * g * e, Y + f * eg * e - Math.abs(f) * .1 * e, z + uz * f * e + ux * g * e); N.push(nx * .7, .55 + y * .6, nz * .7); K.push(pr, pr, pr * .92); } X.push(k, k + 1, k + 2, k, k + 2, k + 3); } return geo(P, N, K, X);
 }
 const G = {}; const al = (ad, f) => G[ad] ??= f();
-function mal(esnek) {
+export function mal(esnek) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: T.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.uRz = ruzgar; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uRz;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{vec3 q=instanceMatrix[3].xyz;float f=position.y*position.y*${esnek.toFixed(3)};transformed.x+=sin(uRz*1.7+q.x*.6+q.z*.4+position.y)*f;transformed.z+=cos(uRz*1.3+q.z*.7)*f*.6;}`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'bitki' + esnek; return m;
 }
 /** duvarın dışına, çarpışmasız: birkaç konteyner. Duvarlar kurulmadan önce çağrılır */

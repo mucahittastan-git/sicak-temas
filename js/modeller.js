@@ -16,7 +16,8 @@ const tl = new T.TextureLoader(), bekle = []; const dk = {};
 function yukle(u, srgb) { let ok; bekle.push(new Promise(r => ok = r)); const t = tl.load(u, ok, undefined, ok); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; }
 export const dokuAc = (u, srgb) => yukle(u, srgb);
 export const doku = ad => dk[ad] ??= { map: yukle(DOKU[ad].d, ad !== 'detay'), ...DOKU[ad].n && { normalMap: yukle(DOKU[ad].n) }, ...DOKU[ad].r && { roughnessMap: yukle(DOKU[ad].r) } };
-const gc = {}; export const esyaGeo = ad => gc[ad] ??= PLAZA[ad] ? plazaGeo(ad) : geoAc(MODEL.esya[ad]);
+const gc = {}; /** sonradan inen modelleri (zombi modu) tanıtır */ export const esyaEkle = L => { for (const ad in L) gc[ad] ??= geoAc(L[ad]); };
+export const esyaGeo = ad => gc[ad] ??= PLAZA[ad] ? plazaGeo(ad) : geoAc(MODEL.esya[ad]);
 /** köşe renkleri karekök kodlu saklanır; gölgelendirici doğrusala çevirir */
 export function kareRenk(m, ek = '') { const e = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { e?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=vColor.rgb*vColor.rgb;\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=vColor*vColor;\n#endif' + ek); }; m.customProgramCacheKey = () => 'kare' + ek; return m; }
 /** eşya yüzeyi: ince doku, dipte toz, dökülen boya. Köşe alfası 0 düz, .5 betondan, 1 metalden dökülen boya */

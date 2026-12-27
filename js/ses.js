@@ -13,6 +13,10 @@ export const ses = {
     yanki = ac.createConvolver(); yanki.buffer = yankiYap(); yankiG = ac.createGain(); yankiG.gain.value = .5; yanki.connect(yankiG).connect(fx); ac.resume().catch(() => { });
     await Promise.all(Object.entries(SES).map(async ([n, s]) => { try { const b = await ac.decodeAudioData(b64(s).buffer); const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } })); this.hazir = true; this.ruzgar();
   },
+  /** sonradan inen ses paketi (zombi modu); aynı paket ikinci kez çözülmez */
+  async ekle(L) { if (!ac) return; await Promise.all(Object.entries(L).map(async ([n, s]) => { if (buf[n]) return; try { const b = await ac.decodeAudioData(b64(s).buffer), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } })); },
+  /** sürekli ses: düzeyi ve hızı sonradan değişir, birakinca söner */
+  dongu(ad, g = 1, hiz = 1) { const k = buf[ad]; if (!k || ac.state !== 'running') return null; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = k.b; s.loop = true; s.loopStart = k.bas; s.loopEnd = Math.max(k.bas + .1, k.b.duration - .03); s.playbackRate.value = hiz; G.gain.value = 0; G.gain.setTargetAtTime(g, ac.currentTime, .25); s.connect(G).connect(fx); s.start(0, k.bas); return { duzey(v, h) { G.gain.setTargetAtTime(v, ac.currentTime, .12); if (h) s.playbackRate.setTargetAtTime(h, ac.currentTime, .1); }, birak() { G.gain.setTargetAtTime(0, ac.currentTime, .2); s.stop(ac.currentTime + 1); } }; },
   coz(b) { return ac ? ac.decodeAudioData(b) : Promise.reject(); },
   /** konuşma: telsiz ise süzgeçten geçer; x, z verilirse o noktadan gelir. Çalarken öbür sesler kısılır */
   konus(b, { radyo = 0, x, z, g = 1, engel } = {}) {

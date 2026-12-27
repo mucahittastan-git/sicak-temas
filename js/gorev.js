@@ -78,6 +78,6 @@ export const GOREV = [
   { id: 'hayatta', ad: 'Hayatta Kalma', yer: 'Sonsuz gece', harita: 'karakol', isik: 'gece', S: Savun, zor: .62, sonsuz: 1, yazi: 'Her dalga daha kalabalık. En iyi dalganı geç.' }
 ];
 export const yildizSay = () => GOREV.reduce((s, g) => s + (kayit.gorev[g.id] || 0), 0);
-export const acikMi = i => GOREV[i].hik ? GOREV[i].no === 1 || !!kayit.gorev[GOREV[i - 1].id] || !!kayit.hikaye?.[GOREV[i].id] : GOREV[i].mod ? true : i === 0 || i === 6 ? i === 0 || !!kayit.gorev.karakol : !!kayit.gorev[GOREV[i - 1].id] || i === 1;
+export const acikMi = i => GOREV[i].zom ? GOREV[i].acik() : GOREV[i].hik ? GOREV[i].no === 1 || !!kayit.gorev[GOREV[i - 1].id] || !!kayit.hikaye?.[GOREV[i].id] : GOREV[i].mod ? true : i === 0 || i === 6 ? i === 0 || !!kayit.gorev.karakol : !!kayit.gorev[GOREV[i - 1].id] || i === 1;
 export const silahAcik = ad => SILAH[ad]?.acik && yildizSay() >= SILAH[ad].ac;
 export const takim = () => [silahAcik(kayit.silah) ? kayit.silah : 'karabina', silahAcik(kayit.silah2) && SILAH[kayit.silah2].yuva === 2 ? kayit.silah2 : 'tabanca'];
