@@ -36,7 +36,7 @@ let kazanc = null; // bu oyunda biten günlük görevler
 export const oyunBasi = () => { kazanc = { gun: [], xp: 0, s: seviye().s }; };
 export function olay(k, n = 1) { const L = gunluk(); L.forEach((q, j) => { if (q.k !== k || q.tamam) return; kayit.gunluk.n[j] = q.say + n; if (kayit.gunluk.n[j] >= q.n) { kayit.parca++; kazanc?.gun.push(q.ad); if (kazanc) kazanc.xp += GUN_XP; else xpEkle(GUN_XP); W.hud?.bilgi('Günlük görev tamam', true); } }); }
 /** oyuncunun etkisiz hale getirdiği düşman */
-export function vurdum(d, o, u) { olay('oldur'); if (o.kafa) olay('kafa'); if (u.kay > 0) olay('kay'); if (o.patlama) olay('patlama'); else { if ((u.sl.yuva || 1) === 2) olay('yan'); if (uz(d.x, d.z, u.x, u.z) < 5) olay('yakin'); } if (W.fp.ac) olay('fpp'); }
+export function vurdum(d, o, u) { olay('oldur'); if (o.kafa) olay('kafa'); if (u.kay > 0) olay('kay'); if (o.patlama) olay('patlama'); else { if ((u.sl.yuva || 1) === 2) olay('yan'); if (uz(d.x, d.z, u.x, u.z) < 5) olay('yakin'); } if (W.fp.gozde) olay('fpp'); }
 /** oyun bitti: puanı deneyime çevirir, sonuç ekranına özet verir */
 export function oyunSonu({ puan, kazandi, gorev, hasar, carpan = 1 }) {
   if (kazandi && gorev) { olay('gorev'); if (hasar < 120) olay('saglam'); } const k = kazanc || { gun: [], xp: 0 }, xp = Math.round(puan * .5 * carpan) + k.xp, atla = xpEkle(xp); kazanc = null; return { xp, atla, parca: atla * PARCA + k.gun.length, gun: k.gun, ...seviye() };
