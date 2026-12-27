@@ -27,7 +27,7 @@ export function sinema(L, bitti) {
 }
 function sonraki() { const s = W.sin; s.i++; s.t = 0; const c = s.L[s.i]; if (!c) return; if (c.kart) { kart.firstElementChild.textContent = c.kart[0]; kart.lastElementChild.textContent = c.kart[1] || ''; kart.classList.remove('var'); void kart.offsetWidth; kart.classList.add('var'); } else kart.classList.remove('var'); c.ol?.(); tek(c.tek); }
 /** yakın çekimde yalnız konuşan görünsün */
-function tek(k) { for (const n of [W.oyuncu, W.gorev?.D, W.gorev?.Y, W.gorev?.P]) if (n?.asker) n.asker.kok.visible = !k || n === k; }
+function tek(k) { for (const n of [W.oyuncu, ...W.dost, W.gorev?.P]) if (n?.asker) n.asker.kok.visible = !k || n === k; }
 export function sinemaBit(atla) {
   const s = W.sin; if (!s) return; if (atla) { for (let i = s.i + 1; i < s.L.length; i++) s.L[i].ol?.(); telsiz.sus(); } W.sin = null; W.sessiz = 0; if (W.harita.kule) W.harita.kule.visible = false; tek(); kart.classList.remove('var'); document.body.classList.remove('sinema'); const F = W.fp; F.ac = s.fp; document.body.classList.toggle('fp', F.ac); if (F.ac) F.yaw = W.oyuncu.nisan; W.gorunumDegisti(); W.kesme(); s.bitti?.();
 }

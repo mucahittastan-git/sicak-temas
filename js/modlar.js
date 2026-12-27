@@ -1,18 +1,16 @@
 // Ek modlar: silah yarışı, bölge ve arkadaşla oynanan düello ile omuz omuza
 import { W } from './dunya.js';
-import { clamp, lerp, rnd, sec, uz, PI, kayit } from './cekirdek.js';
-import { Temel, Savun, GOREV, takim, koy, dus, Esya } from './gorev.js';
-import { Oyuncu } from './oyuncu.js';
-import { Kukla, bayrak, SILAD, TURAD } from './kukla.js';
+import { rnd, sec, uz } from './cekirdek.js';
+import { Temel, Savun, GOREV, koy, dus } from './gorev.js';
+import { AgKat, OrtakKat, AG_MOD, dogur, y2 } from './ortak.js';
+import { SILAD } from './kukla.js';
 import { SILAH } from './silah.js';
 import { ses } from './ses.js';
 import { ag } from './ag.js';
 import { silahKur, olay } from './ilerleme.js';
 
-const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci', y2 = n => Math.round(n * 100) / 100;
+const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci';
 const TASIMA = Object.keys(SILAH).filter(a => SILAH[a].acik);
-/** oyuncuyu yeni yerde, dolu canla yeniden başlatır; istatistik sürer */
-export function dogur(x, z, S = takim()) { const e = W.oyuncu, n = new Oyuncu(x, z, S); n.stat = e.stat; e.sil(); W.oyuncu = n; n.yerT = W.t; W.fp.kur(); W.fp.yaw = n.nisan = Math.atan2(-x, -z); W.kesme?.(); return n; }
 /** kimsenin görmediği ve uzak bir doğuş yeri */
 function uzakYer(L, kac, en = 13) { const u = p => Math.min(99, ...kac.map(k => uz(p[0], p[1], k.x, k.z))), A = L.filter(p => u(p) > en); return A.length ? sec(A) : [...L].sort((a, b) => u(b) - u(a))[0]; }
 const YER = () => { const n = W.harita.nokta; return [...(n.dusman || []), ...(n.dogus || []), n.bas].map(p => W.harita.f.it(p[0], p[1], .5)); };
@@ -32,28 +30,8 @@ class Bolge extends Temel { // yer değiştiren bölgeyi elinde tut
   skor() { return `BÖLGE %${Math.min(100, this.p | 0)}   |   ${this.dur || ''}`; }
 }
 
-// --- çevrim içi ortak kısım
-class Ag extends Temel {
-  /** bağlantı iletilerini bu göreve bağlar */
-  bagla() {
-    this.K = new Map(); this.sT = 0; ag.oyunda = true; W.dost = this.taraf === 'dost' ? [] : W.dost; const D = ag.dinle, P = m => this.K.get(m.k), dg = no => W.dusman.find(d => d.no === no && d.kimlik === undefined);
-    D.P = m => { if (!Array.isArray(m.d)) return; let k = this.K.get(m.k); if (!k) { if (!ag.oy.some(o => o.id === m.k)) return; k = this.ekle(m.k, m.d); } if (k.oldu) { if (m.d[6] !== 1 && W.t - k.oldu > 1) k = this.ekle(m.k, m.d); else return; } else if (m.d[6] === 1) return; k.durumAl(m.d); };
-    D.ates = m => (m.no === undefined ? P(m) : dg(m.no))?.ates(m); D.at = m => (m.no === undefined ? P(m) : dg(m.no))?.bombaAt(m);
-    D.vur = m => { const o = W.oyuncu; if (o.oldu) return; const kim = m.dn === undefined ? P(m) : dg(m.dn), f = (v, a, b) => ag.say(v, a, b); o.vur(f(m.h, 0, 400), { dx: f(m.dx, -1, 1), dz: f(m.dz, -1, 1), x: o.x, y: f(m.y, .2, 1.9), z: o.z, kafa: !!m.kafa, kim, silah: SILAD[m.s] }); };
-    D.ol = m => { const k = P(m); if (k && !k.oldu) k.ol(this.oAl(m)); this.oldu_(m.k, m.kim); }; D.dog = m => { const f = W.harita.f; this.ekle(m.k, [ag.say(m.x, -f.w / 2, f.w / 2), ag.say(m.z, -f.d / 2, f.d / 2), 0, 0, m.s | 0, 1]); };
-    D.cik = m => { const k = this.K.get(m.id); if (k) { this.at_(k); this.K.delete(m.id); W.hud.bilgi(`${k.ad} ayrıldı`); } this.ayrildi?.(m.id); }; D.gecGelen = id => ag.yolla({ t: 'basla', he: id, mod: ag.mod, harita: ag.harita }); D.koptu = () => { W.ag = null; if (!W.bitti) W.agBitti('Odayla bağlantı koptu'); };
-    D.sk = m => this.skAl?.(m); D.bit = m => this.bitAl?.(m); D.eol = m => this.eolAl?.(m); D.D = m => this.dAl?.(m); D.dvur = m => this.dvurAl?.(m); D.esya = m => this.esyaAl_?.(m); D.esal = m => this.esal?.(m);
-    W.ag = { atis: (k, a, dy, y) => ag.yolla({ t: 'ates', no: k === W.oyuncu ? undefined : k.no, a: y2(a % (PI * 2)), dy: Math.round(dy * 1e3) / 1e3, y: y2(y), u: k.atisU && y2(k.atisU) }), bomba: (k, x, z, sis) => ag.yolla({ t: 'at', no: k === W.oyuncu ? undefined : k.no, x: y2(x), z: y2(z), sis: +sis || 0 }), esyaAl: id => ag.yolla({ t: 'esal', id }) };
-    W.oyuncuOldu = o => { const m = { t: 'ol', kim: this.kimNo(o.kim), dx: y2(o.dx), dz: y2(o.dz), kafa: o.kafa ? 1 : 0, p: o.patlama ? 1 : 0, g: y2(o.guc || 0), s: SILAD.indexOf(o.silah) }; ag.yolla(m); this.oldu_(ag.ben, m.kim); this.oldum(); };
-    for (const ad of ['P', 'ates', 'at', 'vur', 'ol', 'dog', 'cik', 'koptu', 'sk', 'bit', 'eol', 'D', 'dvur', 'esya', 'esal']) { const f = D[ad]; D[ad] = m => { if (W.gorev === this) f(m); }; } // biten oyunun dinleyicisi yenisine karışmasın
-  }
-  kimNo(k) { return k === W.oyuncu ? ag.ben : k?.kimlik ?? -1; }
-  oAl(m) { const a = ag.say(m.dx, -1, 1), b = ag.say(m.dz, -1, 1, 1); return { dx: a, dz: b, kafa: !!m.kafa, patlama: !!m.p, guc: ag.say(m.g, 0, 1), silah: SILAD[m.s] }; }
-  ekle(id, d) { const e = this.K.get(id); if (e) this.at_(e); const f = W.harita.f, k = new Kukla({ kim: id, ad: ag.ad(id), tur: this.taraf === 'dost' ? 'operator' : [T_, K_, N_, T_][id % 4], taraf: this.taraf, x: ag.say(d[0], -f.w / 2, f.w / 2), z: ag.say(d[1], -f.d / 2, f.d / 2), silah: SILAD[d[4]] }); this.K.set(id, k); (this.taraf === 'dost' ? W.dost : W.dusman).push(k); return k; }
-  at_(k) { k.sil(); for (const L of [W.dost, W.dusman]) { const i = L.indexOf(k); if (i >= 0) L.splice(i, 1); } }
-  durumYolla(dt) { this.sT -= dt; if (this.sT > 0) return; this.sT = .05; const o = W.oyuncu; ag.hizli({ t: 'P', d: [y2(o.x), y2(o.z), y2(o.nisan % (PI * 2)), bayrak(o), SILAD.indexOf(o.silah), y2(o.can / 100), o.oldu ? 1 : 0, o.s.ek] }); }
-  oldu_() { } oldum() { }
-}
+// --- çevrim içi modlar: ortak kısım ortak.js içinde
+export const Ag = AgKat(Temel);
 const HEDEF = 15;
 class Duello extends Ag {
   constructor() { super(); this.taraf = 'dusman'; W.ekYok = 1; this.bagla(); this.S = {}; this.sure = 300; W.zor = 1; W.hud.gorev('Düello', `İlk ${HEDEF} öldürmeye ulaşan kazanır. Ölürsen 3 saniye sonra başka yerde doğarsın.`); const L = YER(), p = L[(ag.ben * 7 + 3) % L.length]; dogur(p[0], p[1]); ag.yolla({ t: 'dog', x: y2(p[0]), z: y2(p[1]), s: SILAD.indexOf(W.oyuncu.silah) }); }
@@ -66,21 +44,16 @@ class Duello extends Ag {
   skor() { const s = Math.ceil(this.sure), L = ag.oy.map(o => `${o.id === ag.ben ? 'SEN' : o.ad} ${this.S[o.id] || 0}`); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}   |   ${this.bos ? 'RAKİP BEKLENİYOR' : L.join('   ')}`; }
 }
 /** ev sahibi düşmanları yönetir, misafirler onların kuklasını görür */
-class Omuz extends Savun {
-  constructor() { super(true); for (const n of Object.getOwnPropertyNames(Ag.prototype)) if (n !== 'constructor' && !(n in this)) this[n] = Ag.prototype[n]; this.taraf = 'dost'; this.ev = ag.rol === 'ev'; this.eT = 0; this.metin = ''; this.bagla(); const b = W.harita.nokta.bas, p = W.harita.f.it(b[0] + [0, -2, 2, 0][ag.ben % 4], b[1] + [0, 0, 0, 2][ag.ben % 4], .5); dogur(p[0], p[1]); W.hud.gorev('Omuz omuza', 'Dalgalara birlikte dayanın. Düşen arkadaş dalga temizlenince geri döner. Herkes düşerse biter.'); }
-  oldu_(olen) { if (olen !== ag.ben) W.hud.bilgi(`${ag.ad(olen)} düştü`); } oldum() { W.hud.duyuru('DÜŞTÜN', W.dost.some(d => !d.oldu) ? 'Dalga bitince geri döneceksin' : ''); }
+class Omuz extends OrtakKat(Savun) {
+  constructor() { super(true); this.metin = ''; this.bagla(); const b = W.harita.nokta.bas, p = W.harita.f.it(b[0] + [0, -2, 2, 0][ag.ben % 4], b[1] + [0, 0, 0, 2][ag.ben % 4], .5); dogur(p[0], p[1]); this.boya(); W.hud.gorev('Omuz omuza', 'Dalgalara birlikte dayanın. Düşen arkadaşı yanına gidip kaldır, yoksa dalga temizlenince döner. Herkes düşerse biter.'); }
+  oldum() { W.hud.duyuru('DÜŞTÜN', this.ayakta() ? 'Arkadaşın kaldırabilir ya da dalga bitince dönersin' : ''); }
   liste(n) { const k = 1 + .55 * (ag.oy.length - 1), L = super.liste(n), e = []; for (let i = 0; i < Math.round(L.length * (k - 1)); i++) e.push(L[i % L.length] === 'patron' ? T_ : L[i % L.length]); return [...L, ...e]; }
-  kaldir() { const o = W.oyuncu; if (o.oldu) { const b = W.harita.nokta.bas; dogur(b[0], b[1]); ag.yolla({ t: 'dog', x: b[0], z: b[1], s: SILAD.indexOf(W.oyuncu.silah) }); } else o.can = Math.min(100, o.can + 25); W.oyuncu.S.forEach(s => s.yedek = Math.max(s.yedek, s.S.s * 2)); }
-  oldu(d, o) { if (this.ev) ag.yolla({ t: 'eol', no: d.no, kim: this.kimNo(o.kim), dx: y2(o.dx), dz: y2(o.dz), kafa: o.kafa ? 1 : 0, p: o.patlama ? 1 : 0, g: y2(o.guc || 0), s: SILAD.indexOf(o.silah) }); }
+  toparla() { const o = W.oyuncu; if (o.oldu) { const b = W.harita.nokta.bas; this.don_(b[0], b[1], 100); } else o.can = Math.min(100, o.can + 25); W.oyuncu.S.forEach(s => s.yedek = Math.max(s.yedek, s.S.s * 2)); }
   olen(d) { if (this.ev) super.olen(d); }
-  dvurAl(m) { if (!this.ev) return; const d = W.dusman.find(d => d.no === m.no && !d.kukla), kim = this.K.get(m.k); if (!d || d.oldu || !kim) return; const f = ag.say; d.vur(f(m.h, 0, 400), { dx: f(m.dx, -1, 1), dz: f(m.dz, -1, 1), x: d.x, y: f(m.y, .2, 1.9, 1), z: d.z, kafa: !!m.kafa, patlama: m.p ? 1 : 0, guc: f(m.g, 0, 1), kim, silah: SILAD[m.s] }); }
-  eolAl(m) { const d = W.dusman.find(d => d.no === m.no); if (!d || d.oldu) return; const o = this.oAl(m); d.ol(o); if (m.kim === ag.ben) { W.hud.isabet(o.kafa, true); W.oldu(d, { ...o, kim: W.oyuncu }); } }
-  dAl(m) { if (this.ev || !Array.isArray(m.L)) return; const g = new Set(); for (const a of m.L.slice(0, 40)) { if (!Array.isArray(a)) continue; const no = a[0] | 0; g.add(no); let d = W.dusman.find(d => d.no === no); if (d?.oldu) continue; const f = W.harita.f; if (!d) { const tur = TURAD[a[1]]; if (!tur) continue; W.dusman.push(d = new Kukla({ no, tur, taraf: 'dusman', x: ag.say(a[2], -f.w / 2, f.w / 2), z: ag.say(a[3], -f.d / 2, f.d / 2), silah: SILAD[a[6]] })); } d.durumAl(a.slice(2)); d.son = W.t; } for (const d of [...W.dusman]) if (!d.oldu && W.t - (d.son || 0) > 1.5) this.at_(d); }
-  esyaAl_(m) { if (this.ev || !['saglik', 'cephane'].includes(m.tur)) return; const f = W.harita.f, e = new Esya(m.tur, ag.say(m.x, -f.w / 2, f.w / 2), ag.say(m.z, -f.d / 2, f.d / 2)); e.id = m.id; W.esya.push(e); } esal(m) { const i = W.esya.findIndex(e => e.id === m.id); if (i >= 0) { const [e] = W.esya.splice(i, 1); e.m.removeFromParent(); e.h.removeFromParent(); } }
-  skAl(m) { if (this.ev) return; this.metin = String(m.s ?? '').slice(0, 60); const d = m.d | 0; if (d > this.dalga) W.hud.duyuru('DALGA ' + d); this.dalga = d; if (m.temiz) { this.kaldir(); W.hud.duyuru('DALGA TEMİZ', 'Düşenler geri döndü'); } }
-  bitAl() { if (W.bitti) return; W.bitti = true; W.sonra(1.6, () => W.agBitti()); } ayrildi() { }
-  guncel(dt) { this.durumYolla(dt); if (!this.ev) { this.t += dt; this.sonIz(); return; } const a = this.ara; super.guncel(dt); const temiz = this.ara > a + 3; if (temiz) this.kaldir(); this.eT -= dt; if (this.eT <= 0) { this.eT = .09; ag.hizli({ t: 'D', L: W.dusman.filter(d => !d.oldu).map(d => [d.no, TURAD.indexOf(d.tur), y2(d.x), y2(d.z), y2(d.nisan % (PI * 2)), bayrak(d) | (d.dol !== undefined ? 16 : 0), SILAD.indexOf(d.silah), y2(d.can / d.canTam)]) }); } this.yT = (this.yT || 0) - dt; if (temiz || this.yT <= 0) { this.yT = 1; ag.yolla({ t: 'sk', s: this.skor(), d: this.dalga, temiz: temiz ? 1 : 0 }); } if (W.oyuncu.oldu && W.dost.every(d => d.oldu) && !W.bitti) { ag.yolla({ t: 'bit' }); this.bitAl(); } }
-  skor() { return this.ev || !this.metin ? `DALGA ${this.dalga}   |   EKİP ${1 + W.dost.length}${this.ara > 0 ? '   |   HAZIRLAN ' + Math.ceil(this.ara) : ''}` : this.metin; }
+  skAl(m) { if (this.ev) return; this.metin = String(m.s ?? '').slice(0, 60); const d = m.d | 0; if (d > this.dalga) W.hud.duyuru('DALGA ' + d); this.dalga = d; if (m.temiz) { this.toparla(); W.hud.duyuru('DALGA TEMİZ', 'Düşenler geri döndü'); } }
+  bitAl() { if (W.bitti) return; W.bitti = true; W.sonra(1.6, () => W.agBitti()); }
+  guncel(dt) { this.durumYolla(dt); W.hud.kullan(null); this.kurtar(dt); if (!this.ev) { this.t += dt; this.sonIz(); return; } const a = this.ara; super.guncel(dt); const temiz = this.ara > a + 3; if (temiz) this.toparla(); this.dusmanYolla(dt); this.skT = (this.skT || 0) - dt; if (temiz || this.skT <= 0) { this.skT = 1; ag.yolla({ t: 'sk', s: this.skor(), d: this.dalga, temiz: temiz ? 1 : 0 }); } if (!this.ayakta() && !W.bitti) { ag.yolla({ t: 'bit' }); this.bitAl(); } }
+  skor() { return this.ev || !this.metin ? `DALGA ${this.dalga}   |   EKİP ${1 + this.K.size}${this.ara > 0 ? '   |   HAZIRLAN ' + Math.ceil(this.ara) : ''}` : this.metin; }
   sonuc() { return { kazandi: false, baslik: `Dalga ${this.dalga}`, satir: [] }; }
 }
 GOREV.push(
@@ -88,4 +61,6 @@ GOREV.push(
   { id: 'bolge', mod: 1, ad: 'Bölge', yer: 'Tek başına', harita: 'liman', isik: 'aksam', S: Bolge, zor: .52, z: 200, yazi: 'Sarı çemberi elinde tut. Çember dört kez yer değiştirir, düşman her seferinde kalabalıklaşır.' },
   { id: 'duello', mod: 2, ag: 1, ad: 'Düello', yer: '2-4 kişi', harita: 'poligon', S: Duello, zor: 1, yazi: 'Arkadaşlarına karşı. İlk 15 öldürmeye ulaşan kazanır.' },
   { id: 'omuz', mod: 2, ag: 1, sonsuz: 1, ad: 'Omuz Omuza', yer: '2-4 kişi', harita: 'karakol', isik: 'aksam', S: Omuz, zor: .62, yazi: 'Arkadaşlarınla dalgalara dayan. Düşen, dalga temizlenince geri döner.' });
-export const AG_HARITA = { duello: [['poligon', 'Atış Alanı'], ['depo', 'Depo'], ['liman', 'Liman'], ['konak', 'Konak']], omuz: [['karakol', 'Karakol'], ['poligon', 'Atış Alanı'], ['sabotaj', 'Santral']] };
+const siradan = id => m => { const i = GOREV.findIndex(g => g.id === id), h = AG_MOD[id].harita.find(x => x[0] === m.harita); return i < 0 ? null : [i, h ? { harita: h[0] } : {}]; };
+AG_MOD.omuz = { ad: 'Omuz Omuza', yazi: GOREV.find(g => g.id === 'omuz').yazi, harita: [['karakol', 'Karakol'], ['poligon', 'Atış Alanı'], ['sabotaj', 'Santral']], zor: 1, basla: siradan('omuz') };
+AG_MOD.duello = { ad: 'Düello', yazi: GOREV.find(g => g.id === 'duello').yazi, harita: [['poligon', 'Atış Alanı'], ['depo', 'Depo'], ['liman', 'Liman'], ['konak', 'Konak']], basla: siradan('duello') };

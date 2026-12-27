@@ -8,6 +8,7 @@ import { ses } from './ses.js';
 import { esyaGeo, metalMal } from './modeller.js';
 import { alevKoy } from './alev.js';
 import { parcaMesh } from './ekler.js';
+import { ag } from './ag.js';
 
 /** grup: doldurma sesi, seri: tek basışta atış, yuva 2: yan silah, tek: fişek fişek dolar
  * ar: atış arası sn, h: hasar, s: şarjör, y: yedek, d: doldurma sn, sp: saçılma (rad), tep: tepme */
@@ -56,7 +57,7 @@ export function atisYap(k, a, dy, y, spread, boost = 1) {
 function varilVur(v, h, kim) { if (v.gitti) return; v.can -= h; if (v.can <= 0) { v.can = 0; if (!v.fitil) { v.fitil = 1; W.sonra(rnd(.05, .22), () => { W.harita.gizle(v); W.efekt.yan(v.x, .2, v.z, 7); patlat(v.x, v.z, 1.15, 125, kim); }); } } else if (v.can < 45 && !v.yan) { v.yan = 1; W.efekt.yan(v.x, .9, v.z, 2.4, .5); W.sonra(2.2, () => varilVur(v, 99, kim)); } }
 export function patlat(x, z, g, h, kim, y = .3) {
   const E = W.efekt, F = W.harita.f, r = 4.6 * g; E.patlama(x, z, g, y); W.gurultu(x, z, 45, kim); const o = W.oyuncu, od = uz(x, z, o.x, o.z); W.sars(clamp(1.5 - od / 18, 0, 1.2) * g); if (od < 5 && !o.oldu) { ses.cinla(); titret(120); }
-  for (const k of [...W.dusman, ...W.hedef, o]) { if (k.oldu || k.kapali) continue; const d = uz(x, z, k.x, k.z); if (d > r) continue; if (kim?.kukla ? k !== o || kim.taraf !== 'dusman' : k !== o && kim?.taraf === 'dusman') continue; const acik = F.gorur(x, .7, z, k.x, k.boy * .6, k.z, false) || F.gorur(x, 1.3, z, k.x, k.boy * .9, k.z, false); let s = h * Math.pow(1 - d / r, .7) * (acik ? 1 : .12); if (k === o) s *= kim === o ? .45 : .5; if (s < 3) continue; const a = Math.atan2(k.x - x, k.z - z); k.vur(s, { dx: Math.sin(a), dz: Math.cos(a), x: k.x, y: 1, z: k.z, patlama: 1, kim, guc: 1 - d / r }); }
+  for (const k of [...W.dusman, ...W.hedef, o]) { if (k.oldu || k.kapali) continue; const d = uz(x, z, k.x, k.z); if (d > r) continue; if (!kim && W.ag && ag.rol !== 'ev' && k !== o) continue; /* sahipsiz patlamada düşmanın hasarını ev sahibi verir */ if (kim?.kukla ? k !== o || kim.taraf !== 'dusman' : k !== o && kim?.taraf === 'dusman') continue; const acik = F.gorur(x, .7, z, k.x, k.boy * .6, k.z, false) || F.gorur(x, 1.3, z, k.x, k.boy * .9, k.z, false); let s = h * Math.pow(1 - d / r, .7) * (acik ? 1 : .12); if (k === o) s *= kim === o ? .45 : .5; if (s < 3) continue; const a = Math.atan2(k.x - x, k.z - z); k.vur(s, { dx: Math.sin(a), dz: Math.cos(a), x: k.x, y: 1, z: k.z, patlama: 1, kim, guc: 1 - d / r }); }
   camAlan(W.harita, x, z, r * .95); for (const v of W.harita.patlar) if (!v.gitti && uz(x, z, v.x, v.z) < r * .85) W.sonra(rnd(.08, .3), () => varilVur(v, 999, kim));
 }
 // --- el bombaları
