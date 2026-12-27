@@ -7,12 +7,13 @@ import { PI, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, titret, kayit } from
 import { Asker, klipSure } from './karakter.js';
 import { atisYap, firlat, silahDusur, dusenGuncel, ATIM } from './silah.js';
 import { ses } from './ses.js';
+import { benim } from './kiyafet.js';
 import { silahKur } from './ilerleme.js';
 import { girdi as g } from './girdi.js';
 const v = new T.Vector3();
 export class Oyuncu {
   constructor(x, z, silahlar) {
-    this.taraf = 'oyuncu'; this.x = x; this.z = z; this.vx = this.vz = 0; this.can = 100; this.zirh = 50; this.boy = 1.78; this.r = .3; this.nisan = 0; this.asker = new Asker('operator', W.sahne); this.asker.kok.scale.setScalar(1.08);
+    this.taraf = 'oyuncu'; this.x = x; this.z = z; this.vx = this.vz = 0; this.can = 100; this.zirh = 50; this.boy = 1.78; this.r = .3; this.nisan = 0; this.asker = new Asker(benim() || 'operator', W.sahne); this.asker.kok.scale.setScalar(1.08);
     this.S = silahlar.map(silahKur); this.i = 0; this.asker.silahTak(this.S[0].ad, this.S[0].ek); this.asker.kalca = this.nisan = PI * .75; this.bomba = 3; this.sis = 2; this.ates = 0; this.sac = 0; this.kay = 0; this.kayBek = 0; this.adim = 0; this.sonVur = -9; this.nisanli = 0; this.sabit = 0; this.dol = 0; this.sonAtes = -9; this.degis = 0; this.at = 0; this.stat = { atis: 0, isabet: 0, kafa: 0, oldurme: 0, hasar: 0 };
   }
   get s() { return this.S[this.i]; } get silah() { return this.s.ad; }

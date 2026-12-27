@@ -9,6 +9,7 @@ import { alevKoy } from './alev.js';
 import { ses } from './ses.js';
 import { ag } from './ag.js';
 import { coz } from './ekler.js';
+import { takim, hazir, yukle } from './kiyafet.js';
 import * as T from 'three';
 const v = new T.Vector3(), S_ = ag.say;
 export const TURAD = Object.keys(TUR), SILAD = Object.keys(SILAH);
@@ -17,7 +18,7 @@ export const bayrak = o => o.bay ? o.bay() : (o.egik ? 1 : 0) | (o.kay > 0 ? 2 :
 export class Kukla {
   constructor(o) { // {kim: oyuncu no | no: düşman no, tur, taraf, x, z, silah}
     Object.assign(this, { kukla: 1, tur: o.tur, T: TUR[o.tur] || { ad: 'Oyuncu', p: 150 }, taraf: o.taraf, kimlik: o.kim, no: o.no, ad: o.ad, x: o.x, z: o.z, gx: o.x, gz: o.z, vx: 0, vz: 0, nisan: 0, gn: 0, can: 100, canTam: 100, boy: 1.78, boyT: 1.78, r: o.tur === 'agir' || o.tur === 'patron' ? .36 : .3, seri: 0, isaret: 0, b: 0, adim: 0, sonAtes: -9, kay: 0, dol: 0, at: 0, durum: 'savas', gorT: 0, hizG: 0 });
-    this.asker = new Asker(TUR[o.tur] ? gorunum(o.tur, o.no ?? 0) : 'operator', W.sahne); if (o.no !== undefined && !this.T.zombi) kisilik(this, o.no); else this.asker.kok.scale.setScalar(this.r > .31 ? 1.15 : 1.08); this.asker.kok.position.set(this.x, 0, this.z); this.tak(o.silah || 'karabina', 0); if (this.T.kalkan) this.asker.kalkanTak(); if (this.T.yakin) this.asker.palaTak();
+    this.asker = new Asker(o.kar && takim(o.kar) || (TUR[o.tur] ? gorunum(o.tur, o.no ?? 0) : 'operator'), W.sahne); if (o.kar && !hazir()) yukle().then(() => { const t = !this.silindi && takim(o.kar); if (t) this.asker.giy(t); }).catch(() => { }); if (o.no !== undefined && !this.T.zombi) kisilik(this, o.no); else this.asker.kok.scale.setScalar(this.r > .31 ? 1.15 : 1.08); this.asker.kok.position.set(this.x, 0, this.z); this.tak(o.silah || 'karabina', 0); if (this.T.kalkan) this.asker.kalkanTak(); if (this.T.yakin) this.asker.palaTak();
   }
   tak(ad, ek = 0) { if (this.silah === ad && this.ek === ek || !SILAH[ad]) return; this.silah = ad; this.ek = ek; this.sus = coz(ad, ek).includes('susturucu'); this.asker.silahTak(ad, ek); }
   /** [x, z, nişan, bayrak, silah, can, eğim] */

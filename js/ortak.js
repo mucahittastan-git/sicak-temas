@@ -42,12 +42,12 @@ export const AgKat = Taban => class extends Taban {
   }
   kimNo(k) { return k === W.oyuncu ? ag.ben : k?.kimlik ?? -1; }
   oAl(m) { const a = ag.say(m.dx, -1, 1), b = ag.say(m.dz, -1, 1, 1); return { dx: a, dz: b, kafa: !!m.kafa, patlama: !!m.p, guc: ag.say(m.g, 0, 1), silah: SILAD[m.s] }; }
-  ekle(id, d) { const e = this.K.get(id); if (e) this.at_(e); const f = W.harita.f, dost = this.taraf === 'dost', k = new Kukla({ kim: id, ad: ag.ad(id), tur: dost ? 'operator' : ['tufekli', 'kosucu', 'nisanci', 'tufekli'][id % 4], taraf: this.taraf, x: ag.say(d[0], -f.w / 2, f.w / 2), z: ag.say(d[1], -f.d / 2, f.d / 2), silah: SILAD[d[4]] }); if (dost) k.asker.mal.color.set(RENK[id] ?? RENK[0]); this.K.set(id, k); (dost ? W.dost : W.dusman).push(k); return k; }
+  ekle(id, d) { const e = this.K.get(id); if (e) this.at_(e); const f = W.harita.f, dost = this.taraf === 'dost', k = new Kukla({ kim: id, ad: ag.ad(id), tur: dost ? 'operator' : ['tufekli', 'kosucu', 'nisanci', 'tufekli'][id % 4], taraf: this.taraf, kar: ag.kar(id), x: ag.say(d[0], -f.w / 2, f.w / 2), z: ag.say(d[1], -f.d / 2, f.d / 2), silah: SILAD[d[4]] }); if (dost && !ag.kar(id)) k.asker.mal.color.set(RENK[id] ?? RENK[0]); this.K.set(id, k); (dost ? W.dost : W.dusman).push(k); return k; }
   at_(k) { k.sil(); for (const L of [W.dost, W.dusman]) { const i = L.indexOf(k); if (i >= 0) L.splice(i, 1); } }
   durumYolla(dt) { this.agT = (this.agT || 0) - dt; if (this.agT > 0) return; this.agT = .05; const o = W.oyuncu; ag.hizli({ t: 'P', d: [y2(o.x), y2(o.z), y2(o.nisan % (PI * 2)), bayrak(o), SILAD.indexOf(o.silah), y2(o.can / 100), o.oldu ? 1 : 0, o.s.ek] }); }
   /** yeni yerimi herkese bildirir */
   dogYolla() { const o = W.oyuncu; ag.yolla({ t: 'dog', x: y2(o.x), z: y2(o.z), s: SILAD.indexOf(o.silah) }); }
-  boya() { W.oyuncu.asker.mal.color.set(RENK[ag.ben] ?? RENK[0]); }
+  boya() { if (!W.oyuncu.asker.takim) W.oyuncu.asker.mal.color.set(RENK[ag.ben] ?? RENK[0]); }
   oldu_() { } oldum() { }
 };
 

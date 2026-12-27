@@ -35,7 +35,7 @@ const golgeAc = (r, o, c, s, g) => { const b = g.userData.bol[2]; g.setDrawRange
 
 // --- malzeme: kamuflaj deseni gövdenin duruş uzayında, kan lekeleri vuruş yerinde
 const GLSL = `varying vec3 vB; varying float vK;`;
-const NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+export const NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 let dR, dN; const dokular = () => { if (!dR) { dR = dokuAc(ASKERDOKU.r); dN = dokuAc(ASKERDOKU.n); for (const t of [dR, dN]) { t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 8; } } return [dR, dN]; }; dokular();
 /** kumaş kırışığı, dikiş, kolan ve yüz ortak atlastan gelir; kamuflaj ve kan duruş uzayında hesaplanır */
@@ -111,16 +111,24 @@ const DOGAL = { depar: [7, 1.3, 1.1], bicakKos: [7.3, 1.25, 1.1], yarali: [.62, 
 const KISA = new Set(['tabanca', 'altipatlar', 'mikro']);
 export class Asker {
   static kemikAd = ISK.map(b => b.ad);
-  constructor(ad, sahne, geoOzel, elde) {
+  constructor(ad, sahne, geoOzel, elde) { // ad: hazır model ya da kiyafet.js takımı
+    const G = typeof ad === 'object' && ad;
     this.kok = new T.Group(); this.kemik = ISK.map(b => { const k = new T.Bone(); k.position.fromArray(b.p); k.quaternion.fromArray(b.q); return k; });
     ISK.forEach((b, i) => { if (b.ata >= 0) this.kemik[b.ata].add(this.kemik[i]); }); this.kok.add(this.kemik[0]);
     for (const [n, q] of Object.entries(KLIPLER.parmak)) this.kemik[ix[n]].quaternion.fromArray(q);
-    this.mal = malzeme(elde); this.mesh = new T.SkinnedMesh(geoOzel || askerGeo(ad), this.mal); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.mesh.frustumCulled = false; this.mesh.onBeforeShadow = golgeAc; this.mesh.onAfterShadow = golgeKapa; this.mesh.onBeforeRender = cizAc; this.kok.add(this.mesh);
-    this.kok.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.kemik, IBM), new T.Matrix4());
+    this.mal = G ? G.malzeme() : malzeme(elde); this.mesh = new T.SkinnedMesh(geoOzel || (G ? G.geo : askerGeo(ad)), this.mal); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.mesh.frustumCulled = false; this.mesh.onBeforeShadow = golgeAc; this.mesh.onAfterShadow = golgeKapa; this.mesh.onBeforeRender = cizAc; this.kok.add(this.mesh);
+    this.kok.updateMatrixWorld(true); this.bagla(G, geoOzel);
     this.alt = new Katman('atesDur'); this.ust = new Katman('atesDur'); this.tum = null; this.tumG = 0;
     this.yon = 0; this.nisan = 0; this.kalca = 0; this.tepme = 0; this.egil = 0; this.ik = 1; this.kanN = 0; this.flas = 0; this.kisa = false; this.titre = 0; this.gizli = false;
     this.silahKok = new T.Group(); this.silahKok.matrixAutoUpdate = false; this.kemik[ix.hand_r].add(this.silahKok); this.namlu = new T.Object3D(); this.lazer = new T.Object3D(); this.solEl = new T.Object3D(); this.kovanCik = new T.Object3D(); this.silahKok.add(this.namlu, this.lazer, this.solEl, this.kovanCik);
     sahne?.add(this.kok);
+  }
+  /** iskeleti ağa bağlar; paltonun eteği ek kemiklerle gelir */
+  bagla(G, kol) { this.etek?.sil(); this.takim = G || null; this.etek = G && G.etek ? G.etek(this) : null; if (kol) this.etek?.sil(); const K = G ? [...this.kemik, ...this.etek?.kemik || Array(G.ibm.length - this.kemik.length).fill(this.kemik[1])] : this.kemik; this.mesh.bind(new T.Skeleton(K, G ? G.ibm : IBM), new T.Matrix4()); if (kol) this.etek = null; }
+  /** üstündekileri değiştirir; G yoksa operatör */
+  giy(G) {
+    if ((G || null) === this.takim) return; const e = this.mal, renk = e.color.clone(); this.mesh.skeleton.dispose(); this.mesh.geometry = G ? G.geo : askerGeo('operator'); this.mal = G ? G.malzeme() : malzeme(); this.mal.color.copy(renk); if (this.mesh.material === e) this.mesh.material = this.mal; e.dispose(); this.bagla(G);
+    if (this.sl) { const v = this.sl.visible; this.sl.removeFromParent(); this.sl = null; this.siluet(v); }
   }
   silahTak(ad, ek = 0) {
     if (this.silah) this.silahKok.remove(this.silah); this.silahAd = ad; const { mesh, d } = ekliMesh(ad, ek); this.silah = mesh; this.goz = d.goz; this.silahKok.add(mesh); this.kisa = KISA.has(ad);
@@ -196,6 +204,7 @@ export class Asker {
     this.kok.updateMatrixWorld(true);
     if (tg < .3 && Math.abs((this.adimB ?? 1) - 1) > .04) this.adimUzat();
     if (this.kalkan) this.kalkanTut(dt); else if (!this.yakin && this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
+    if (this.etek && this.kok.visible) this.etek.guncel(dt);
   }
   /** adım boyunu gerçek hıza uydurur: ayak basarken yerde kaymaz */
   adimUzat() {
