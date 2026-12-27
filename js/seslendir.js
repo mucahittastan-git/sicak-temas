@@ -20,8 +20,8 @@ export const cal = (k, o) => { const c = cozuk.get(k); if (c?.b) return ses.konu
 /** savaş bağırışları: metinler yalnızca üretimde ve sesin seçiminde kullanılır */
 export const BAGIR = {
   dusman: { temas: ['Temas! Orada!', 'Gördüm onu!', 'Ateş edin, ateş edin!'], bomba: ['Bomba atıyorum!', 'Al sana!'], kac: ['El bombası! Kaçın!', 'Bomba! Dağılın!'], olu: ['Adamımızı vurdular!', 'Bir kişi kaybettik!'], dol: ['Şarjör değiştiriyorum!', 'Beni koruyun!'], kayip: ['Nereye gitti?', 'Etrafa bakın, buralarda!'], suphe: ['O ses neydi?', 'Orada kim var?'], bas: ['İlerleyin, sıkıştırın!', 'Yandan dolanın!'] },
-  Demir: { dol: ['Mermi değiştiriyorum!', 'Şarjör, koru beni!'], olu: ['Bir tane indi!', 'Tamamdır, yattı!', 'Sıradaki!'], vur: ['Vuruldum! Bir şeyim yok, devam!', 'Ah! Sıyırdı geçti!'], dus: ['Kerem! Yerdeyim!', 'Kötü vurdular... bir dakika ver.'], kalk: ['Kalktım, kalktım. Buradayım.', 'Beni öyle kolay indiremezler.'] },
-  Kerem: { dol: ['Mermi değiştiriyorum!', 'Şarjör bitti!'], can: ['Çok ateş altındayım!', 'Dayan... dayan.'], coklu: ['Yolu açıyorum!', 'Üçü de gitti.'] }
+  Mücahit: { dol: ['Mermi değiştiriyorum!', 'Şarjör, koru beni!'], olu: ['Bir tane indi!', 'Tamamdır, yattı!', 'Sıradaki!'], vur: ['Vuruldum! Bir şeyim yok, devam!', 'Ah! Sıyırdı geçti!'], dus: ['Mehmet! Yerdeyim!', 'Kötü vurdular... bir dakika ver.'], kalk: ['Kalktım, kalktım. Buradayım.', 'Beni öyle kolay indiremezler.'] },
+  Mehmet: { dol: ['Mermi değiştiriyorum!', 'Şarjör bitti!'], can: ['Çok ateş altındayım!', 'Dayan... dayan.'], coklu: ['Yolu açıyorum!', 'Üçü de gitti.'] }
 };
 const son = {}, SES = { dusman: 3 }; let genelT = -9;
 /** k: konuşan kişi (yeri için). Aynı anda tek bağırış, aynı tür arka arkaya gelmez */

@@ -141,7 +141,7 @@ body.don #cevir{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-
 .hbas{display:flex;flex-direction:column;gap:8px;flex:none}
 .alcak .nv.oyna{grid-column:auto}.alcak .nv.oyna small{display:none}.alcak .nv[data-n=hikaye] b{font-size:21px;color:#fff}
 /* zombi modu */
-.zb,#dsargi,#ssargi,.nefes,.bulas{display:none}body.zom .zb{display:inline}body.zom .nb{display:none}body.zom #ssargi{display:inline}.zom .zirh{display:none}
+body:not(.zom) #dsargi{display:none!important}.zb,#dsargi,#ssargi,.nefes,.bulas{display:none}body.zom .zb{display:inline}body.zom .nb{display:none}body.zom #ssargi{display:inline}.zom .zirh{display:none}
 body.zom .nefes,body.zom .bulas{display:block}body.zom .nefes.yok,body.zom .bulas.yok{display:none}.nefes{height:4px}.nefes i{background:#9fd4e8}.bulas{height:5px}.bulas i{background:#9fc34a}
 body.zom #dsargi{display:grid;right:calc(var(--sr) + 252px*var(--k));bottom:calc(var(--sb) + 136px*var(--k))}body.zom #dsargi.yok{display:none}
 .arabada #dkay,.arabada #degil,.arabada #ddol,.arabada #dbomba,.arabada #dsis,.arabada #dsargi,.arabada #silahkutu,.arabada #cephane,.arabada #nisangah,.arabada #csag{display:none!important}

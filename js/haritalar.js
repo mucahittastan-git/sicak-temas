@@ -77,7 +77,7 @@ export const HARITA = {
     // asansör çekirdeği
     I(-9, -13, 9, -13); I(-9, -21, 9, -21); I(-9, -21, -9, -13); I(9, -21, 9, -13); for (const x of [-5.4, -1.8, 1.8, 5.4]) h.esya('asansor', x, -12.83); h.yazi('ASANSÖRLER', 0, -10.6, .7, { al: .6, renk: '#5a5650' }); h.boyaKutu(0, -17, 17.4, 7.6, 0x1b1d20, 1, 0, 0);
     for (let i = 0; i < 6; i++) h.esya('turnike', -4.75 + i * 1.9, -6); h.cam(-19, -6, -5.9, -6, { bosluk: [[4, 1.8]] }); h.cam(5.9, -6, 19, -6, { bosluk: [[9, 1.8]] });
-    // güvenlik odası (Demir) ve servis bölümü
+    // güvenlik odası (Mücahit) ve servis bölümü
     I(-35, -10, -20, -10, [[11, 1.8], [4, 2.2, 1]]); I(-20, -25, -20, -10, [[5, 1.8]]); I(-27.4, -25, -27.4, -17); h.yazi('GÜVENLİK', -24, -8.8, .7, { al: .7, renk: '#5a5650' }); for (const x of [-25, -23.2]) { h.esya('ofisMasa', x, -23.6); h.esya('koltukO', x, -22.4, PI); } h.esya('dolap', -34.2, -13, PI / 2); h.esya('dolap', -34.2, -14.4, PI / 2); h.esya('sandik', -28.6, -23.6);
     I(20, -10, 35, -10, [[4, 2]]); I(20, -25, 20, -10, [[5, 1.8]]); h.esya('asansor', 31.6, -24.8); h.yazi('SERVİS', 24, -8.8, .7, { al: .7, renk: '#5a5650' }); kasalar(h, 22, -23, [0, 0], [1.1, 0], [.5, 0, 1]); h.esya('raf', 27.6, -24); h.esya('palet', 33.4, -13); h.esya('dolap', 34.2, -16, -PI / 2); kasalar(h, 28.6, -13, [0, 0], [0, -1.1]);
     // danışma, bekleme, kafe
@@ -129,12 +129,12 @@ export const HARITA = {
     for (const [x, z] of [[22.4, 20.4], [-22.4, 20.4], [-22.4, -20.4], [22.4, -20.4]]) { h.duvarKutu(x, z, 3.4, 2.8, 2.7, { renk: 0xa9a59c, ust: 0x5f6264 }); h.esya('asansor', x, z + (z > 0 ? -1.42 : 1.42), z > 0 ? PI : 0); } h.varil(-14.6, 3.4, 0, true); h.varil(14.8, -8, 0, true); h.varil(16, 7.6, 0, true); h.varil(-15.4, -8.4, 0, true); h.esya('alci', -8, 20.4); h.esya('alci', 25, 12, PI / 2); h.esya('kutuElektrik', 4.6, -20); h.lastikler(4.4, 15.8, 2);
     h.nokta = { bas: [0, 5.4] }; return h.bitir();
   },
-  // 41. kat: yönetim. Kuzeyde Karan'ın odası
+  // 41. kat: yönetim. Kuzeyde Ahmet'in odası
   yonetim(kal, isik = 'aksam') {
     const h = plazaKur(60, 46, isik, kal, 128, [1, 1.8, .16, 0], 0x57524e); h.cephe({ renk: 0x3d3a3a }); h.tavanKoy(2.96, 0xc9c3ba, 5); const I = duv(h, 0xb3a898), A = { ust: 0x3a302a };
     h.yazi('41', -20, 16, 2, { al: .5 }); I(-30, 13, -22, 13, [[6, 1.9]]); h.esya('asansor', -27.6, 22.7, PI); h.esya('asansor', -24.8, 22.7, PI);
-    // Karan'ın odası
-    I(-12, -23, -12, -8, [[11, 1.8]]); I(12, -23, 12, -8, [[11, 1.8]]); h.cam(-12, -8, 12, -8, { bosluk: [[12, 2.8]] }); h.boyaKutu(0, -15.5, 23.6, 14.8, 0x5a4c42, 1, 0, 0); h.boyaKutu(0, -13.4, 9, 6, 0x5c3030, 1, 0, 0); h.kare(0, -13.4, 8.6, 5.6, .1, SR, .7); h.esya('ofisMasa', -.85, -19.4, PI, { renk: 0xb08a70 }); h.esya('ofisMasa', .85, -19.4, PI, { renk: 0xb08a70 }); h.esya('koltukO', 0, -20.8); h.esya('kanepe', -8.4, -20.6); h.esya('kanepe', -10.4, -17.4, PI / 2); h.esya('sehpa', -8, -18); h.esya('toplanti', 8, -18, PI / 2); for (const z of [-19.4, -18, -16.6]) for (const q of [-1, 1]) h.esya('koltukO', 8 + q * 1.1, z, -q * PI / 2); for (const [x, z] of [[-11, -9.2], [11, -9.2], [-5, -22], [5, -22]]) h.esya('saksi', x, z); for (const x of [-6, 6]) h.duvarKutu(x, -11, .8, .8, 2.95, { renk: 0x6a5a4e, ...A }); h.yazi('KARAN', 0, -6.6, .7, { al: .7 });
+    // Ahmet'in odası
+    I(-12, -23, -12, -8, [[11, 1.8]]); I(12, -23, 12, -8, [[11, 1.8]]); h.cam(-12, -8, 12, -8, { bosluk: [[12, 2.8]] }); h.boyaKutu(0, -15.5, 23.6, 14.8, 0x5a4c42, 1, 0, 0); h.boyaKutu(0, -13.4, 9, 6, 0x5c3030, 1, 0, 0); h.kare(0, -13.4, 8.6, 5.6, .1, SR, .7); h.esya('ofisMasa', -.85, -19.4, PI, { renk: 0xb08a70 }); h.esya('ofisMasa', .85, -19.4, PI, { renk: 0xb08a70 }); h.esya('koltukO', 0, -20.8); h.esya('kanepe', -8.4, -20.6); h.esya('kanepe', -10.4, -17.4, PI / 2); h.esya('sehpa', -8, -18); h.esya('toplanti', 8, -18, PI / 2); for (const z of [-19.4, -18, -16.6]) for (const q of [-1, 1]) h.esya('koltukO', 8 + q * 1.1, z, -q * PI / 2); for (const [x, z] of [[-11, -9.2], [11, -9.2], [-5, -22], [5, -22]]) h.esya('saksi', x, z); for (const x of [-6, 6]) h.duvarKutu(x, -11, .8, .8, 2.95, { renk: 0x6a5a4e, ...A }); h.yazi('AHMET', 0, -6.6, .7, { al: .7 });
     // yan odalar
     h.cam(-30, -8, -12, -8, { bosluk: [[5, 1.8], [13, 1.8]] }); I(-21, -23, -21, -8, [[4, 1.8]]); masaG(h, -27.6, -16, 2); masaG(h, -18.4, -15.6, 2); h.esya('dolap', -29.2, -11, PI / 2); h.esya('dolap', -13, -20, -PI / 2); h.cam(12, -8, 30, -8, { bosluk: [[5, 1.8]] }); masaG(h, 16, -15, 3); h.esya('dolap', 29.2, -20, -PI / 2); h.esya('dolap', 29.2, -18.7, -PI / 2);
     // teknik oda: son Sağır

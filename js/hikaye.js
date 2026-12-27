@@ -37,9 +37,9 @@ export class Hikaye extends Temel {
     const p = this.yer(A), o = dogur(p[0], p[1], takim()); if (this.S) { o.S = this.S.map(silahYap); o.i = Math.min(this.el || 0, o.S.length - 1); o.asker.silahTak(o.s.ad, o.s.ek); } o.bomba = this.bs[0]; o.sis = this.bs[1]; o.can = can; if (A.bas[2] !== undefined) W.fp.yaw = o.nisan = o.asker.kalca = A.bas[2]; o.koru = W.t + 1.5;
     this.arkadas(A.demir, A.bas, A.poyraz); return o;
   }
-  /** v: 1 yanında, [x, z] orada bağlı bekler, boş ise yok. D Demir, Y Poyraz */
+  /** v: 1 yanında, [x, z] orada bağlı bekler, boş ise yok. D Mücahit, Y Nurullah */
   yanina(k, ad, v, p, ek) { const esir = Array.isArray(v); if (v && !this[k]) { const [x, z] = esir ? v : W.harita.f.it(p[0] + (k === 'Y' ? 1.4 : -1.5), p[1] + 1, .4); this[k] = new Yoldas(ad, x, z, { ...ek, durus: esir ? 'esir' : '' }); W.dost.push(this[k]); } else if (v && !esir && this[k].durus) this[k].esir(0); else if (!v && this[k]) { this[k].sil(); W.dost.splice(W.dost.indexOf(this[k]), 1); this[k] = null; } if (this[k]) { this[k].gizli = false; this[k].sus = 0; } }
-  arkadas(v, p, Y) { this.yanina('D', 'Demir', v, p); this.yanina('Y', 'Poyraz', Y, p, { silah: 'ak', renk: 0x8f8a78 }); }
+  arkadas(v, p, Y) { this.yanina('D', 'Mücahit', v, p); this.yanina('Y', 'Nurullah', Y, p, { silah: 'ak', renk: 0x8f8a78 }); }
   /** ışıkları kısar: 1 normal, 0 karanlık */
   karart(k) { const H = W.harita, h = H.karK ??= { g: H.gun.intensity, L: H.lambalar.map(l => l.g) }; if (h.k === k) return; h.k = k; this.kar = [h.son ?? 1, k, 0]; }
   karGuncel(dt) { const c = this.kar; if (!c) return; c[2] = Math.min(1, c[2] + dt * 2.5); const H = W.harita, h = H.karK, t = c[2], tit = t < 1 && c[1] < c[0] ? Math.random() < .5 ? 1 : .3 : 1, k = h.son = (c[0] + (c[1] - c[0]) * t) * tit; H.gun.intensity = h.g * k; W.sahne.environmentIntensity = .62 * (.35 + .65 * k); H.gok.intensity = H.I.o * (W.kal.cevre ? .85 : 1.25) * (.3 + .7 * k); H.lambalar.forEach((l, i) => { l.g = h.L[i] * Math.max(.12, k); }); if (t === 1) { h.son = c[1]; this.kar = null; } }
@@ -135,7 +135,7 @@ class OrtakHikaye extends OrtakKat(Hikaye) {
   yoldasBul(no) { return no === 'D' || no === 'Y' ? this[no] : null; }
   yoldaslar() { return [this.D, this.Y].filter(Boolean).map(q => q.durumVer()); }
   yoldasAl(L) { for (const a of L.slice(0, 2)) if (Array.isArray(a)) this.yoldasBul(a[0])?.durumAl(a); }
-  /** Demir'in peşinden gideceği kişi */
+  /** Mücahit'in peşinden gideceği kişi */
   lider(y) { const L = this.oyuncular(); return !W.oyuncu.oldu || !L.length ? W.oyuncu : L.reduce((a, b) => uz(a.x, a.z, y.x, y.z) < uz(b.x, b.z, y.x, y.z) ? a : b); }
   // --- adımlar
   gir(i, tekrar) {
