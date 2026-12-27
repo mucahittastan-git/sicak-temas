@@ -15,7 +15,7 @@ export const telsiz = {
   }
 };
 const yum = t => t * t * (3 - 2 * t), A = new T.Vector3(), B = new T.Vector3(), a2 = new T.Vector3();
-/** çekim: { s süre, a kamera, b bakış, a2, b2 bitiş, fov, kart: [başlık, alt], cati: 1 çatıyı açar, ol() başında çalışır } */
+/** çekim: { s süre, a kamera, b bakış, a2, b2 bitiş, fov, kart: [başlık, alt], cati: 1 çatıyı açar, kule: 1 üst katları gösterir, ol() başında çalışır } */
 export function sinema(L, bitti) {
   const F = W.fp, fp = F.ac; F.ac = false; document.body.classList.remove('fp'); W.gorunumDegisti(); W.harita.gokM.visible = true; document.body.classList.add('sinema'); W.sessiz = 1; W.sin = { L, i: -1, t: 0, bitti, fp }; sonraki(); W.girdiSifir?.();
 }
@@ -23,11 +23,11 @@ function sonraki() { const s = W.sin; s.i++; s.t = 0; const c = s.L[s.i]; if (!c
 /** yakın çekimde yalnız konuşan görünsün */
 function tek(k) { for (const n of [W.oyuncu, W.gorev?.D, W.gorev?.P]) if (n?.asker) n.asker.kok.visible = !k || n === k; }
 export function sinemaBit(atla) {
-  const s = W.sin; if (!s) return; if (atla) { for (let i = s.i + 1; i < s.L.length; i++) s.L[i].ol?.(); telsiz.sus(); } W.sin = null; W.sessiz = 0; tek(); kart.classList.remove('var'); document.body.classList.remove('sinema'); const F = W.fp; F.ac = s.fp; document.body.classList.toggle('fp', F.ac); if (F.ac) F.yaw = W.oyuncu.nisan; W.gorunumDegisti(); W.kesme(); s.bitti?.();
+  const s = W.sin; if (!s) return; if (atla) { for (let i = s.i + 1; i < s.L.length; i++) s.L[i].ol?.(); telsiz.sus(); } W.sin = null; W.sessiz = 0; if (W.harita.kule) W.harita.kule.visible = false; tek(); kart.classList.remove('var'); document.body.classList.remove('sinema'); const F = W.fp; F.ac = s.fp; document.body.classList.toggle('fp', F.ac); if (F.ac) F.yaw = W.oyuncu.nisan; W.gorunumDegisti(); W.kesme(); s.bitti?.();
 }
 /** kamerayı yerleştirir; bittiğinde kapatır */
 export function sinemaKare(kam, dt) {
   const s = W.sin, c = s.L[s.i]; s.t += dt; const son = s.i === s.L.length - 1, f = yum(clamp(s.t / c.s, 0, 1)); A.fromArray(c.a); if (c.a2) A.lerp(a2.fromArray(c.a2), f); B.fromArray(c.b); if (c.b2) B.lerp(a2.fromArray(c.b2), f); kam.near = .2; kam.fov = c.fov || 40; kam.position.copy(A); kam.up.set(0, 1, 0); kam.lookAt(B); kam.updateProjectionMatrix(); kam.updateMatrixWorld(); KES.uOyE.value.set(0, 0, .001); KES.uOyZ.value = 1e6; W.harita.gokM.position.copy(A); ses.D.x = B.x; ses.D.z = B.z;
-  W.harita.guncel(dt, B.x, B.z, !c.cati, B.x, B.z); if (s.t >= c.s && !telsiz.dolu) { if (son) sinemaBit(); else sonraki(); }
+  const H = W.harita; H.guncel(dt, B.x, B.z, !c.cati, B.x, B.z); if (H.tavan) H.tavan.visible = A.y < 2.9 && !c.kule; if (H.kule) H.kule.visible = !!c.kule; if (s.t >= c.s && !telsiz.dolu) { if (son) sinemaBit(); else sonraki(); }
 }
 $('#gatla').addEventListener('click', () => { if (W.sin) sinemaBit(1); }); addEventListener('keydown', e => { if (W.sin && !e.repeat && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); sinemaBit(1); } });

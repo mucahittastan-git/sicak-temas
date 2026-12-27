@@ -1,7 +1,7 @@
 // Göz hizası ayrıntıları: süpürgelik, boya kuşağı, kapı ve pencere kasası, boru, pano, tabela, dikenli tel.
 // Hepsi iki çizimde toplanır, çarpışmaya girmez, gölge düşürmez.
 import * as T from 'three';
-import { PI } from './cekirdek.js';
+import { PI, uz } from './cekirdek.js';
 const R = h => new T.Color(h), KOYU = R(0x2f3236), CELIK = R(0x6d7278), ACIK = R(0xb9b6ae), KIR = R(0xa8291d), SARI = R(0xc9962b);
 /** 4x4 tabela sayfası: hepsi bu oyun için çizildi */
 const YUZ = { gerilim: 0, girilmez: 1, cikis: 2, tup: 3, cizelge: 4, plan: 5, kask: 6, afis: 7, kod1: 8, kod2: 9, sessiz: 10, sigara: 11, manzara: 12, deniz: 13, portre: 14 };
@@ -33,6 +33,7 @@ let sayfa; function levha(kucuk) {
 export function donat(h, Yigin, kesik) {
   let onc = 9; const D = new Yigin, P = new Yigin, az = h.kal.dusuk; let tohum = Math.round(h.w * 131 + h.d * 17 + h.duvL.length * 7); const rs = () => (tohum = (tohum * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const yakinDuvar = (x, z, w) => h.duvL.some(q => { if (q === w || q.cevre) return false; const u = (x - q.x) * q.dx + (z - q.z) * q.dz, v = Math.abs((x - q.x) * -q.dz + (z - q.z) * q.dx); return u > -.4 && u < q.L + .4 && v < .55; });
+  const asn = (x, z) => h.asansor?.some(q => uz(q[0], q[1], x, z) < 1.9);
   for (const w of h.duvL) {
     const a = Math.atan2(-w.dz, w.dx), nx = -w.dz, nz = w.dx, ic = w.ic, koyu = R(w.renk).multiplyScalar(.34), kasa = w.cevre ? CELIK : KOYU;
     /** duvar yüzüne kutu: s baştan uzaklık, y alt, çıkıntı d */
@@ -43,12 +44,18 @@ export function donat(h, Yigin, kesik) {
     const dolu = (s, e) => s - e > .15 && s + e < w.L - .15 && !bos.some(([m, g]) => Math.abs(m - s) < g / 2 + e + .12);
     const yuzler = w.cevre ? [w.cevre] : [1, -1];
     for (const y of yuzler) {
-      const icte = ic === y; for (const [b, e] of par) { const L = e - b, m = (b + e) / 2; if (L < .2) continue; if (!w.cevre) kut(y, m, 0, L, .13, .028, koyu); if (icte || ic === 2) { kut(y, m, .13, L, .8, .012, R(w.kusak), 0, h.duv); kut(y, m, .93, L, .045, .026, koyu); } }
+      const icte = ic === y; for (const [b, e] of par) { const L = e - b, m = (b + e) / 2; if (L < .2) continue; if (!w.cevre) kut(y, m, 0, L, .13, .028, koyu); if ((icte || ic === 2) && w.kusak) { kut(y, m, .13, L, .8, .012, R(w.kusak), 0, h.duv); kut(y, m, .93, L, .045, .026, koyu); } }
       const oda = icte || ic === 2, N = w.cevre ? Math.floor(w.L / 6) : Math.floor(w.L / (oda ? 2.1 : 3.2));
       if (w.cevre) { for (let i = 0; i <= N; i++) { const s = Math.min(w.L - .2, Math.max(.2, i * w.L / N)); kut(y, s, 0, .42, 3.08, .13, R(w.renk).multiplyScalar(.86)); if (!az) kut(y, s, 3.05, .05, .52, .05, CELIK, -w.k / 2); } if (!az) for (const t of [3.18, 3.34, 3.5]) kut(y, w.L / 2, t, w.L, .016, .016, CELIK, -w.k / 2); kut(y, w.L / 2, 2.42, w.L, .05, .05, CELIK); }
       for (let i = 0; i < N; i++) {
         const s = (i + .5) * w.L / N + (rs() - .5) * .5; let r = rs(); if (Math.abs(r - onc) < .17) r = (r + .37) % 1; onc = r; const X = w.x + w.dx * s + nx * y * .4, Z = w.z + w.dz * s + nz * y * .4; if (!dolu(s, .45) || yakinDuvar(X, Z, w)) continue;
         if (w.cevre) { if (r < .34) lev(y, s, 1.15, .95, .95, ['gerilim', 'girilmez', 'kask', 'afis'][rs() * 4 | 0]); else if (r < .5) { kut(y, s, 1.05, .5, .7, .18, R(0x5d6a62)); kut(y, s, 1.75, .05, .7, .05, CELIK); lev(y, s, 1.3, .24, .24, 'gerilim', .19); } else if (r < .62) for (const q of [-.12, .12]) kut(y, s + q, 0, .07, 2.42, .07, q > 0 ? CELIK : R(0x7a4a34)); }
+        else if (h.plaza) { // plaza: tablo, ekran, çizelge, yangın tüpü, havalandırma
+          if (!oda || h.sade || asn(X, Z)) continue; if (r < .2) { const e = r < .1; kut(y, s, 1.3, 1.02, .82, .03, KOYU); lev(y, s, 1.34, .94, .74, e ? 'manzara' : 'deniz', .033); }
+          else if (r < .4) { kut(y, s, 1.25, 1.3, .78, .05, KOYU); kut(y, s, 1.29, 1.22, .7, .054, R(r < .3 ? 0x5f9fd0 : 0x8fb8a0).multiplyScalar(1.5)); for (let q = 0; q < 4; q++) kut(y, s - .4 + q * .22, 1.36, .13, .16 + q * 37 % 5 * .07, .058, R(0xe8eef2).multiplyScalar(1.4)); }
+          else if (r < .55) { kut(y, s, .62, .14, .44, .14, KIR); kut(y, s, 1.06, .06, .07, .08, KOYU); lev(y, s, 1.42, .3, .3, 'tup'); }
+          else if (r < .7) { kut(y, s, w.h - .62, .7, .34, .03, ACIK); for (let q = 0; q < 4; q++) kut(y, s, w.h - .57 + q * .07, .62, .03, .04, KOYU); }
+          else if (r < .82) { kut(y, s, 1.1, 1.3, .9, .025, ACIK); kut(y, s, 1.13, 1.24, .84, .028, R(0xf2f2ee)); for (let q = 0; q < 4; q++) kut(y, s - .25 + (q % 2) * .1, 1.72 - q * .14, .6 - q * .09, .02, .031, R([0x2f5f8f, 0xa3261b, 0x26282b, 0x2f7a4c][q])); } }
         else if (oda && h.ev) { // konak: çerçeveli resim, aplik
           if (r < .5) { const b = r < .25 ? .9 : .7, c = r < .25 ? .62 : .8; kut(y, s, 1.28, b + .12, c + .12, .035, R(0x6b4424)); lev(y, s, 1.34, b, c, r < .16 ? 'manzara' : r < .25 ? 'deniz' : 'portre', .038); }
           else if (r < .72) { kut(y, s, 1.62, .1, .2, .05, R(0x8a6a34)); kut(y, s, 1.76, .16, .17, .13, R(0xffe2b0).multiplyScalar(2)); }

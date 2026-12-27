@@ -1,10 +1,17 @@
-// Yedi görevin altı haritası. Koordinat: x sağ, z aşağı (kameraya doğru), birim metre.
+// Yedi görevin altı haritası ve hikâyenin geçtiği plaza kulesi. Koordinat: x sağ, z aşağı (kameraya doğru), birim metre.
+import { kuleGovde } from './plaza.js';
 import { Harita } from './harita.js';
 import { PI, rnd } from './cekirdek.js';
 const SR = 0xe0a53a, BY = 0xe8dccb, MV = 0x355f94, KR = 0x9c3b2e, YS = 0x4f6a4c, TR = 0xb06a35, GR = 0x6b7078;
 const bar = (h, x, z, n, yatay = true) => { for (let i = 0; i < n; i++) h.esya('bariyer', x + (yatay ? (i - (n - 1) / 2) * 2.06 : 0), z + (yatay ? 0 : (i - (n - 1) / 2) * 2.06), yatay ? 0 : PI / 2); };
 const cuv = (h, x, z, n, yatay = true) => { for (let i = 0; i < n; i++) h.esya('cuval', x + (yatay ? (i - (n - 1) / 2) * 1.95 : 0), z + (yatay ? 0 : (i - (n - 1) / 2) * 1.95), yatay ? 0 : PI / 2); };
 const kasalar = (h, x, z, ...L) => { for (const [a, b, y = 0, s = 1] of L) h.esya('kasa', x + a, z + b, rnd(-.12, .12), { y, s }); };
+
+/** plaza katı: kat zeminin sokaktan yüksekliği (0 zemin kat), doseme [1 mermer 2 halı 3 çatı, karo, pürüz, kabartı] */
+const plazaKur = (w, d, isik, kal, kat, doseme, dosemeR) => Object.assign(new Harita(w, d, isik, kal), { plaza: 1, kat, doseme, dosemeR });
+const duv = (h, renk) => (a, b, c, d, bosluk = []) => h.duvar(a, b, c, d, { h: 2.95, k: .24, renk, ust: 0x55585b, ic: 2, bosluk });
+/** karşılıklı masa kümesi, aralarında bölme */
+const masaG = (h, x, z, n) => { for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * 1.9; h.esya('bolme', X, z); for (const q of [-1, 1]) { h.esya('ofisMasa', X, z + q * .44, q > 0 ? 0 : PI); h.esya('koltukO', X + rnd(-.3, .3), z + q * 1.35, (q > 0 ? PI : 0) + rnd(-.7, .7)); } } };
 
 export const HARITA = {
   poligon(kal, isik = 'aksam') {
@@ -61,33 +68,96 @@ export const HARITA = {
     cuv(h, -4.6, 4.6, 1); cuv(h, 4.6, 4.6, 1); bar(h, -11, 6.4, 2); bar(h, 11, 6.4, 2); bar(h, -18.6, -2, 2, false); bar(h, 18.6, -12, 2, false); bar(h, 0, 17.6, 2); bar(h, -17, 18, 2); bar(h, 17, 18, 2); kasalar(h, 20.6, 3, [0, 0], [1.1, 0], [.5, 0, 1], [0, 1.1]); kasalar(h, -21.6, -16, [0, 0], [1.1, 0], [0, 1.1]); h.varil(-14.8, 3, 0, true); h.varil(15, .6, 0, true); h.varil(18, -18, 0, true); h.varil(-21, 9, 0, true); h.lastikler(8, 10.4, 3); h.lastikler(-7.4, 10.8, 3); h.esya('jenerator', 21.6, -6, PI / 2); for (const [x, z, a] of [[-3.6, 14.4, 0], [3.6, 14.4, 0], [-20, 3, 0], [20, 8.6, 0], [-16, -14, 0]]) h.lamba(x, z, a);
     h.nokta = { bas: [-26, 21], patron: [0, -13], dusman: [[-20, 10.6], [0, 9], [8, 3], [-8, 3], [19, -1], [-20, -8], [-9, -5.6], [9, -5.6], [0, -5], [-8, -12], [8, -11], [20, -17], [22, 17], [0, 20.6], [-1.6, -11]] }; return h.bitir();
   },
-  // köy: gece, iki sokak, ortada kuyulu meydan
-  kasaba(kal, isik = 'gece') {
-    const h = new Harita(74, 48, isik, kal); h.kusak = 0x6b5a48; h.ev = 1; h.toprak = 0xa08a6c; h.cevre(0x857a6e, false); const T1 = 0xa8937a, T2 = 0x93877c, T3 = 0xb09c86, C1 = 0x7a4636, C2 = 0x6a4034;
-    const ev = (x, z, w, d, o) => h.bina(x, z, w, d, { h: 2.9, renk: T1, cati: C1, zemin: 0x76675a, ...o });
-    ev(-25, 5.4, 10, 8, { kapi: [['g', 2, 1.6], ['d', -1, 1.6]], pen: [['g', -2.6, 1.8], ['b', 0, 1.6]] }); ev(-25, -11, 10, 9, { kapi: [['g', 0, 1.7], ['d', 2, 1.6]], pen: [['g', -3.2, 1.6], ['k', 1, 2]], renk: T2, cati: C2 }); ev(-10, 9.4, 9, 8, { kapi: [['k', 1.6, 1.6], ['b', -1, 1.6]], pen: [['k', -2.4, 1.8], ['g', 0, 2]], renk: T3 });
-    ev(-6, -13.4, 14, 9, { kapi: [['g', 3, 1.8], ['b', 1, 1.6]], pen: [['g', -3.6, 2], ['k', 2, 1.8]], renk: 0x8b8786, cati: 0x5f5753, ad: 'karargah' }); h.duvar(-7, -17.8, -7, -9, { h: 2.88, k: .2, renk: 0x9a928c, ic: 2, bosluk: [[6.6, 1.6]] });
-    ev(10.6, 10, 10, 9, { kapi: [['k', -2, 1.7], ['d', 1, 1.6]], pen: [['k', 2.6, 1.8], ['b', 0, 1.8]], renk: T2, cati: C2 }); ev(25.6, 11.4, 10, 8, { kapi: [['k', 0, 1.7], ['b', 1.4, 1.6]], pen: [['k', 3, 1.6]] }); ev(13, -13, 9, 8, { kapi: [['g', 1.6, 1.6], ['d', -1, 1.6]], pen: [['g', -2.2, 1.8]], renk: T3 }); ev(28, -7.6, 8, 8, { kapi: [['b', 0, 1.7], ['g', 1.6, 1.6]], pen: [['b', -2.6, 1.5]], renk: T2, cati: C2 });
-    for (const [x, z, a] of [[-27.6, 3, 0], [-24, -13.4, 0], [-11, 11.6, 0], [-3, -15.6, 0], [11.6, 12, 0], [26, 13, 0], [12, -14.6, 0], [29.6, -9.6, 0]]) h.esya('masa', x, z, a); h.esya('raf', -22, 2.4); h.esya('raf', -11, -17.2); h.esya('raf', 8, 13.8); h.esya('raf', 15.6, -16.4); h.esya('sandik', -12, -11.4, PI / 2); h.esya('sandik', 29.4, 9.4); h.esya('telsizKule', 19.6, -18.6); h.esya('jenerator', 1.8, -19.4);
-    h.boyaKutu(0, -1.6, 17, 9, 0x85796d, .85, 0, 0); h.lastikler(.4, -1.8, 2); h.boyaKutu(-34, 0, 3, 46, 0x7c7064, .6, 0, 0); h.boyaKutu(0, 17.4, 70, 3.4, 0x7c7064, .6, 0, 0);
-    h.duvar(-19, 15, -5, 15, { h: 1.05, k: .4, renk: 0x8d8272, bosluk: [[9, 3]] }); h.duvar(3, 15.4, 20, 15.4, { h: 1.05, k: .4, renk: 0x8d8272, bosluk: [[6, 2.6]] }); h.duvar(-19.6, -4.6, -14.6, -4.6, { h: 1.05, k: .4, renk: 0x8d8272 }); h.duvar(19, -1.4, 19, 5.4, { h: 1.05, k: .4, renk: 0x8d8272 }); h.duvar(5.4, -18.6, 5.4, -9, { h: 1.9, k: .3, renk: 0x8d8272, bosluk: [[6, 1.8]] });
-    cuv(h, -5.6, -5.4, 2); cuv(h, 6.8, -5.2, 2); cuv(h, -7.6, .6, 2, false); cuv(h, 8.2, .4, 2, false); cuv(h, 22.4, -16.4, 2, false); kasalar(h, -15.6, .4, [0, 0], [1.1, 0], [.5, 0, 1]); kasalar(h, 3.4, 3.2, [0, 0], [1.1, .1]); kasalar(h, -31, -18.6, [0, 0], [0, 1.1]); kasalar(h, 21.6, 1.8, [0, 0], [0, 1.1], [0, .5, 1]); h.esya('sandik', -16.4, 9.4, PI / 2); h.esya('sandik', -31.2, 12.6); h.esya('palet', 31.6, 3.2); h.esya('palet', -30.4, -3.4);
-    h.varil(-18.4, -8.4, 0, true); h.varil(4.4, -7.4, 0, true); h.varil(20.8, -10.6, 0, true); h.varil(-3.6, 5.2); h.varil(-3, 5.8); h.varil(17.6, 17.8); h.varil(-20.6, 18.8);
-    for (const [x, z, a] of [[-18.4, 13.4, PI], [-17.6, -2, 0], [-1, 4.4, 0], [2.6, -8.6, 0], [18, 8, 0], [20.6, -4.6, 0], [32.6, -14, -PI / 2], [-30, -5.4, 0]]) h.lamba(x, z, a, 0xffb563, 58); for (const [x, z] of [[-25, 5], [-10, -13], [-3.4, -13], [10.6, 10], [25.6, 11.4], [28, -7.6]]) h.lamba(x, z, 0, 0xffae5c, 38, 2.5);
-    h.nokta = { bas: [-33, 20], cikis: [33, -20], esir: [-10.6, -14.6], dusman: [[-20, 12.4], [-14, -1.6], [-21, -5], [-4, -8], [2, 1], [9, 3.6], [-3.4, -12], [17, -4], [22, -13], [31, 1], [15, 17], [24, 17.4]] }; return h.bitir();
+  // --- Meridyen Plaza: hikâyenin geçtiği kule. Camlar kırılır (js/plaza.js)
+  // zemin kat: meydan, cam cephe, lobi, güvenlik odası, kafe
+  lobi(kal, isik = 'plaza') {
+    const h = plazaKur(70, 50, isik, kal, 0, [1, 1.5, .2, 0], 0xc9c4ba); h.cephe({ yan: 'kbd', z1: 9 }); h.tavanKoy(2.96, 0xdcdcd8, 5); h.tavan.position.z = -8; h.tavan.scale.z = .68; const I = duv(h, 0xc9c5bd);
+    h.boyaKutu(0, 17.2, 71, 16.2, 0x77746f, 1, 0, 0); for (let i = -11; i < 12; i++) h.cizgi(i * 3, 9.4, i * 3, 25, .04, 0x4a4844, .8); for (let i = 0; i < 6; i++) h.cizgi(-35, 10.5 + i * 2.8, 35, 10.5 + i * 2.8, .04, 0x4a4844, .8); h.yazi('MERİDYEN PLAZA', 0, 12.4, 1.5, { al: .75 });
+    h.cam(-35, 9, 35, 9, { bosluk: [[11, 3], [35, 3.6], [59, 3]] }); h.boyaKutu(0, 7.4, 6, 2.4, 0x33373b, 1, 0, 0);
+    // asansör çekirdeği
+    I(-9, -13, 9, -13); I(-9, -21, 9, -21); I(-9, -21, -9, -13); I(9, -21, 9, -13); for (const x of [-5.4, -1.8, 1.8, 5.4]) h.esya('asansor', x, -12.83); h.yazi('ASANSÖRLER', 0, -10.6, .7, { al: .6, renk: '#5a5650' }); h.boyaKutu(0, -17, 17.4, 7.6, 0x1b1d20, 1, 0, 0);
+    for (let i = 0; i < 6; i++) h.esya('turnike', -4.75 + i * 1.9, -6); h.cam(-19, -6, -5.9, -6, { bosluk: [[4, 1.8]] }); h.cam(5.9, -6, 19, -6, { bosluk: [[9, 1.8]] });
+    // güvenlik odası (Demir) ve servis bölümü
+    I(-35, -10, -20, -10, [[11, 1.8], [4, 2.2, 1]]); I(-20, -25, -20, -10, [[5, 1.8]]); I(-27.4, -25, -27.4, -17); h.yazi('GÜVENLİK', -24, -8.8, .7, { al: .7, renk: '#5a5650' }); for (const x of [-25, -23.2]) { h.esya('ofisMasa', x, -23.6); h.esya('koltukO', x, -22.4, PI); } h.esya('dolap', -34.2, -13, PI / 2); h.esya('dolap', -34.2, -14.4, PI / 2); h.esya('sandik', -28.6, -23.6);
+    I(20, -10, 35, -10, [[4, 2]]); I(20, -25, 20, -10, [[5, 1.8]]); h.esya('asansor', 31.6, -24.8); h.yazi('SERVİS', 24, -8.8, .7, { al: .7, renk: '#5a5650' }); kasalar(h, 22, -23, [0, 0], [1.1, 0], [.5, 0, 1]); h.esya('raf', 27.6, -24); h.esya('palet', 33.4, -13); h.esya('dolap', 34.2, -16, -PI / 2); kasalar(h, 28.6, -13, [0, 0], [0, -1.1]);
+    // danışma, bekleme, kafe
+    h.esya('banko', 0, 2.6); h.esya('koltukO', -.8, 1.3, .3); h.esya('koltukO', .9, 1.3, -.4); for (const [x, z] of [[-13, 3], [13, 3], [-13, -9], [13, -9]]) h.duvarKutu(x, z, .9, .9, 2.95, { renk: 0x8a8378, ust: 0x4a4640 });
+    for (const [x, z, a] of [[-27, -1.4, 0], [-27, 3.6, PI], [-21.4, 1, -PI / 2], [-32.6, 1, PI / 2]]) h.esya('kanepe', x, z, a); h.esya('sehpa', -27, 1.1); for (const [x, z] of [[-30.6, -2.2], [-23.4, 4.4], [-18, 7.4], [18, 7.4], [-7.6, 7.6], [7.6, 7.6], [-10.6, -11.6], [10.6, -11.6], [33.6, 7.6], [-33.6, 7.6]]) h.esya('saksi', x, z);
+    h.cam(20, -4, 20, 9, { bosluk: [[6, 2.2]] }); h.esya('banko', 29, -5.4); h.esya('otomat', 34, -2, -PI / 2); h.esya('otomat', 34, -.8, -PI / 2); for (const [x, z] of [[24, 0], [28.6, 1.4], [24.4, 5], [30, 5.6]]) { h.esya('masa', x, z); h.esya('koltukO', x, z + 1, PI); h.esya('koltukO', x + .2, z - 1); }
+    // meydan
+    h.esya('havuz', 0, 18.4); for (const [x, z] of [[-25, 12.4], [25, 12.4], [-9, 22.4], [9, 22.4], [18, 20.6], [-32, 14]]) h.esya('agac', x, z); h.kule = kuleGovde(h); for (const [x, z, a] of [[-18, 14.6, 0], [18, 14.8, 0], [-7.4, 15.6, PI / 2], [7.4, 15.6, PI / 2], [-19, 21.6, 0], [28, 18, PI / 2], [12.6, 18, 0], [33, 22.6, PI / 2]]) h.esya('ciceklik', x, z, a); for (const [x, z, a] of [[-14, 22.4, 0], [14.4, 12, 0], [-13, 12, 0], [23, 22.6, 0]]) h.esya('bank', x, z, a); h.duvarKutu(-35.1, 17, .4, 16, .8, { renk: 0x8a867e }); h.duvarKutu(35.1, 17, .4, 16, .8, { renk: 0x8a867e }); h.duvarKutu(0, 25.2, 70.6, .4, .8, { renk: 0x8a867e });
+    for (const [x, z, a] of [[-29, 16.6, 0], [-12, 19.6, 0], [11.4, 21.4, 0], [30, 14, 0], [-4, 23.6, 0], [22, 17, 0]]) h.lamba(x, z, a, 0xffc98a, 54); for (const [x, z] of [[-27, 1], [-13, 0], [0, 4], [0, -8.6], [13, 0], [26, 2], [-31, -19], [-24, -14], [27, -17], [-14.6, -17], [14.6, -17]]) h.lamba(x, z, 0, 0xffe2b8, 40, 2.7);
+    h.nokta = { bas: [-32, 21] }; return h.bitir();
   },
-  // sığınak: pencere yok, gün ışığı yok; koridor boyunca altı oda, çelik kapılar
-  siginak(kal, isik = 'siginak') {
-    const h = new Harita(66, 42, isik, kal); h.kusak = 0x556a63; h.cevre(0x7c8186, false); h.tavanKoy(2.98); const D = (a, b, c, d, bosluk = []) => h.duvar(a, b, c, d, { h: 2.95, k: .36, renk: 0x8b9094, ust: 0x4a4e52, ic: 2, bosluk });
+  // 14. kat: açık ofis, cam toplantı odaları, sunucu odası
+  ofis(kal, isik = 'plaza') {
+    const h = plazaKur(62, 44, isik, kal, 46, [2, .62, 1, 0], 0x72777a); h.cephe(); h.tavanKoy(2.96, 0xd9dbda, 4.4); const I = duv(h, 0xc3c6c6);
+    I(-7, 5, 7, 5); I(-7, -5, 7, -5); I(-7, -5, -7, 5); I(7, -5, 7, 5); h.boyaKutu(0, 0, 13.6, 9.6, 0x1b1d20, 1, 0, 0); for (const x of [-3.6, 0, 3.6]) h.esya('asansor', x, 5.17); h.yazi('14', 0, 7.6, 1.8, { al: .5 });
+    I(-31, 14, -25, 14); I(-25, 14, -25, 22, [[4, 1.8]]); h.yazi('MERDİVEN', -28, 15.4, .5, { al: .6 }); h.lamba(-28, 18, 0, 0x9fe0b0, 34, 2.7);
+    // sunucu odası
+    h.cam(-31, -10, -16, -10, { bosluk: [[9, 1.9]] }); I(-16, -22, -16, -10, [[8, 1.8]]); h.boyaKutu(-23.5, -16, 15, 12, 0x8f9498, 1, 0, 0); for (const z of [-18.6, -14.4]) for (const x of [-28.6, -27.82, -27.04, -21.6, -20.82, -20.04]) h.esya('sunucu', x, z); h.yazi('SUNUCU', -22, -8.6, .8, { al: .6 }); h.esya('sandik', -23.6, -21.2); h.esya('sandik', 9.4, -20.6); h.esya('sandik', 29.8, -19.4, PI / 2); h.lamba(-24.4, -16.4, 0, 0x8fc4ff, 46, 2.7); h.lamba(-18, -12, 0, 0x8fc4ff, 34, 2.7);
+    // toplantı odaları
+    h.cam(13, -11, 31, -11, { bosluk: [[4, 1.8], [14, 1.8]] }); h.cam(13, -22, 13, -11); I(22, -22, 22, -11); for (const x of [17.5, 26.6]) { h.esya('toplanti', x, -16.8); for (let i = 0; i < 4; i++) for (const q of [-1, 1]) h.esya('koltukO', x - 1.5 + i, -16.8 + q * 1.1, q > 0 ? PI + rnd(-.4, .4) : rnd(-.4, .4)); h.lamba(x, -16.8, 0, 0xffe8c8, 40, 2.7); } h.esya('saksi', 30.3, -21.3); h.esya('saksi', 14, -21.3);
+    // müdür odası ve kasa
+    h.cam(17, 8, 17, 22, { bosluk: [[5, 1.9]] }); I(17, 8, 31, 8, [[8, 1.9]]); h.boyaKutu(24, 15, 14, 14, 0x6a5140, 1, 0, 0); h.esya('ofisMasa', 24, 17.6, PI); h.esya('koltukO', 24, 18.8, PI); h.esya('dolap', 30.2, 12, -PI / 2); h.esya('sandik', 29.8, 19.6, -PI / 2, { renk: 0x8f949a }); h.esya('kanepe', 20.4, 20.8, PI); h.esya('sehpa', 20.4, 19.2); h.esya('saksi', 18, 9); h.lamba(24, 14, 0, 0xffd9a8, 46, 2.7);
+    // açık ofis
+    for (const [x, z, n] of [[-21, -4, 4], [-21, 3.4, 4], [-20, 10.4, 4], [-13, 17.4, 4], [2.4, 17.4, 5], [12, -4.4, 4], [22.4, -4.4, 4], [12, 2.6, 4], [22.4, 2.6, 4], [-10, -17, 5], [3.4, -17, 3]]) masaG(h, x, z, n);
+    for (const [x, z, a] of [[-11.6, -9.4, 0], [-9.6, 8, PI / 2], [10.4, 9.8, 0], [10.4, -8.8, 0], [-15, 20.8, PI], [0, -21.2, 0], [1.3, -21.2, 0], [-30.4, 6, PI / 2], [-30.4, 7.3, PI / 2]]) h.esya('dolap', x, z, a); for (const [x, z] of [[-24, 13.2], [-9, -6.6], [9, 6.6], [-30.2, 12.8], [30.2, 6.6], [30.2, -9.8], [-14.6, -20.8], [15.8, 21]]) h.esya('saksi', x, z); h.esya('otomat', -8, 1.6, -PI / 2); h.esya('otomat', -8, .4, -PI / 2); h.esya('kanepe', -8.6, -8.4); h.esya('sehpa', -8.6, -7); 
+    for (const [x, z] of [[-24, 0], [-14, 7], [-15, -6], [-6, 14], [6, 13], [12, -1], [24, -1], [-4, -12.6], [7, -12.6], [0, 7.6]]) h.lamba(x, z, 0, 0xe6eeff, 40, 2.7);
+    h.nokta = { bas: [-28, 18] }; return h.bitir();
+  },
+  // 27. kat: yarım kalmış tadilat
+  tadilat(kal, isik = 'safak') {
+    const h = plazaKur(60, 44, isik, kal, 84); h.cephe({ renk: 0x6b6a66 }); h.tavanKoy(2.96, 0x7d7b77); const I = duv(h, 0xb4b1a9), B = duv(h, 0x8f8c86); h.sade = 1; h.yazi('27', 0, 6.4, 2.6, { al: .45, renk: '#d8583f' });
+    for (const x of [-22, -11, 0, 11, 22]) for (const z of [-11, 1, 13]) { if (x === 22 && z < -9) continue; h.duvarKutu(x, z, .9, .9, 2.95, { renk: 0x86837d, ust: 0x4b4946 }); h.boyaKutu(x, z, 1.5, 1.5, 0x5c5a56, .7); }
+    B(-5, -4, 5, -4); B(-5, -4, -5, 4, [[5.6, 1.8]]); B(5, -4, 5, 4); B(-5, 4, 5, 4, [[7.4, 1.8]]); h.esya('cimento', 2.8, -2.4); h.yazi('ASANSÖR BOŞLUĞU', 0, 5.2, .5, { al: .6 });
+    I(-29.8, 7, -20, 7, [[6, 2.2]]); I(-16, -21.8, -16, -9, [[8, 2]]); I(-29.8, -8, -19, -8, [[5, 2]]); I(-13, 8, -13, 18); I(7, 9, 17, 9, [[4, 2]]); I(17, 9, 17, 18); I(8, -21.8, 8, -14); I(13, -6, 19, -6); I(24, 5, 29.8, 5);
+    I(19, -21.8, 19, -11, [[6, 1.8]]); I(19, -11, 29.8, -11, [[3.6, 1.8], [8, 1.8, 1]]); h.yazi('KONTROL', 25, -9.6, .9, { al: .75 }); h.esya('masa', 22, -20.4); h.esya('raf', 25, -20.8); h.esya('dolap', 29, -13.6, -PI / 2);
+    h.esya('sagir', -27, -18.6); h.esya('sagir', 3, -8.4, PI); h.esya('sagir', 28, -18, -PI / 2);
+    for (const [x, z, a] of [[-26, 2.6, 0], [-8.6, 15, PI / 2], [14, 2, 0], [-20, -13.6, PI / 2], [1.4, -16.6, 0], [26, 12.6, PI / 2], [11, 17.4, 0]]) h.esya('iskele', x, z, a); for (const [x, z, a = 0] of [[-17.6, 3], [8.6, -1.6, PI / 2], [-6, -13], [16, -13.4, PI / 2], [-3.4, 10], [21, 8.6], [-25, 11.4, PI / 2], [25.6, -4]]) h.esya('alci', x, z, a); for (const [x, z, a = 0] of [[-18.6, -2], [-9, -8], [-23.6, 16], [5.6, 15.4], [12, -9.4], [21.4, 16.4], [20.6, 0], [-9.4, 6.4], [-2, 19.6]]) h.esya('cimento', x, z, a);
+    for (const [x, z] of [[-14.4, 20.4], [18.6, 20.6], [-28.6, -4], [27.8, 1]]) kasalar(h, x, z, [0, 0], [1.1, 0], [.5, 0, 1]); h.varil(-12.6, -4.4); h.varil(-12, -5); h.varil(9.4, 5.6, 0, true); h.varil(-18.4, -18.6, 0, true); h.varil(17.8, -8, 0, true); h.varil(-1.4, 12.6, 0, true); h.esya('jenerator', -28, -12); h.esya('kutuElektrik', 6.4, -20.6); for (let i = 0; i < 6; i++) h.esya('koni', -6 + i * 2.4, 7.4, rnd(6));
+    for (const [x, z, a] of [[-24, 13, 0], [-14, -1, 0], [2.6, 12, PI], [8, -11, 0], [23, 3, 0], [-23, -16, 0], [14.6, 15, 0]]) h.lamba(x, z, a, 0xffb25a, 60); h.lamba(24, -16, 0, 0xffd9a8, 44, 2.7);
+    h.nokta = { bas: [-27, 19] }; return h.bitir();
+  },
+  // çatı: anten, iklimlendirme, helikopter pisti
+  cati(kal, isik = 'gunduz') {
+    const h = plazaKur(56, 48, isik, kal, 128, [3, 2.4, .95, .3], 0x8f8c86); h.cephe({ acik: 1, renk: 0x9a968e }); h.yazi('MERİDYEN', 0, 13.8, 1.6, { al: .6 });
+    h.bina(-1, -4.6, 11, 7, { kapi: [['g', 2, 1.8], ['k', -3, 1.6]], pen: [['g', -2.4, 2], ['d', 0, 2], ['b', 0, 2]], renk: 0xb6b3ab, cati: 0x6d6f70, zemin: 0x8a8b89 }); h.esya('sunucu', -4.6, -7.2); h.esya('sunucu', -3.8, -7.2); h.esya('raf', 1.8, -7.4); h.lamba(-1, -5, 0, 0xffe2b8, 30, 2.5); h.esya('telsizKule', 8.2, -6.4); h.esya('jenerator', 8, -1.8, PI / 2); h.yazi('VERİCİ ODASI', 2.8, -.92, .34, { duvar: 2.6, renk: '#33373b' });
+    { const X = -18, Z = 11, r = 5; h.boyaKutu(X, Z, 12.4, 12.4, 0x55585b, .9, 0, 0); h.kare(X, Z, 12, 12, .16, SR, .9); for (let i = 0; i < 28; i++) { const a = i * PI / 14, b = a + PI / 14; h.cizgi(X + Math.sin(a) * r, Z + Math.cos(a) * r, X + Math.sin(b) * r, Z + Math.cos(b) * r, .26, 0xeeeae0, .95); } h.yazi('H', X, Z, 5, { al: .95 }); }
+    cuv(h, -7.6, 9, 3); cuv(h, 7.6, 9, 3); cuv(h, -11, 1, 2, false); cuv(h, -11, -5, 2, false); cuv(h, 11, 4.6, 2, false); cuv(h, 11, -5, 2, false); cuv(h, -6.6, -10, 2); cuv(h, 6.4, -10, 2); h.esya('cimento', 0, 11.4); h.esya('cimento', -3.6, 3.4); h.esya('cimento', 4.6, 3.6, PI / 2); h.esya('sandik', -7, 1.6); h.esya('sandik', -7, 2.5, .1); kasalar(h, 7.6, 2, [0, 0], [0, -1.1], [0, -.5, 1]);
+    for (const [x, z, a = 0] of [[19, 12, 0], [-19, -13, 0], [19, -13, 0], [-20.4, 0, PI / 2], [20, 1, PI / 2], [0, 18.4, 0], [0, -17, 0], [-24.6, -8, PI / 2], [24.6, -7, PI / 2], [11, 19.4, 0], [13, -20, 0], [-11, -19.6, 0]]) h.esya('klima', x, z, a);
+    for (const [x, z] of [[22.4, 20.4], [-22.4, 20.4], [-22.4, -20.4], [22.4, -20.4]]) { h.duvarKutu(x, z, 3.4, 2.8, 2.7, { renk: 0xa9a59c, ust: 0x5f6264 }); h.esya('asansor', x, z + (z > 0 ? -1.42 : 1.42), z > 0 ? PI : 0); } h.varil(-14.6, 3.4, 0, true); h.varil(14.8, -8, 0, true); h.varil(16, 7.6, 0, true); h.varil(-15.4, -8.4, 0, true); h.esya('alci', -8, 20.4); h.esya('alci', 25, 12, PI / 2); h.esya('kutuElektrik', 4.6, -20); h.lastikler(4.4, 15.8, 2);
+    h.nokta = { bas: [0, 5.4] }; return h.bitir();
+  },
+  // 41. kat: yönetim. Kuzeyde Karan'ın odası
+  yonetim(kal, isik = 'aksam') {
+    const h = plazaKur(60, 46, isik, kal, 128, [1, 1.8, .16, 0], 0x57524e); h.cephe({ renk: 0x3d3a3a }); h.tavanKoy(2.96, 0xc9c3ba, 5); const I = duv(h, 0xb3a898), A = { ust: 0x3a302a };
+    h.yazi('41', -20, 16, 2, { al: .5 }); I(-30, 13, -22, 13, [[6, 1.9]]); h.esya('asansor', -27.6, 22.7, PI); h.esya('asansor', -24.8, 22.7, PI);
+    // Karan'ın odası
+    I(-12, -23, -12, -8, [[11, 1.8]]); I(12, -23, 12, -8, [[11, 1.8]]); h.cam(-12, -8, 12, -8, { bosluk: [[12, 2.8]] }); h.boyaKutu(0, -15.5, 23.6, 14.8, 0x5a4c42, 1, 0, 0); h.boyaKutu(0, -13.4, 9, 6, 0x5c3030, 1, 0, 0); h.kare(0, -13.4, 8.6, 5.6, .1, SR, .7); h.esya('ofisMasa', -.85, -19.4, PI, { renk: 0xb08a70 }); h.esya('ofisMasa', .85, -19.4, PI, { renk: 0xb08a70 }); h.esya('koltukO', 0, -20.8); h.esya('kanepe', -8.4, -20.6); h.esya('kanepe', -10.4, -17.4, PI / 2); h.esya('sehpa', -8, -18); h.esya('toplanti', 8, -18, PI / 2); for (const z of [-19.4, -18, -16.6]) for (const q of [-1, 1]) h.esya('koltukO', 8 + q * 1.1, z, -q * PI / 2); for (const [x, z] of [[-11, -9.2], [11, -9.2], [-5, -22], [5, -22]]) h.esya('saksi', x, z); for (const x of [-6, 6]) h.duvarKutu(x, -11, .8, .8, 2.95, { renk: 0x6a5a4e, ...A }); h.yazi('KARAN', 0, -6.6, .7, { al: .7 });
+    // yan odalar
+    h.cam(-30, -8, -12, -8, { bosluk: [[5, 1.8], [13, 1.8]] }); I(-21, -23, -21, -8, [[4, 1.8]]); masaG(h, -27.6, -16, 2); masaG(h, -18.4, -15.6, 2); h.esya('dolap', -29.2, -11, PI / 2); h.esya('dolap', -13, -20, -PI / 2); h.cam(12, -8, 30, -8, { bosluk: [[5, 1.8]] }); masaG(h, 16, -15, 3); h.esya('dolap', 29.2, -20, -PI / 2); h.esya('dolap', 29.2, -18.7, -PI / 2);
+    // teknik oda: son Sağır
+    I(20, -4, 30, -4); I(20, -4, 20, 6, [[6, 1.9]]); I(20, 6, 30, 6, [[6, 1.8]]); h.esya('sagir', 27, -1.6); for (const x of [22, 22.78, 23.56]) h.esya('sunucu', x, -3); h.esya('kutuElektrik', 29.2, 3.4, -PI / 2); h.yazi('TEKNİK', 18.4, 2, .6, { al: .7, a: PI / 2 });
+    // kurul odası, karşılama, dinlenme
+    h.cam(-22, -3, -22, 9, { bosluk: [[6, 2]] }); h.cam(-30, -3, -22, -3); I(-30, 9, -22, 9); h.esya('toplanti', -26.4, 3, PI / 2); for (const z of [1.5, 2.5, 3.5, 4.5]) for (const q of [-1, 1]) h.esya('koltukO', -26.4 + q * 1.1, z, -q * PI / 2);
+    h.esya('banko', 0, 9.4); h.esya('koltukO', -.7, 8.2, .2); h.esya('koltukO', .8, 8.2, -.3); for (const [x, z] of [[-10, 2], [10, 2], [-10, 14], [10, 14]]) h.duvarKutu(x, z, .8, .8, 2.95, { renk: 0x6a5a4e, ...A });
+    for (const [x, z, a] of [[-6, 18.4, 0], [6, 18.4, 0], [-3.6, 1.6, 0], [4, 1.6, 0], [16.4, 16, PI / 2], [22, 12, 0], [-14.6, 6, PI / 2], [14, 7, PI / 2], [-15.4, -3.6, 0], [14.6, -4.4, 0]]) h.esya('kanepe', x, z, a); for (const [x, z] of [[-6, 20.2], [6, 20.2], [18.4, 16], [22, 13.8]]) h.esya('sehpa', x, z); for (const [x, z, a = 0] of [[0, 14.6], [-15.8, 17.6, PI / 2], [26, 18.4], [0, -2.4]]) h.esya('ciceklik', x, z, a); for (const [x, z] of [[-20.8, 12], [-8.4, 9.4], [8.4, 9.4], [28.8, 7.4], [29, 21.6], [-12, 21.8], [12, 21.8], [-18.6, -6.6], [18.6, -6.6]]) h.esya('saksi', x, z); h.esya('otomat', 29.2, 13, -PI / 2);
+    for (const [x, z] of [[0, -14], [-8, -18], [8, -14], [-25, -15], [-16.5, -14], [20, -15], [25, 1], [-26, 3], [0, 6], [-12, 8], [12, 10], [-26, 18], [0, 18], [22, 16], [-14, 0], [14, -1]]) h.lamba(x, z, 0, 0xffd2a0, 40, 2.7);
+    h.nokta = { bas: [-26, 19] }; return h.bitir();
+  },
+  // B3, kulenin bodrumu: pencere yok; teknik koridor boyunca altı oda, çelik kapılar
+  bodrum(kal, isik = 'siginak') {
+    const h = new Harita(66, 42, isik, kal); h.kusak = 0xb58a2c; h.cevre(0x8a8c8c, false); h.tavanKoy(2.98, 0x7b7d7c, 6); const D = (a, b, c, d, bosluk = []) => h.duvar(a, b, c, d, { h: 2.95, k: .36, renk: 0x9c9d9a, ust: 0x44474a, ic: 2, bosluk });
     D(-33, 8.4, 33, 8.4, [[7, 1.8], [19, 2.2], [37, 2.2], [56, 2.4]]); D(-33, .6, 33, .6, [[9, 2.4], [34, 2.6], [57, 2.4]]); D(-21, 8.6, -21, 21); D(-7, 8.6, -7, 21, [[6, 1.8]]); D(13, 8.6, 13, 21, [[8, 1.8]]); D(-15, -21, -15, .4); D(14, -21, 14, .4, [[8, 2]]);
     h.kapiKoy('hucre', -26, 8.4, 1.8); h.kapiKoy('kontrol', 1, .6, 2.6); h.kapiKoy('gecit', 14, -13, 2, PI / 2); h.kapiKoy('jen', 24, .6, 2.4);
-    h.yazi('◄ ÇIKIŞ', -27.6, 4.5, 1.2, { al: .7 }); h.yazi('HÜCRE', -26, 6.9, .7, { al: .7 }); h.yazi('KOĞUŞ', 23, 6.9, .7, { al: .7 }); h.yazi('CEPHANELİK', -24, 2, .7, { al: .7 }); h.yazi('KONTROL', 1, 2, .7, { al: .7 }); h.yazi('LABORATUVAR', 4, 6.9, .7, { al: .7 }); h.cizgi(-32, 4.5, -30.4, 4.5, .2, YS); h.cizgi(-24, 4.5, 32, 4.5, .12, SR, .7);
-    h.esya('palet', -30.4, 18.6); h.esya('sandik', -23, 19.4); h.esya('masa', -17.4, 12); h.esya('masa', -11, 18.6); h.esya('raf', -14.6, 20.2); h.esya('sandik', -9, 10.4, PI / 2);
+    h.yazi('◄ ÇIKIŞ', -27.6, 4.5, 1.2, { al: .7 }); h.yazi('ARŞİV', -26, 6.9, .7, { al: .7 }); h.yazi('PERSONEL', 23, 6.9, .7, { al: .7 }); h.yazi('EMANET', -24, 2, .7, { al: .7 }); h.yazi('KONTROL', 1, 2, .7, { al: .7 }); h.yazi('SUNUCU', 4, 6.9, .7, { al: .7 }); h.yazi('B3', -9, 4.6, 2, { al: .5 }); h.cizgi(-32, 4.5, -30.4, 4.5, .2, YS); h.cizgi(-24, 4.5, 32, 4.5, .12, SR, .7);
+    h.esya('dolap', -31.6, 20.4); h.esya('dolap', -30.3, 20.4); h.esya('dolap', -23, 20.4); h.esya('ofisMasa', -17.4, 12); h.esya('koltukO', -17.4, 13.2, PI); h.esya('masa', -11, 18.6); h.esya('raf', -14.6, 20.2); h.esya('sandik', -9, 10.4, PI / 2);
     for (const x of [-30, -25.6]) for (const z of [-17, -12.4]) h.esya('raf', x, z); kasalar(h, -19, -18, [0, 0], [1.1, 0], [.5, 0, 1], [0, 1.1]); kasalar(h, -31, -4.4, [0, 0], [0, 1.1], [1.1, 0]); h.esya('sandik', -18, -8, PI / 2); h.esya('sandik', -18, -6.8, PI / 2); h.esya('masa', -22.4, -5);
-    for (const [x, z] of [[-3, 12.4], [2, 18.4], [8.6, 12.6], [9.6, 18.6]]) h.esya('masa', x, z); h.esya('kutuElektrik', -4.6, 20.3); h.esya('kutuElektrik', 11.4, 20.3); h.esya('jenerator', 3.6, 14.6);
-    for (const [x, z] of [[-11, -16], [-5, -16], [1, -16], [7, -16], [-8, -8.6], [6, -8.6]]) h.esya('masa', x, z); h.esya('raf', -13, -5, PI / 2); h.esya('raf', 11.8, -5, PI / 2); h.esya('kutuElektrik', -9, -20.2); h.esya('kutuElektrik', 4, -20.2); h.esya('kutuElektrik', 9.6, -20.2); bar(h, -1, -3.6, 1);
+    for (const [x, z] of [[-3.4, 12.6], [-3.4, 17.4], [8.8, 12.6], [8.8, 17.4]]) for (let i = 0; i < 3; i++) h.esya('sunucu', x + (i - 1) * .78, z); h.esya('kutuElektrik', -4.6, 20.3); h.esya('kutuElektrik', 11.4, 20.3); h.esya('sagir', 3.6, 14.8);
+    for (const [x, z] of [[-11, -16], [-5, -16], [1, -16], [7, -16], [-8, -8.6], [6, -8.6]]) { h.esya('ofisMasa', x, z, PI); h.esya('koltukO', x + .1, z - 1.05, rnd(-.6, .6)); } h.esya('raf', -13, -5, PI / 2); h.esya('raf', 11.8, -5, PI / 2); h.esya('kutuElektrik', -9, -20.2); h.esya('kutuElektrik', 4, -20.2); h.esya('kutuElektrik', 9.6, -20.2); bar(h, -1, -3.6, 1);
     h.esya('jenerator', 20, -15.4); h.esya('jenerator', 28, -15.4); h.esya('jenerator', 28, -7); h.esya('kutuElektrik', 31.6, -12, PI / 2); h.varil(17, -19, 0, true); h.varil(31, -2.6, 0, true); h.varil(30.2, -2.2); h.lastikler(17, -4, 2); bar(h, 22, -10.4, 1);
-    for (const [x, z] of [[17, 18], [21, 18], [25, 18], [29, 18]]) h.esya('palet', x, z, PI / 2); h.esya('raf', 30.6, 11, PI / 2); h.esya('masa', 18, 12.4); h.esya('sandik', 27, 12.6);
+    for (const [x, z] of [[17, 19.8], [18.3, 19.8], [19.6, 19.8]]) h.esya('dolap', x, z); h.esya('kanepe', 26, 19.4, PI); h.esya('sehpa', 26, 18); h.esya('otomat', 31.8, 19.6, PI); h.esya('raf', 30.6, 11, PI / 2); h.esya('masa', 18, 12.4); h.esya('sandik', 27, 12.6);
     bar(h, -17, 3, 1); bar(h, -8, 6, 1); bar(h, 9, 3, 1); bar(h, 17.4, 6, 1); cuv(h, -2, 3.2, 1); cuv(h, 27, 3.4, 1, false); kasalar(h, -12, 1.8, [0, 0]); kasalar(h, 13, 6.8, [0, 0], [1.1, 0]); kasalar(h, 30.6, 6.6, [0, 0]);
     for (const [x, z, r = 0xdfe9f0, g = 44] of [[-26, 15, 0xffb060, 30], [-14, 14], [3, 14, 0x9fd0ff], [23, 14, 0xffc890], [-24, -5], [-24, -15], [0, -14, 0x9fd0ff], [0, -4, 0x9fd0ff], [23, -13, 0xff8a5c], [23, -4, 0xffc890], [-29, 4.5, 0x8fe0a8], [-18, 4.5], [-6, 4.5], [7, 4.5], [18, 4.5], [29, 4.5]]) h.lamba(x, z, 0, r, g, 2.75);
     h.nokta = { bas: [-28, 17], cikis: [-31, 4.5], kol: [-26, 10], nobet: [-14, 11], cephane: [-23, -17.4], lab: [3.6, 12.8], kontrol: [1, -18], jen: [[20, -13.6], [28, -13.6]], dusman: [[-14, 14], [-10, 16], [-4, 5], [-18, 4.6], [-26, -8], [-20, -12], [3, 10.6], [9, 15], [20, 11], [27, 15], [-9, -12], [4, -12], [18, -9], [26, -4]] }; return h.bitir();

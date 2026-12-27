@@ -95,12 +95,12 @@ export class Efekt {
   }
   iz(a, bx, by, bz, renk = 0xffe2b0, kal = 1) { const i = this.izler.find(i => i.t > .1); if (!i) return; const m = i.m, l = Math.hypot(bx - a.x, by - a.y, bz - a.z); if (l < 1) return; i.t = 0; i.l = l; i.a = i.a ? i.a.copy(a) : a.clone(); m.lookAt; m.position.copy(a); m.lookAt(bx, by, bz); i.dx = (bx - a.x) / l; i.dy = (by - a.y) / l; i.dz = (bz - a.z) / l; m.material.color.set(renk); m.scale.set(kal, kal, 1); m.visible = true; }
   carp(x, y, z, n, tip) { // mermi izi
-    const t = tip === 'metal' || tip === 'patlar' ? 'metal' : tip === 'tahta' ? 'tahta' : tip === 'cuval' ? 'cuval' : 'beton';
-    if (tip !== 'yok') this.L.koy(4, x, y, z, t === 'metal' ? .1 : .16, 1, undefined, n); const c = t === 'metal' ? [.7, .7, .72] : t === 'tahta' ? [.55, .38, .22] : t === 'cuval' ? [.75, .62, .4] : TOZ;
+    const t = tip === 'metal' || tip === 'patlar' ? 'metal' : tip === 'tahta' ? 'tahta' : tip === 'cuval' ? 'cuval' : tip === 'cam' ? 'cam' : 'beton';
+    if (tip !== 'yok') this.L.koy(4, x, y, z, t === 'metal' ? .1 : .16, 1, undefined, n); const c = t === 'metal' ? [.7, .7, .72] : t === 'tahta' ? [.55, .38, .22] : t === 'cuval' ? [.75, .62, .4] : t === 'cam' ? [.8, .9, .95] : TOZ;
     for (let i = 0; i < (this.dusuk ? 2 : 4); i++) this.N.at(x, y, z, n.nx * rnd(1, 3) + rnd(-.7, .7), n.ny * rnd(1, 3) + rnd(.2, 1.2), n.nz * rnd(1, 3) + rnd(-.7, .7), { o: rnd(.3, .7), s0: .08, s1: rnd(.3, .6), k: 7, c, a: .75, d: 5 });
     for (let i = 0; i < (t === 'metal' ? 7 : 3); i++) this.I.at(x, y, z, n.nx * rnd(2, 7) + rnd(-3, 3), rnd(1, 5), n.nz * rnd(2, 7) + rnd(-3, 3), { o: rnd(.12, .3), s0: .035, k: 6, en: 4, yon: 1, c: ATES, g: 12 });
     if (t === 'beton' || t === 'tahta') for (let i = 0; i < 2; i++) this.moloz.at(x, y, z, n.nx * rnd(1, 3) + rnd(-1, 1), rnd(1, 3), n.nz * rnd(1, 3) + rnd(-1, 1), rnd(.2, .55));
-    ses.yer((t === 'cuval' ? 'dusus' : t) + (Math.random() * 3 | 0), x, z, t === 'metal' ? .5 : .4);
+    ses.yer((t === 'cuval' ? 'dusus' : t) + (Math.random() * (t === 'cam' ? 2 : 3) | 0), x, z, t === 'metal' ? .5 : .4);
   }
   /** mermi ete girince: sis, damla, arkaya sıçrama */
   kan(x, y, z, dx, dz, g = 1, fizik) {

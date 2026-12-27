@@ -1,5 +1,6 @@
 // Silah değerleri, mermi, patlama, el bombası, yere düşen silah
 import * as T from 'three';
+import { camKir, camAlan } from './plaza.js';
 import { W } from './dunya.js';
 import { PI, TAU, clamp, lerp, rnd, uz, titret, kayit } from './cekirdek.js';
 import { ses } from './ses.js';
@@ -37,9 +38,10 @@ const vurulabilir = k => k.kukla ? [] : k.taraf === 'oyuncu' ? [W.dusman, W.hede
 
 /** ışın mermi. o: {kim,x,y,z,a,dy,menzil,h,cik(görsel namlu),del} */
 export function mermi(o) {
-  const dx = Math.sin(o.a), dz = Math.cos(o.a), n = Math.hypot(1, o.dy), X = dx / n, Y = o.dy / n, Z = dz / n, F = W.harita.f, zemin = Y < -1e-4 ? -o.y / Y : 1e9, R = F.isin(o.x, o.y, o.z, X, Y, Z, Math.min(o.menzil, zemin)); let son = R ? R.t : Math.min(o.menzil, zemin);
+  const dx = Math.sin(o.a), dz = Math.cos(o.a), n = Math.hypot(1, o.dy), X = dx / n, Y = o.dy / n, Z = dz / n, F = W.harita.f, zemin = Y < -1e-4 ? -o.y / Y : 1e9, R = F.isin(o.x, o.y, o.z, X, Y, Z, Math.min(o.menzil, zemin), undefined, 1); let son = R ? R.t : Math.min(o.menzil, zemin);
   const L = []; for (const g of vurulabilir(o.kim)) for (const k of g) { if (!k || k.oldu || k.kapali) continue; const rx = k.x - o.x, rz = k.z - o.z, t = (rx * dx + rz * dz) * n; if (t < .1 || t > son + .3) continue; const yan = Math.abs(rx * dz - rz * dx), y = o.y + Y * t, b = k.boy; if (yan < (k.r || .3) && y > 0 && y < b + .04) L.push({ k, t, y, yan, kafa: !k.hedefMi && y > b - .3 && yan < .19 }); } L.sort((a, b) => a.t - b.t);
   let vurdu = null; for (const v of L) { if (v.t > son + .3) break; vurdu ??= v; const d = o.h * (o.dus ? clamp(1.25 - v.t / o.dus, .3, 1) : 1), px = o.x + X * v.t, pz = o.z + Z * v.t; v.k.vur(d * (v.kafa ? 2.6 : 1), { dx, dz, x: px, y: v.y, z: pz, kafa: v.kafa, kim: o.kim, silah: o.silah }); if (!o.del) { son = v.t; break; } }
+  if (W.harita.camL) for (let i = 0; i < 5; i++) { const c = F.isin(o.x, o.y, o.z, X, Y, Z, son); if (!c?.e.cam) break; camKir(W.harita, c.e.cam, dx, dz); } // yol üstündeki camlar
   if (R && son === R.t && !(vurdu && !o.del)) { const x = o.x + X * R.t, y = o.y + Y * R.t, z = o.z + Z * R.t; W.efekt.carp(x, y, z, R, R.e.tip); if (R.e.varil) varilVur(R.e.varil, o.h, o.kim); }
   else if (!vurdu && zemin < o.menzil && !R) W.efekt.carp(o.x + X * son, .01, o.z + Z * son, { nx: 0, ny: 1, nz: 0 }, 'beton');
   W.efekt.iz(o.cik, o.x + X * son, o.y + Y * son, o.z + Z * son, o.kim.taraf === 'oyuncu' ? 0xffe6b8 : 0xff9a5c); return vurdu;
@@ -54,7 +56,7 @@ function varilVur(v, h, kim) { if (v.gitti) return; v.can -= h; if (v.can <= 0) 
 export function patlat(x, z, g, h, kim, y = .3) {
   const E = W.efekt, F = W.harita.f, r = 4.6 * g; E.patlama(x, z, g, y); W.gurultu(x, z, 45, kim); const o = W.oyuncu, od = uz(x, z, o.x, o.z); W.sars(clamp(1.5 - od / 18, 0, 1.2) * g); if (od < 5 && !o.oldu) { ses.cinla(); titret(120); }
   for (const k of [...W.dusman, ...W.hedef, o]) { if (k.oldu || k.kapali) continue; const d = uz(x, z, k.x, k.z); if (d > r) continue; if (kim?.kukla ? k !== o || kim.taraf !== 'dusman' : k !== o && kim?.taraf === 'dusman') continue; const acik = F.gorur(x, .7, z, k.x, k.boy * .6, k.z, false) || F.gorur(x, 1.3, z, k.x, k.boy * .9, k.z, false); let s = h * Math.pow(1 - d / r, .7) * (acik ? 1 : .12); if (k === o) s *= kim === o ? .45 : .5; if (s < 3) continue; const a = Math.atan2(k.x - x, k.z - z); k.vur(s, { dx: Math.sin(a), dz: Math.cos(a), x: k.x, y: 1, z: k.z, patlama: 1, kim, guc: 1 - d / r }); }
-  for (const v of W.harita.patlar) if (!v.gitti && uz(x, z, v.x, v.z) < r * .85) W.sonra(rnd(.08, .3), () => varilVur(v, 999, kim));
+  camAlan(W.harita, x, z, r * .95); for (const v of W.harita.patlar) if (!v.gitti && uz(x, z, v.x, v.z) < r * .85) W.sonra(rnd(.08, .3), () => varilVur(v, 999, kim));
 }
 // --- el bombaları
 export const ATIM = 15; const G = 14;

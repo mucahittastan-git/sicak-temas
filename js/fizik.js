@@ -5,11 +5,11 @@ export class Fizik {
   /** x,z merkez; hw,hd yarı ölçü; a açı; y0,h düşey aralık */
   ekle(x, z, hw, hd, h, o = {}) { const a = o.a || 0, b = { x, z, hw, hd, h, y0: 0, tip: 'beton', c: Math.cos(a), s: Math.sin(a), r: Math.hypot(hw, hd), ...o }; this.e.push(b); return b; }
   cikar(b) { const i = this.e.indexOf(b); if (i >= 0) this.e.splice(i, 1); if (this.izgara) this.tara(b.x, b.z, b.r + 1); }
-  /** ışın: en yakın engel; {t, e, nx, ny, nz} */
-  isin(ox, oy, oz, dx, dy, dz, max, atla) {
+  /** ışın: en yakın engel; {t, e, nx, ny, nz}. cam: 1 ise cam bölmeler görülmez */
+  isin(ox, oy, oz, dx, dy, dz, max, atla, cam) {
     let en = max, R = null;
     for (const b of this.e) {
-      const rx = b.x - ox, rz = b.z - oz, h2 = dx * dx + dz * dz, pr = h2 > 0 ? clamp((rx * dx + rz * dz) / h2, 0, en) : 0, ex = rx - dx * pr, ez = rz - dz * pr; if (ex * ex + ez * ez > b.r * b.r || b === atla || b.gecir) continue;
+      const rx = b.x - ox, rz = b.z - oz, h2 = dx * dx + dz * dz, pr = h2 > 0 ? clamp((rx * dx + rz * dz) / h2, 0, en) : 0, ex = rx - dx * pr, ez = rz - dz * pr; if (ex * ex + ez * ez > b.r * b.r || b === atla || b.gecir || cam && b.saydam) continue;
       const px = -rx * b.c + rz * b.s, pz = -rx * b.s - rz * b.c, qx = dx * b.c - dz * b.s, qz = dx * b.s + dz * b.c; let t0 = 0, t1 = en, n = 0, sg = 0;
       const dil = (p, q, h, id) => { if (Math.abs(q) < 1e-9) return Math.abs(p) <= h; let a = (-h - p) / q, c = (h - p) / q, s = -1; if (a > c) { const k = a; a = c; c = k; s = 1; } if (a > t0) { t0 = a; n = id; sg = s; } if (c < t1) t1 = c; return t0 <= t1; };
       const my = (b.y0 + b.h) / 2, hy = (b.h - b.y0) / 2; if (!dil(px, qx, b.hw, 1) || !dil(pz, qz, b.hd, 2) || !dil(oy - my, dy, hy, 3)) continue;
@@ -27,7 +27,7 @@ export class Fizik {
   }
   /** görüş hattı: siperler ve sis */
   gorur(ax, ay, az, bx, by, bz, sisli = true) {
-    const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz) || 1; if (this.isin(ax, ay, az, dx / l, dy / l, dz / l, l - .05)) return false;
+    const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz) || 1; if (this.isin(ax, ay, az, dx / l, dy / l, dz / l, l - .05, undefined, 1)) return false;
     if (sisli) for (const s of this.sis) { if (s.r < .8) continue; const t = clamp(((s.x - ax) * dx + (s.z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = ax + dx * t - s.x, ez = az + dz * t - s.z; if (ex * ex + ez * ez < (s.r * .82) ** 2) return false; } return true;
   }
   // --- yol bulma
