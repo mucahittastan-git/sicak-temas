@@ -15,7 +15,7 @@ const masaG = (h, x, z, n) => { for (let i = 0; i < n; i++) { const X = x + (i -
 
 export const HARITA = {
   poligon(kal, isik = 'aksam') {
-    const h = new Harita(54, 38, isik, kal); h.kusak = 0x6f7f74; h.cevre();
+    const h = new Harita(54, 38, isik, kal); h.kusak = 0x6f7f74; h.suKule = [19, -27]; h.cevre();
     h.yazi('ATIŞ ALANI 07', -3, 9.6, 2.6); h.yazi('◄ GİRİŞ', -21.5, 15.6, 1.1, { al: .6 }); h.yazi('YAKIN 10 M', 8.4, -14.6, .8, { al: .6 }); h.yazi('UZAK 20 M', 18.4, -14.6, .8, { al: .6 });
     h.kare(-3, 9.6, 21, 4.6, .14, SR); for (let i = 0; i < 5; i++) { const z = -11 + i * 4.2; h.cizgi(-4, z, 22, z, .09, BY, .7); if (i < 4) h.yazi(String(i + 1), -5.4, z + 2.1, 1.3); } h.cizgi(-4, -11, -4, 5.8, .2, SR); h.cizgi(6, -11, 6, 5.8, .08, BY, .5); h.cizgi(16, -11, 16, 5.8, .08, BY, .5);
     h.bina(-19, -9.5, 12, 9, { kapi: [['g', 2.5, 1.7], ['d', 1.5, 1.7]], pen: [['g', -2.6, 2.2]], ad: '01' }); h.yazi('01', -14.4, -4.82, 1.2, { duvar: 1.75 }); h.esya('masa', -22, -12.6); h.esya('raf', -17.4, -12.9); h.esya('sandik', -23.9, -7.3, PI / 2); h.esya('sandik', -23.9, -8.6, PI / 2); h.lamba(-21, -10.2, 0, 0xffb968, 42, 2.5);
@@ -27,7 +27,7 @@ export const HARITA = {
     h.nokta = { bas: [-14, 11], hedef: [[11.6, -9], [12, -4.8], [17, -8.8], [20.6, -4.8], [11.6, -.6], [23, -.6], [21.6, 3.2]], celik: [[7, -11.6], [13.4, -11.6], [20, -11.6]], dusman: [[22, -14], [23, 10], [4, -15], [14, 14], [24.5, -1]] }; return h.bitir();
   },
   depo(kal, isik = 'aksam') {
-    const h = new Harita(62, 44, isik, kal); h.kusak = 0x66788a; h.cevre(0x857b7c); h.yazi('DEPO B', -17, 15.4, 2.8); h.cizgi(-30, 11.5, 30, 11.5, .16, SR); h.cizgi(-30, 19.5, 6, 19.5, .1, BY, .6); for (let i = 0; i < 5; i++) h.cizgi(-27 + i * 4.4, 12.2, -27 + i * 4.4, 13.8, .12, BY, .6);
+    const h = new Harita(62, 44, isik, kal); h.kusak = 0x66788a; h.suKule = [-22, -31]; h.cevre(0x857b7c); h.yazi('DEPO B', -17, 15.4, 2.8); h.cizgi(-30, 11.5, 30, 11.5, .16, SR); h.cizgi(-30, 19.5, 6, 19.5, .1, BY, .6); for (let i = 0; i < 5; i++) h.cizgi(-27 + i * 4.4, 12.2, -27 + i * 4.4, 13.8, .12, BY, .6);
     h.bina(5, -6, 30, 22, { h: 3.6, kapi: [['g', -9, 3.6], ['g', 9, 2], ['b', -5, 1.8], ['d', 3, 3], ['k', 2, 1.8]], pen: [['g', 0, 2.6], ['b', 5, 2], ['d', -6, 2]], renk: 0x8f8a8c, zemin: 0x77716f }); h.yazi('B', 5.2, 5.18, 1.6, { duvar: 2.2 });
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { if (r === 1 && i === 1) continue; h.esya('raf', -2 + i * 4.3, -14 + r * 4.6); } h.duvar(-9.8, -1.4, -3.4, -1.4, { h: 2.7, k: .2, ic: 2 }); h.duvar(12.5, -1, 19.8, -1, { h: 2.7, k: .2, ic: 2, bosluk: [[3.6, 1.6]] }); h.esya('masa', 16.6, 3.6); h.esya('masa', -8.2, -13, PI / 2); kasalar(h, -1.6, 1.2, [0, 0], [1.05, 0], [.5, 0, 1]); kasalar(h, 8.6, 1.6, [0, 0], [0, 1.08]); h.varil(-9.2, 3.8, 0, true); h.esya('sandik', 18.6, .4); h.lamba(-5, -7, 0, 0xffd29a, 46, 3.3); h.lamba(6, -9.6, 0, 0xffd29a, 46, 3.3); h.lamba(16, 2, 0, 0xffb968, 40, 2.9);
     h.bina(-24, -14, 10, 9, { kapi: [['g', 1.5, 1.6], ['d', -1.5, 1.6]], pen: [['g', -2.8, 1.8]] }); h.yazi('02', -20.4, -9.32, 1.1, { duvar: 1.75 }); h.esya('masa', -27, -17); h.esya('raf', -23, -17.4); h.lamba(-25, -14, 0, 0xffb968, 36, 2.5);
@@ -36,7 +36,7 @@ export const HARITA = {
     h.nokta = { bas: [-26, 17], dusman: [[-18, -3], [-8, 7.4], [3, 11], [10, 11.6], [-24, -12], [-26, -16], [-6, -6], [1, -12], [8, -8], [14, -14], [17, 3], [-2, 3], [24, -4], [21, 11], [-12, -13]] }; return h.bitir();
   },
   liman(kal, isik = 'safak') {
-    const h = new Harita(68, 46, isik, kal); h.kusak = 0x64808a; h.cevre(0x7d8086); h.yazi('LİMAN 3', -22, 16.4, 3); h.yazi('RIHTIM', 20, 19, 2, { al: .6 }); h.cizgi(-33, 13, 33, 13, .18, SR); for (const x of [-20, -4, 12, 26]) h.cizgi(x, -22, x, 12, .1, BY, .45);
+    const h = new Harita(68, 46, isik, kal); h.kusak = 0x64808a; h.vinc = [[-20, -31, 1, 0xb8862c], [17, -33, 1, 0x3f6078]]; h.cevre(0x7d8086); h.yazi('LİMAN 3', -22, 16.4, 3); h.yazi('RIHTIM', 20, 19, 2, { al: .6 }); h.cizgi(-33, 13, 33, 13, .18, SR); for (const x of [-20, -4, 12, 26]) h.cizgi(x, -22, x, 12, .1, BY, .45);
     const K = [[-26, 8, 0, KR], [-26, 4.6, 0, MV, 2], [-15, 6.4, PI / 2, YS], [-11.6, 6.4, PI / 2, TR], [-26, -4, 0, GR], [-26, -7.2, 0, TR, 2], [-16.4, -5, PI / 2, MV, 2], [-8.6, -4.4, 0, KR], [-8.6, -7.6, 0, YS], [-1, 6.6, 0, MV], [-1, 9.8, 0, GR], [6.8, 7, PI / 2, KR, 2], [5, -4.6, PI / 2, TR], [8.4, -4.6, PI / 2, MV], [16.4, 7.8, 0, YS], [16.4, 4.4, 0.05, KR], [15.4, -7, 0, GR, 2], [15.4, -10.2, 0, MV], [-22, -16.4, PI / 2, YS], [-12, -17, 0, KR], [2, -15.6, 0, TR, 2], [9, -18.6, 0, GR], [28.6, 2, PI / 2, TR], [29, 9.6, 0, MV]]; for (const k of K) h.konteyner(...k);
     h.bina(27, -14.6, 11, 10, { kapi: [['g', -2, 1.7], ['b', 2, 1.7]], pen: [['g', 2.6, 2]], ad: 'ofis' }); h.yazi('KONTROL', 27.6, -9.42, .7, { duvar: 2.55 }); h.esya('masa', 29.4, -18); h.esya('raf', 24.6, -18.6); h.lamba(27, -15, 0, 0xffb968, 40, 2.5);
     bar(h, -20.6, 1, 2); bar(h, -2, 1.2, 2); bar(h, 11.6, .4, 1, false); bar(h, 22, -1.4, 2); bar(h, 22.4, 14.8, 2, false); bar(h, -8, 15.4, 2); cuv(h, 4, 15.6, 2); cuv(h, -4.6, -11.8, 2); cuv(h, 20.6, -5.4, 1, false); kasalar(h, -31.6, -12, [0, 0], [1.1, 0], [.5, 0, 1], [0, 1.1]); kasalar(h, 11.6, -13.6, [0, 0], [0, 1.1]); kasalar(h, 11, 17, [0, 0], [1.1, 0]);
@@ -44,7 +44,7 @@ export const HARITA = {
     h.nokta = { bas: [-30, 19], cikis: [30, 19], belge: [[-30.6, -16], [6, -10.6], [28.6, -16.4]], dusman: [[-20, 9.6], [-21, -1], [-12.6, .6], [-26, -13], [-17, -13], [-3, -1.4], [-7, -13.6], [1.6, 2], [8, 1.4], [12, -16], [20, 1], [25, 5.4], [26, -12], [29, -17], [17, 13], [24.4, 10], [-2, 15]] }; return h.bitir();
   },
   karakol(kal, isik = 'gunduz') {
-    const h = new Harita(56, 48, isik, kal); h.kusak = 0x7f8a62; h.cevre(0xa08f78, true); h.yazi('KARAKOL', 0, 7.4, 2.2); h.kare(0, 0, 22, 18, .14, SR, .7);
+    const h = new Harita(56, 48, isik, kal); h.kusak = 0x7f8a62; h.suKule = [-20, -33]; h.cevre(0xa08f78, true); h.yazi('KARAKOL', 0, 7.4, 2.2); h.kare(0, 0, 22, 18, .14, SR, .7);
     h.bina(-1, -4.6, 11, 7, { kapi: [['g', 2, 1.8], ['k', -3, 1.6]], pen: [['g', -2.4, 2], ['d', 0, 2], ['b', 0, 2]], renk: 0xa89a84, cati: 0x7b6f5e }); h.yazi('01', 3.3, -.92, 1.1, { duvar: 1.75 }); h.esya('masa', -4.4, -7.2); h.esya('raf', 1.8, -7.4); h.lamba(-1, -5, 0, 0xffc27a, 30, 2.5); h.esya('telsizKule', 8.2, -6.4); h.esya('jenerator', 8, -1.8, PI / 2);
     cuv(h, -7.6, 9, 3); cuv(h, 7.6, 9, 3); cuv(h, -11, 4.6, 2, false); cuv(h, -11, -5, 2, false); cuv(h, 11, 4.6, 2, false); cuv(h, 11, -5, 2, false); cuv(h, -6.6, -10, 2); cuv(h, 6.4, -10, 2); bar(h, 0, 11.6, 1); bar(h, -3.6, 3.4, 1); bar(h, 4.6, 3.6, 1, false); h.esya('sandik', -7, 1.6); h.esya('sandik', -7, 2.5, .1); kasalar(h, 7.6, 2, [0, 0], [0, -1.1], [0, -.5, 1]);
     for (const [x, z, y] of [[-19, 12, 1], [19, 12, 1], [-19, -13, 1], [19, -13, 1], [-20, 0, 0], [20, 0, 0], [0, 18, 1], [0, -17, 1]]) bar(h, x, z, 2, !!y); h.konteyner(-24, 8, PI / 2, TR); h.konteyner(24, -8, PI / 2, YS); h.konteyner(-13, 19.4, 0, GR); h.konteyner(13, -19.6, 0, KR); kasalar(h, 23.6, 17, [0, 0], [1.1, 0], [.5, 0, 1]); kasalar(h, -24, -18, [0, 0], [1.1, 0], [0, 1.1]);

@@ -10,7 +10,7 @@ export class Yoldas {
   /** durus: 'esir' bağlı bekler, boş ise takip eder */
   constructor(ad, x, z, { silah = 'kompakt', renk = 0xb9c4cf, durus = '', a = 0 } = {}) {
     Object.assign(this, { ad, yoldas: 1, taraf: 'dost', x, z, vx: 0, vz: 0, can: 100, boy: 1.78, r: .3, nisan: a, silah, mermi: SILAH[silah].s, seri: 0, ara: 1, atT: 0, kay: 0, dol: 0, hizG: 0, adim: 0, goz: 0, durus, emir: null, oldu: 0 });
-    const A = this.asker = new Asker('operator', W.sahne); A.kok.scale.setScalar(1.08); A.mal.color.set(renk); A.silahTak(silah); A.kalca = A.nisan = a; A.kok.position.set(x, 0, z); if (durus === 'esir') this.esir(1);
+    const A = this.asker = new Asker('yoldas', W.sahne); A.kok.scale.setScalar(1.08); A.mal.color.set(renk); A.silahTak(silah); A.kalca = A.nisan = a; A.kok.position.set(x, 0, z); if (durus === 'esir') this.esir(1);
   }
   esir(v) { const A = this.asker; if (v) { this.durus = 'esir'; A.silah.visible = false; A.tumOyna('diz', { ust: 1, gir: 99, dongu: true }); } else { this.durus = ''; A.silah.visible = true; A.tumBirak(3); } }
   git(x, z) { this.emir = x === undefined ? null : [x, z]; this.yol = null; }
@@ -26,7 +26,7 @@ export class Yoldas {
     const ex = this.x, ez = this.z, k = yumusa(11, dt); if (uz(ex, ez, this.gx, this.gz) > 4) { this.x = this.gx; this.z = this.gz; this.vx = this.vz = 0; } else { this.x = lerp(ex, this.gx, k); this.z = lerp(ez, this.gz, k); const s = yumusa(14, dt); this.vx = lerp(this.vx, dt ? (this.x - ex) / dt : 0, s); this.vz = lerp(this.vz, dt ? (this.z - ez) / dt : 0, s); } this.nisan = aciYak(this.nisan, this.gn, yumusa(16, dt)); const h = this.hizG = Math.hypot(this.vx, this.vz), kos = !!(b & 4);
     if (!(b & 16)) A.ust.oyna(kos ? 'kos' : b & 8 || h > .4 ? 'atesDur' : 'tasi', { gecis: .18 }); A.hareket(this.vx, this.vz, this.nisan, { kos, egik: false, dt }); A.kok.position.set(this.x, 0, this.z); A.guncel(dt); this.adim += h * dt; if (this.adim > (h > 3 ? 1.5 : .85)) { this.adim = 0; ses.yer('adim' + (Math.random() * 5 | 0), this.x, this.z, h > 3 ? .3 : .16, { yakin: 3, uzak: 14 }); }
   }
-  vur(h, o) { if (this.oldu || this.durus || this.uzak) return; this.can -= h * .4 * (W.zor ?? 1); const A = this.asker; A.titre = Math.min(1, A.titre + .4); W.efekt.kan(o.x, o.y, o.z, o.dx, o.dz, .6, W.harita.f); this.sonVur = W.t; if (this.can <= 0) { this.oldu = W.t || .01; this.dusT = 7; this.seri = 0; A.tumOyna('diz', { ust: 1, gir: 8, dongu: true }); ses.yer('aci' + (Math.random() * 4 | 0), this.x, this.z, .8); W.hud.bilgi(`${this.ad} yaralandı, toparlanıyor`); bagir(this.ad, 'dus', this); } else if (this.can < 60) bagir(this.ad, 'vur', this, .5); }
+  vur(h, o) { if (this.oldu || this.durus || this.uzak) return; this.can -= h * .4 * (W.zor ?? 1); const A = this.asker; A.titre = Math.min(1, A.titre + .4); A.darbe(o.dx || 0, o.dz || 0, clamp(h / 45, .2, .8)); W.efekt.kan(o.x, o.y, o.z, o.dx, o.dz, .6, W.harita.f); this.sonVur = W.t; if (this.can <= 0) { this.oldu = W.t || .01; this.dusT = 7; this.seri = 0; A.tumOyna('diz', { ust: 1, gir: 8, dongu: true }); ses.yer('aci' + (Math.random() * 4 | 0), this.x, this.z, .8); W.hud.bilgi(`${this.ad} yaralandı, toparlanıyor`); bagir(this.ad, 'dus', this); } else if (this.can < 60) bagir(this.ad, 'vur', this, .5); }
   yuru(x, z, hiz, dt, tol) {
     if (uz(this.x, this.z, x, z) < tol) { this.yol = null; return true; }
     if (!this.yol || uz(x, z, this.yx, this.yz) > 1.6 || this.takil > .7) { this.takil = 0; this.yx = x; this.yz = z; this.yol = W.harita.f.yol(this.x, this.z, x, z); this.yi = 1; if (!this.yol) return true; }

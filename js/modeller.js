@@ -4,12 +4,15 @@ import { MODEL } from './veri/esyalar.js';
 import { DOKU } from './veri/dokular.js';
 import { b64 } from './cekirdek.js';
 import { PLAZA, plazaGeo } from './plazaesya.js';
+/** fark sıkıştırması: bileşenler ayrı dizili, her değer öncekinden farkıyla. k bileşen sayısı, s bit kaydırma */
+const acik = (y, A, k, s = 0) => { const a = new A(b64(y).buffer), n = a.length / k, o = new A(a.length); for (let j = 0, t = 0; j < k; j++) for (let i = 0, e = 0; i < n; i++) { e += a[t++]; o[i * k + j] = e << s; e = o[i * k + j] >> s; } return o; };
+const oku = (m, ad, A, k, s) => m.d ? acik(m[ad], A, k, s) : new A(b64(m[ad]).buffer);
 export function geoAc(m) {
-  const g = new T.BufferGeometry(), u = new Uint16Array(b64(m.p).buffer), P = new Float32Array(m.n * 3); for (let i = 0; i < P.length; i++) P[i] = u[i] / 65535 * m.ex + m.mn[i % 3];
-  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b64(m.nr).buffer), 3, true)); g.setAttribute('color', new T.BufferAttribute(b64(m.c), 4, true));
-  if (m.u) g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(b64(m.u).buffer), 2, true));
-  g.setIndex(new T.BufferAttribute(new Uint16Array(b64(m.i).buffer), 1));
-  if (m.j) { g.setAttribute('skinIndex', new T.BufferAttribute(b64(m.j), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(b64(m.w), 4, true)); }
+  const g = new T.BufferGeometry(), u = oku(m, 'p', Uint16Array, 3, 2), P = new Float32Array(m.n * 3); for (let i = 0; i < P.length; i++) P[i] = u[i] / 65535 * m.ex + m.mn[i % 3];
+  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(oku(m, 'nr', Int8Array, 3, 1), 3, true)); g.setAttribute('color', new T.BufferAttribute(oku(m, 'c', Uint8Array, 4), 4, true));
+  if (m.u) g.setAttribute('uv', new T.BufferAttribute(oku(m, 'u', Uint16Array, 2, 4), 2, true));
+  g.setIndex(new T.BufferAttribute(oku(m, 'i', Uint16Array, 1), 1));
+  if (m.j) { g.setAttribute('skinIndex', new T.BufferAttribute(oku(m, 'j', Uint8Array, 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(oku(m, 'w', Uint8Array, 4), 4, true)); }
   g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 const tl = new T.TextureLoader(), bekle = []; const dk = {};
@@ -41,8 +44,8 @@ diffuseColor.rgb*=1.+yk*((g3-.5)*.22+(g1-.5)*.3);diffuseColor.rgb+=yk*(eg*smooth
 { const e = metalMal.onBeforeCompile; metalMal.onBeforeCompile = (s, r) => { e.call(metalMal, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vS;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vS;float asin_;float sh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float sn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(sh(i),sh(i+vec3(1,0,0)),f.x),mix(sh(i+vec3(0,1,0)),sh(i+vec3(1,1,0)),f.x),f.y),mix(mix(sh(i+vec3(0,0,1)),sh(i+vec3(1,0,1)),f.x),mix(sh(i+vec3(0,1,1)),sh(i+vec3(1,1,1)),f.x),f.y),f.z);}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.32,asin_);'); }; metalMal.customProgramCacheKey = () => 'silahmetal'; }
 /** aynı köşeleri paylaşan üçgen listelerini tek dizide birleştirir; userData.bol her katmanın yerini tutar */
-export function katli(g, l) {
-  const L = [g.index.array, ...l.map(s => new Uint16Array(b64(s).buffer))], bol = []; let n = 0; for (const a of L) { bol.push([n, a.length]); n += a.length; }
+export function katli(g, m) {
+  const L = [g.index.array, ...m.l.map(s => m.d ? acik(s, Uint16Array, 1) : new Uint16Array(b64(s).buffer))], bol = []; let n = 0; for (const a of L) { bol.push([n, a.length]); n += a.length; }
   const J = new Uint16Array(n); L.forEach((a, i) => J.set(a, bol[i][0])); g.setIndex(new T.BufferAttribute(J, 1)); g.userData.bol = bol; return g;
 }
 /** uzak: hep az üçgen; en: bu boydan küçük görünen asker telefonda en sade hâliyle çizilir */
@@ -50,5 +53,5 @@ export const LOD = { uzak: false, en: 1e9 };
 /** ekranda kapladığı boya göre katman: görüş yüksekliği yaklaşık 5 metreyi aşınca az üçgenli olan çizilir (onBeforeRender) */
 export function cizAc(r, s, c, g) { const B = g.userData.bol; if (!B) return; if (this.material.colorWrite === false) { g.setDrawRange(0, 0); return; } /* birinci şahısta kendi gövden: yalnız gölgesi çizilir */ const e = this.matrixWorld.elements, p = c.matrixWorld.elements, u = Math.hypot(e[12] - p[12], e[13] - p[13], e[14] - p[14]) / c.projectionMatrix.elements[5], b = B[u > LOD.en ? B.length - 1 : LOD.uzak || u > 2.6 ? 1 : 0]; g.setDrawRange(b[0], b[1]); }
 const silGolge = (r, o, c, s, g) => { const b = g.userData.bol[1]; g.setDrawRange(b[0], b[1]); };
-const sc = {}; export function silahMesh(ad) { const d = MODEL.silah[ad], mesh = new T.Mesh(sc[ad] ??= katli(geoAc(d), d.l), metalMal); mesh.castShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.onBeforeRender = cizAc; mesh.onBeforeShadow = silGolge; return { mesh, d }; }
+const sc = {}; export function silahMesh(ad) { const d = MODEL.silah[ad], mesh = new T.Mesh(sc[ad] ??= katli(geoAc(d), d), metalMal); mesh.castShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.onBeforeRender = cizAc; mesh.onBeforeShadow = silGolge; return { mesh, d }; }
 export const dokularHazir = () => Promise.all(bekle);

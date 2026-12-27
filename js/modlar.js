@@ -9,7 +9,7 @@ import { ses } from './ses.js';
 import { ag } from './ag.js';
 import { silahKur, olay } from './ilerleme.js';
 
-const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci';
+const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci', V_ = 'avci', M_ = 'bombaci', I_ = 'sihhiye';
 const TASIMA = Object.keys(SILAH).filter(a => SILAH[a].acik);
 /** kimsenin görmediği ve uzak bir doğuş yeri */
 function uzakYer(L, kac, en = 13) { const u = p => Math.min(99, ...kac.map(k => uz(p[0], p[1], k.x, k.z))), A = L.filter(p => u(p) > en); return A.length ? sec(A) : [...L].sort((a, b) => u(b) - u(a))[0]; }
@@ -18,13 +18,13 @@ const akin = (en, ara, turler) => ({ t: 1, guncel(dt, m) { this.t -= dt; if (thi
 
 const SIRA = ['tabanca', 'mikro', 'makineli', 'kompakt', 'karabina', 'pompali', 'uclu', 'agirmak', 'altipatlar', 'otopompa', 'yari', 'bombaatar', 'keskin'];
 class Yaris extends Temel { // her iki leşte yeni silah
-  constructor() { super(); W.ekYok = 1; this.i = 0; this.say = 0; this.A = akin(() => 4 + (this.i > 4) + (this.i > 8), [.5, 1.4], () => this.i < 3 ? [T_, T_, K_] : this.i < 8 ? [T_, T_, K_, N_, S_] : [T_, K_, N_, A_, S_, B_]); W.oyuncuOldu = () => W.sonra(2, () => { if (W.bitti) return; if (this.i) { this.i--; W.hud.bilgi('Bir silah geri düştün'); } this.say = 0; const p = uzakYer(YER(), W.dusman.filter(d => !d.oldu), 12); dogur(p[0], p[1], [SIRA[this.i]]); }); this.ver(); W.hud.gorev('Silah yarışı', 'Her iki düşmanda bir sonraki silaha geçersin. Ölürsen bir silah geri düşersin.'); }
+  constructor() { super(); W.ekYok = 1; this.i = 0; this.say = 0; this.A = akin(() => 4 + (this.i > 4) + (this.i > 8), [.5, 1.4], () => this.i < 3 ? [T_, T_, K_] : this.i < 8 ? [T_, T_, K_, N_, S_, V_] : [T_, K_, N_, A_, S_, B_, V_, M_]); W.oyuncuOldu = () => W.sonra(2, () => { if (W.bitti) return; if (this.i) { this.i--; W.hud.bilgi('Bir silah geri düştün'); } this.say = 0; const p = uzakYer(YER(), W.dusman.filter(d => !d.oldu), 12); dogur(p[0], p[1], [SIRA[this.i]]); }); this.ver(); W.hud.gorev('Silah yarışı', 'Her iki düşmanda bir sonraki silaha geçersin. Ölürsen bir silah geri düşersin.'); }
   ver() { const o = W.oyuncu, ad = SIRA[this.i]; o.dolIptal(); o.S = [{ ...silahKur(ad), yedek: 999 }]; o.i = 0; o.degis = .3; o.seriK = 0; o.asker.silahTak(ad); ses.cal(SILAH[ad].grup === 'tab' ? 'tabKur' : 'kurma', .8); }
   olen(d) { if (this.bt) return; if (rnd() < .18) dus(d); if (++this.say < 2) return; this.say = 0; if (++this.i >= SIRA.length) { this.bt = 1; this.i = SIRA.length - 1; W.kazan(); return; } W.sonra(.25, () => { if (W.oyuncu.oldu) return; this.ver(); W.hud.duyuru(SILAH[SIRA[this.i]].ad, `Silah ${this.i + 1} / ${SIRA.length}`); }); }
   guncel(dt) { super.guncel(dt); W.oyuncu.bomba = 0; this.A.guncel(dt, this); this.sonIz(); } skor() { return `SİLAH ${this.i + 1}/${SIRA.length}   |   ${this.say}/2`; }
 }
 class Bolge extends Temel { // yer değiştiren bölgeyi elinde tut
-  constructor() { super(); W.kusatma = 1; this.p = 0; this.tasi(); this.A = akin(() => 4 + (this.p / 25 | 0), [.8, 2], () => this.p < 30 ? [T_, T_, K_] : [T_, T_, K_, N_, A_, S_, B_]); W.hud.gorev('Bölgeyi tut', 'Sarı çemberin içinde kal. Çemberde düşman varken sayaç durur. Çember dört kez yer değiştirir.'); }
+  constructor() { super(); W.kusatma = 1; this.p = 0; this.tasi(); this.A = akin(() => 4 + (this.p / 25 | 0), [.8, 2], () => this.p < 30 ? [T_, T_, K_] : [T_, T_, K_, N_, A_, S_, B_, V_, M_, I_]); W.hud.gorev('Bölgeyi tut', 'Sarı çemberin içinde kal. Çemberde düşman varken sayaç durur. Çember dört kez yer değiştirir.'); }
   tasi() { const o = W.oyuncu, L = YER().filter(p => Math.abs(p[0]) < W.harita.w / 2 - 5 && Math.abs(p[1]) < W.harita.d / 2 - 5 && !W.harita.icinde(p[0], p[1], 1)); const A = L.filter(p => uz(p[0], p[1], o.x, o.z) > 12 && uz(p[0], p[1], o.x, o.z) < 30), p = sec(A.length ? A : L); if (this.b) this.bolgeSil(this.b); this.b = this.bolge(p[0], p[1], 3.4); W.alan = [p[0], p[1] - 3]; }
   guncel(dt) { super.guncel(dt); this.A.guncel(dt, this); if (this.bt) return; const b = this.b, ben = this.icinde(b), d = W.dusman.some(d => !d.oldu && uz(d.x, d.z, b.x, b.z) < b.r); this.dur = ben && d ? 'ÇEKİŞMELİ' : ben ? 'TUTUYORSUN' : 'ÇEMBERE GİT'; b.h.material.color.set(ben && d ? 0xe5523b : ben ? 0x6fe39a : 0xffb347); if (ben && !d) { const e = this.p; this.p += dt * 1.5; if ((e / 25 | 0) !== (this.p / 25 | 0)) { if (this.p >= 100) { this.bt = 1; W.kazan(); return; } ses.cal('al', .8); W.hud.duyuru('BÖLGE DEĞİŞTİ', `%${this.p | 0} tamam`); W.oyuncu.can = Math.min(100, W.oyuncu.can + 30); W.oyuncu.zirh = 50; W.oyuncu.bomba = Math.max(2, W.oyuncu.bomba); W.oyuncu.S.forEach(s => s.yedek = s.S.y); this.tasi(); } } }
   skor() { return `BÖLGE %${Math.min(100, this.p | 0)}   |   ${this.dur || ''}`; }

@@ -7,19 +7,10 @@ import { girdi as g } from './girdi.js';
 
 const OLCEK = .4, kay = new T.Vector3(), v = new T.Vector3(), q = new T.Quaternion(), m = new T.Matrix4(), m2 = new T.Matrix4(), bir = new T.Vector3(1, 1, 1), eu = new T.Euler(0, 0, 0, 'YXZ');
 let kolG, gorunmez; const R0 = {};
-/** bol kumaş kol yakından eldiveni ve kabzayı örtüyor: birinci şahısta bileğe kadar kısaltılıp daraltılır (duruş uzayında kol x ekseni boyunca uzanır) */
+/** kumaş kol yakından bakınca kabzayı örtmesin: birinci şahısta ön kolda biraz daralır (duruş uzayında kol x ekseni boyunca uzanır) */
 function kolDaralt(g) {
-  const DIR = .47, UC = .89, BIL = .715, P = g.attributes.position.clone(), SI = g.attributes.skinIndex.clone(), SW = g.attributes.skinWeight.clone(), R = g.attributes.color, KUTU = 12, O = {}, kumas = i => R.getW(i) > .5, bol = x => Math.min(KUTU - 1, Math.max(0, (Math.abs(x) - .3) / (UC - .3) * KUTU | 0)), on = ['l', 'r'].map(y => Asker.kemikAd.indexOf('lowerarm_' + y));
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i); if (Math.abs(x) < .3 || !kumas(i)) continue; const o = O[Math.sign(x) * (bol(x) + 1)] ??= { y: 0, z: 0, r: 0, n: 0 }; o.y += P.getY(i); o.z += P.getZ(i); o.n++; }
-  for (const k in O) { O[k].y /= O[k].n; O[k].z /= O[k].n; }
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), o = O[Math.sign(x) * (bol(x) + 1)]; if (o && Math.abs(x) >= .3 && kumas(i)) o.r += Math.hypot(P.getY(i) - o.y, P.getZ(i) - o.z) / o.n; }
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), ax = Math.abs(x), s = Math.sign(x), o = O[s * (bol(x) + 1)]; if (ax < .3 || !o) continue; const k = clamp((ax - DIR) / (UC - DIR), 0, 1), my = 1.443, mz = -.069;
-    if (!kumas(i)) { if (ax > .42 && ax < .62) P.setXYZ(i, x, my + (P.getY(i) - my) * .84, mz + (P.getZ(i) - mz) * .84); continue; }
-    const dy = P.getY(i) - o.y, dz = P.getZ(i) - o.z, r = Math.hypot(dy, dz) || 1, h = lerp(.066, .043, Math.sqrt(k)) + clamp(r - o.r, -.012, .012) * .45; P.setXYZ(i, ax > DIR ? s * lerp(DIR, BIL, k) : x, my + dy / r * h, mz + dz / r * h);
-    if (ax > .52) { SI.setXYZW(i, on[s > 0 ? 0 : 1], 0, 0, 0); SW.setXYZW(i, 1, 0, 0, 0); }
-  }
-  g.setAttribute('position', P); g.setAttribute('skinIndex', SI); g.setAttribute('skinWeight', SW);
+  const P = g.attributes.position.clone(), my = 1.443, mz = -.069, R = .035; for (let i = 0; i < P.count; i++) { const ax = Math.abs(P.getX(i)); if (ax < .46 || ax > .76) continue; const dy = P.getY(i) - my, dz = P.getZ(i) - mz, r = Math.hypot(dy, dz); if (r <= R) continue; const k = lerp(1, .55, clamp((ax - .46) / .16, 0, 1)), h = (R + (r - R) * k) / r; P.setY(i, my + dy * h); P.setZ(i, mz + dz * h); }
+  g.setAttribute('position', P);
 }
 /** operatörün yalnızca kolları: üst kolun dirseğe yakın yarısından parmak uçlarına */
 function kolGeo() {

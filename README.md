@@ -12,9 +12,10 @@
 - Zombi modu "Issız Orman": beş bölümde ormanın dibinden temiz bölgeye kaçış. Eğilerek ve çalılardan ilerlenir, koşan ve ateş eden duyulur, arkadan sessizce bıçaklanır (`E`). Toplanan odun, hurda, kumaş ve yakıt merkeze gider; orada evin, bölgen ve araban parça parça yapılır (`B` inşa, `H` sargı). Son bölüm kendi arabanla geçilir.
 - Zombi modu arkadaşlarla: bölümler ve merkez 2-4 kişiyle oynanır. Merkez oda sahibinindir, arkadaşları da kurar ve malzeme verir. Toplanan malzeme herkesin kendi merkezine de yazılır, arabaya birlikte binilir.
 - Modlar: 7 görev, Hayatta Kalma, Silah Yarışı, Bölge ve arkadaşla online Düello ile Omuz Omuza (oda koduyla 2-4 kişi).
+- Düşmanlar: tüfekli, baskıncı, nişancı, ağır, kalkanlı ve kundakçının yanında palayla yandan yaklaşan avcı, bomba atan ve göğsündeki fişekliği vurulunca patlayan bombacı, yaralı arkadaşlarını iyileştiren sağlıkçı.
 - Online oyun cihazdan cihaza bağlanır, odadakiler birbirinin IP adresini teknik olarak görebilir.
 - Android için `sicak-temas.apk` dosyası da kullanılabilir.
 
 Derleme gerekmez. `js/` altına dosya eklenirse `sw.js` listesine de yazılmalı.
 
-Kaynaklar: Mesh2Motion ve Quaternius hareketleri (CC0), The Free Firearm Sound Library ve CC0 ses arşivleri, Poly Haven dokuları (CC0), MakeHuman yüzü (CC0), meshoptimizer (MIT, yalnızca üretimde), three.js (MIT), PeerJS (MIT), Barlow Condensed ve Big Shoulders Stencil (OFL).
+Kaynaklar: Mesh2Motion ve Quaternius hareketleri (CC0), The Free Firearm Sound Library ve CC0 ses arşivleri, Poly Haven dokuları (CC0), MakeHuman yüzü ve elleri (CC0), meshoptimizer (MIT, yalnızca üretimde), three.js (MIT), PeerJS (MIT), Barlow Condensed ve Big Shoulders Stencil (OFL).

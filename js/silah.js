@@ -86,7 +86,7 @@ export function bombaGuncel(dt) {
 // --- ölünün elinden düşen silah
 export function silahDusur(k, vx, vz) {
   if (k.silindi) return;
-  const A = k.asker, s = A.silah; if (A.kalkan) kalkanDus(k, vx, vz); if (!s) return; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); A.silahKok.remove(s); A.silah = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen = { m: s, vx: vx + rnd(-.8, .8), vy: rnd(.6, 1.8), vz: vz + rnd(-.8, .8), w: new T.Vector3(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(0, rnd(TAU), PI / 2 * (rnd() < .5 ? 1 : -1), 'YXZ')) };
+  const A = k.asker, s = A.silah; if (A.kalkan) kalkanDus(k, vx, vz); if (!s) return; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); A.silahKok.remove(s); s.visible = true; A.silah = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen = { m: s, vx: vx + rnd(-.8, .8), vy: rnd(.6, 1.8), vz: vz + rnd(-.8, .8), w: new T.Vector3(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(0, rnd(TAU), PI / 2 * (rnd() < .5 ? 1 : -1), 'YXZ')) };
   if (k.taraf === 'dusman' && !W.ekYok) { const d = k.dusen; k.dusen = null; W.yerdeEkle(k, d); }
 }
 /** ölen kalkanlının kalkanı yere yatar */

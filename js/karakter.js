@@ -27,7 +27,9 @@ for (const ad of ['tasi', 'tabDur', 'cokDur', 'nobet']) {
 export const klipSure = ad => KLIP[ad].sure;
 
 const geo = {}; export const geoEkle = (ad, g) => { geo[ad] = g; };
-export const askerGeo = ad => geo[ad] ??= katli(geoAc(ASKERLER[ad]), ASKERLER[ad].l);
+export const askerGeo = ad => geo[ad] ??= katli(geoAc(ASKERLER[ad]), ASKERLER[ad]);
+/** parçaların köşe sınırları (uretim/asker.py yazar): el, boyun, giysi, yuz, sac, goz, agiz birbirinin ardından; bot_l ve bot_r [ilk, son] */
+export const askerPar = ad => ASKERLER[ad].par;
 export { LOD }; export const SIL = new T.MeshBasicMaterial({ color: 0x9c1f14, depthFunc: T.GreaterDepth, depthWrite: false });
 const golgeAc = (r, o, c, s, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }, golgeKapa = (r, o, c, s, g) => { const b = g.userData.bol[0]; g.setDrawRange(b[0], b[1]); };
 
@@ -59,7 +61,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.004,.004),kan*.93);`)
   m.defines = { ...m.defines, KAM: elde ? '1.8' : '1.' }; m.customProgramCacheKey = () => 'asker'; return m;
 }
 
-const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), m0 = new T.Matrix4(), YU = new T.Vector3(0, 1, 0), XU = new T.Vector3(1, 0, 0);
+const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), m0 = new T.Matrix4(), YU = new T.Vector3(0, 1, 0), XU = new T.Vector3(1, 0, 0), ZU = new T.Vector3(0, 0, 1);
 
 /** bir klibin t anındaki duruşunu yazar */
 function ornek(ad, t, Q, P) {
@@ -105,7 +107,7 @@ const bagQ = n => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().copy(
 export const EL = { donus: -.75, avuc: PI * .94, bilek: new T.Vector3(.045, -.05, -.085), solBag: bagQ('hand_l'), uzun: elAyar('atesDur', new T.Vector3(.02, .015, .075)), kisa: elAyar('tabDur', new T.Vector3(.0, .02, .08)) };
 
 /** klibin ayağı kaymayan hızı (m/sn), en çok oynatma hızı, en çok adım uzatma. Ölçüm: testler/ayak.html */
-const DOGAL = { depar: [7, 1.3, 1.1], jog: [4.76, 1.25, 1.1], yuru: [1.08, 1.75, 1.55], cokYuru: [.58, 2.1, 1.75] };
+const DOGAL = { depar: [7, 1.3, 1.1], bicakKos: [7.3, 1.25, 1.1], yarali: [.62, 1.9, 1.5], jog: [4.76, 1.25, 1.1], yuru: [1.08, 1.75, 1.55], cokYuru: [.58, 2.1, 1.75] };
 const KISA = new Set(['tabanca', 'altipatlar', 'mikro']);
 export class Asker {
   static kemikAd = ISK.map(b => b.ad);
@@ -126,6 +128,8 @@ export class Asker {
   }
   /** sol elde kalkan. kalkanAcik 0: önünü kapatır, 1: ateş için yana açık, 2: indirilmiş */
   kalkanTak() { this.kalkan = parcaMesh('kalkan'); this.kalkanAcik = this.kalkanA = 0; this.kok.add(this.kalkan); }
+  /** elde pala: tabanca taşır ama göstermez, ölünce yere tabancası düşer */
+  palaTak() { this.yakin = 1; this.ik = 0; this.silah.visible = false; const m = this.pala = parcaMesh('pala'); m.position.set(0, -.02, .02); m.rotation.set(-.5, 0, 0); this.silahKok.add(m); }
   kalkanTut(dt) {
     const K = this.kemik, k = this.kalkan, a = this.kalkanA = lerp(this.kalkanA, this.kalkanAcik, yumusa(13, dt)), y = Math.min(a, 1), i = Math.max(0, a - 1), eg = K[ix.spine_03].getWorldPosition(v0).y / this.kok.scale.y - 1.2, f = aciFark(this.kalca, this.nisan);
     v1.set(lerp(.05, .4, y), 1.2 + eg, lerp(.47, .27, y)).applyAxisAngle(YU, f); const H = K[ix.hand_l]; if (i) v1.lerp(this.kok.worldToLocal(H.getWorldPosition(v2)).add(v3.set(.05, -.12, .06).applyAxisAngle(YU, f)), i); k.position.copy(v1); k.rotation.set(i * .35, f + lerp(0, .95, y) + i * .3, i * .25, 'YXZ'); k.updateMatrixWorld(true);
@@ -143,19 +147,30 @@ export class Asker {
   tumBirak(h = 7) { this.tumHedef = 0; this.tumHizi = h; }
   /** hareket: vx,vz dünya hızı; nisan dünya açısı */
   hareket(vx, vz, nisan, { kos = false, egik = false, dt }) {
-    const h = Math.hypot(vx, vz), on = this.kisa ? 'tabDur' : 'atesDur'; this.nisan = nisan; let klip, hedef = nisan, oran = 1, adim = 1;
+    const h = this.hiz = Math.hypot(vx, vz), on = this.yakin ? 'bicakDur' : this.kisa ? 'tabDur' : 'atesDur'; this.nisan = nisan; let klip, hedef = nisan, oran = 1, adim = 1;
     // hızlanma ve fren yönüne hafif yatış
-    const iv = yumusa(7, dt), iD = (a, b) => dt ? clamp((a - (b ?? a)) / dt, -26, 26) : 0; this.ax = lerp(this.ax || 0, iD(vx, this.ovx), iv); this.az = lerp(this.az || 0, iD(vz, this.ovz), iv); // sınır: duvara değince ya da kare atlayınca gövde tek karede savrulmasın this.ovx = vx; this.ovz = vz;
+    const iv = yumusa(7, dt), iD = (a, b) => dt ? clamp((a - (b ?? a)) / dt, -26, 26) : 0; this.ax = lerp(this.ax || 0, iD(vx, this.ovx), iv); this.az = lerp(this.az || 0, iD(vz, this.ovz), iv); // sınır: duvara değince ya da kare atlayınca gövde tek karede savrulmasın
+    this.ovx = vx; this.ovz = vz;
     if (h < .25) {
       const f = aciFark(this.kalca, nisan); hedef = Math.abs(f) > .9 || this.donuyor ? nisan : this.kalca; this.donuyor = Math.abs(f) > .12 && (this.donuyor || Math.abs(f) > .9);
       if (this.donuyor) { klip = egik ? 'cokYuru' : 'yuru'; oran = 1.25; adim = .35; } else klip = egik ? 'cokDur' : on;
     } else {
       // kalça gidiş yönünde: önde ileri, arkada geri adım. Sınırda titrememesi için iki eşik
       const yon = Math.atan2(vx, vz), a = Math.abs(aciFark(nisan, yon)); this.donuyor = false; this.geri = !kos && a > (this.geri ? 1.35 : 1.8); const y = this.geri ? yon + PI : yon; hedef = y + (kos ? 0 : clamp(aciFark(y, nisan), -.32, .32));
-      klip = egik ? 'cokYuru' : h > 5.2 ? 'depar' : h > (this.alt.ad === 'jog' ? 2.2 : 2.5) ? 'jog' : 'yuru';
+      klip = egik ? 'cokYuru' : this.yakin && h > 2.6 ? 'bicakKos' : this.yarali && h < 2.3 && !this.geri ? 'yarali' : h > 5.2 ? 'depar' : h > (this.alt.ad === 'jog' ? 2.2 : 2.5) ? 'jog' : 'yuru';
       const [d, en, cok] = DOGAL[klip], r = h / d; oran = clamp(Math.pow(r, .62), .6, en); adim = clamp(r / oran, .45, cok); if (this.geri) oran = -oran;
     }
     this.adimB = lerp(this.adimB ?? 1, adim, yumusa(10, dt)); this.alt.oyna(klip, { gecis: egik !== this.oncekiEgik ? .26 : .17, hiz: oran, faz: h > .25 }); this.oncekiEgik = egik; this.kalca = this.kalca + aciFark(this.kalca, hedef) * yumusa(h > .25 ? 13 : 8, dt);
+  }
+  /** vurulma: gövde merminin geldiği yönün tersine esner. dx, dz dünya yönü */
+  darbe(dx, dz, g = 1) { this.dbX = clamp((this.dbX || 0) + dx * g, -1.4, 1.4); this.dbZ = clamp((this.dbZ || 0) + dz * g, -1.4, 1.4); }
+  /** başını dünya açısına çevirir (en çok 63 derece); a yoksa öne bakar */
+  bak(a) { this.basH = a === undefined ? 0 : clamp(aciFark(this.nisan, a), -1.1, 1.1); }
+  /** duruşun üstüne eklenen canlılık: adımla salınan omuz, dönen baş, darbeyle esneyen gövde */
+  canlilik(dt, tg) {
+    const K = this.kemik, k = 1 - tg; this.basA = lerp(this.basA || 0, this.basH || 0, yumusa(6, dt)); if (Math.abs(this.basA) > .01 && k > .05) { K[ix.neck_01].quaternion.multiply(q0.setFromAxisAngle(YU, this.basA * .4 * k)); K[ix.head].quaternion.multiply(q0.setFromAxisAngle(YU, this.basA * .6 * k)); }
+    const sal = this.salG = lerp(this.salG || 0, (this.hiz || 0) > .4 && this.tepme < .05 ? Math.min(1, this.hiz / 4.5) : 0, yumusa(7, dt)); if (sal > .02 && k > .05) { const f = this.alt.t / klipSure(this.alt.ad) * PI * 2; K[ix.spine_02].quaternion.multiply(q0.setFromAxisAngle(XU, Math.sin(f * 2) * .016 * sal * k)); K[ix.spine_03].quaternion.multiply(q0.setFromAxisAngle(ZU, Math.sin(f) * .03 * sal * k)); }
+    if (this.dbX || this.dbZ) { const c = Math.cos(this.nisan), s = Math.sin(this.nisan), on = this.dbX * s + this.dbZ * c, yan = this.dbX * c - this.dbZ * s; K[ix.spine_01].quaternion.multiply(q0.setFromAxisAngle(XU, on * .16)).multiply(q0.setFromAxisAngle(ZU, -yan * .16)); K[ix.spine_03].quaternion.multiply(q0.setFromAxisAngle(YU, yan * .22)); const e = Math.exp(-dt * 7); this.dbX *= e; this.dbZ *= e; if (Math.abs(this.dbX) + Math.abs(this.dbZ) < .01) this.dbX = this.dbZ = 0; }
   }
   kanEkle(yer, r = .12) { const k = this.mal.userData.u.uKan.value[this.kanN++ % 6]; k.set(yer.x, yer.y, yer.z, r); }
   guncel(dt) {
@@ -176,10 +191,11 @@ export class Asker {
     if (tg > 0) { const Q = this.tum.Q, P = this.tum.P; for (let b = 0; b < NK; b++) { if (!ALT[b] && !this.tumUst) continue; const k = K[HAR[b]]; k.quaternion.slerp(q0.fromArray(Q, b * 4), tg); } K[0].position.lerp(v0.fromArray(P, 0), tg); K[1].position.lerp(v0.fromArray(P, 3), tg);
       if (!this.tumUst) { q0.fromArray(U.Q, 0).multiply(q1.fromArray(U.Q, kp)).multiply(q1.fromArray(U.Q, ks)); q2.setFromAxisAngle(YU, clamp(aciFark(this.kalca, this.nisan), -2.3, 2.3)); q0.premultiply(q2); q2.setFromAxisAngle(v0.set(1, 0, 0), -.28 * tg); q0.premultiply(q2); q1.copy(K[0].quaternion).multiply(K[1].quaternion).invert(); K[ix.spine_01].quaternion.copy(q1.multiply(q0)); } }
     if (this.titre > .01) { const s = Math.sin(performance.now() * .05) * this.titre; K[ix.spine_02].quaternion.multiply(q0.setFromAxisAngle(XU, -this.titre * .3)); K[ix.head].quaternion.multiply(q0.setFromAxisAngle(YU, s * .25)); }
+    this.canlilik(dt, tg);
     this.silahKok.matrix.copy(this.kisa ? EL.kisa : EL.uzun); if (this.tepme > .01) this.silahKok.matrix.multiply(m0.makeTranslation(0, this.tepme * .006, -this.tepme * .045));
     this.kok.updateMatrixWorld(true);
     if (tg < .3 && Math.abs((this.adimB ?? 1) - 1) > .04) this.adimUzat();
-    if (this.kalkan) this.kalkanTut(dt); else if (this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
+    if (this.kalkan) this.kalkanTut(dt); else if (!this.yakin && this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
   }
   /** adım boyunu gerçek hıza uydurur: ayak basarken yerde kaymaz */
   adimUzat() {

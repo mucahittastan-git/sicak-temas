@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { W } from '../dunya.js';
 import { PI, TAU, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, sec, kayit } from '../cekirdek.js';
-import { Asker, klipSure, klipEkle, geoEkle, askerGeo } from '../karakter.js';
+import { Asker, klipSure, klipEkle, geoEkle, askerGeo, askerPar } from '../karakter.js';
 import { olumKlip, oluGuncel } from '../oyuncu.js';
 import { TUR } from '../dusman.js';
 import { TURAD } from '../kukla.js';
@@ -20,20 +20,20 @@ const TIP = {
 export const zombiMi = d => !!d.T?.zombi;
 
 // --- görünüş: asker gövdesinden teçhizatsız, yırtık giysili, çıplak elli zombi
-const KAL = [[0, 5021], [5022, 7283], [7284, 8430], [15238, 16909], [18166, 19837]], kalir = i => KAL.some(([a, b]) => i >= a && i <= b);
+const PAR = askerPar('kosucu'), kalir = i => i < PAR.agiz || i >= PAR.bot_l[0] && i < PAR.bot_l[1] || i >= PAR.bot_r[0] && i < PAR.bot_r[1];
 const RENK = { zAksak: [[.30, .27, .22], [.16, .17, .20]], zKosar: [[.36, .13, .11], [.14, .15, .19]], zCigirtkan: [[.42, .40, .36], [.20, .17, .14]], zDev: [[.20, .24, .17], [.13, .12, .11]] };
 function gurultu(x, y, z) { const h = (a, b, c) => { const s = Math.sin(a * 41.3 + b * 289.1 + c * 97.7) * 4375.5; return s - Math.floor(s); }, i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = x - i, g = y - j, e = z - k, u = t => t * t * (3 - 2 * t), F = u(f), G = u(g), E = u(e); let s = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) s += h(i + a, j + b, k + c) * (a ? F : 1 - F) * (b ? G : 1 - G) * (c ? E : 1 - E); return s; }
 function geolar() {
   const K = askerGeo('kosucu'), B = K.userData.bol, I = K.index.array, L = [], bol = []; for (const [b, n] of B) { const o = L.length; for (let i = b; i < b + n; i += 3) if (kalir(I[i]) && kalir(I[i + 1]) && kalir(I[i + 2])) L.push(I[i], I[i + 1], I[i + 2]); bol.push([o, L.length - o]); }
-  const ix = new T.BufferAttribute(new Uint16Array(L), 1), P = K.attributes.position, C0 = K.attributes.color.array, n = P.count, uv = K.attributes.uv.clone(); let yu = [.12, .12]; { const U = K.attributes.uv; let s = 0, a = 0, b = 0; for (let i = 7284; i < 8105; i++) { const y = P.getY(i), z = P.getZ(i), x = Math.abs(P.getX(i)); if (x > .035 && x < .06 && y > 1.56 && y < 1.62 && z > .02) { a += U.getX(i); b += U.getY(i); s++; } } if (s) yu = [a / s, b / s]; }
-  const ten = (i, x, y, z) => i <= 5021; for (let i = 0; i <= 5021; i++) uv.setXY(i, yu[0] + (P.getX(i) * 9 % 1) * .004, yu[1] + (P.getY(i) * 9 % 1) * .004); uv.needsUpdate = true;
+  const ix = new T.BufferAttribute(new Uint16Array(L), 1), P = K.attributes.position, C0 = K.attributes.color.array, n = P.count, uv = K.attributes.uv.clone(); let yu = [.12, .12]; { const U = K.attributes.uv; let s = 0, a = 0, b = 0; for (let i = PAR.giysi; i < PAR.yuz; i++) { const y = P.getY(i), z = P.getZ(i), x = Math.abs(P.getX(i)); if (x > .035 && x < .06 && y > 1.56 && y < 1.62 && z > .02) { a += U.getX(i); b += U.getY(i); s++; } } if (s) yu = [a / s, b / s]; }
+  const ten = (i, x, y, z) => i < PAR.boyun; for (let i = 0; i < PAR.boyun; i++) uv.setXY(i, yu[0] + (P.getX(i) * 9 % 1) * .004, yu[1] + (P.getY(i) * 9 % 1) * .004); uv.needsUpdate = true;
   for (const ad in RENK) {
     const [ust, alt] = RENK[ad], c = new Uint8Array(n * 4), sq = v => Math.round(255 * Math.sqrt(clamp(v, 0, 1))), koy = (i, r, g, b, a) => { c[i * 4] = sq(r); c[i * 4 + 1] = sq(g); c[i * 4 + 2] = sq(b); c[i * 4 + 3] = a; }, t = ad.length * 3.7;
     for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), g = gurultu(x * 9 + t, y * 9, z * 9), g2 = gurultu(x * 31, y * 31 + t, z * 31), a0 = c[i * 4 + 3] = C0[i * 4 + 3];
-      if (ten(i, x, y, z)) { const k = .34 + .30 * g2, p = g > .62 ? .45 : 1; koy(i, k * .50 * p + .05 * (p < 1), k * p * .56, k * .38 * p, a0); }
-      else if (i <= 7283) { const T_ = y < .98 ? alt : ust, yir = g > .69, kan = !yir && gurultu(x * 5 + 7, y * 5 + t, z * 5) > .66, k = .75 + .5 * g2; if (yir) koy(i, .066 * k, .070 * k, .046 * k, 13); else if (kan) koy(i, .062 * k, .009, .007, 13); else koy(i, T_[0] * k * .15, T_[1] * k * .15, T_[2] * k * .13, 13); }
-      else if (i <= 8104) { const k = .30 + .24 * g2, kan = y < 1.60 && z > 0 && g > .5; koy(i, kan ? .16 : k * .60, kan ? .02 : k * .70, kan ? .018 : k * .46, a0); }
-      else if (i <= 8220) koy(i, .05, .045, .04, a0); else if (i <= 8406) koy(i, .75, .72, .55, a0); else if (i <= 8430) koy(i, .12, .01, .01, a0); else { const k = .5 + .5 * g2; koy(i, .035 * k, .029 * k, .024 * k, a0); } }
+      if (ten(i, x, y, z)) { const k = .34 + .30 * g2, p = g > .62 ? .45 : 1; koy(i, k * .36 * p + .05 * (p < 1), k * p * .60, k * .52 * p, a0); }
+      else if (i < PAR.giysi) { const T_ = y < .98 ? alt : ust, yir = g > .69, kan = !yir && gurultu(x * 5 + 7, y * 5 + t, z * 5) > .66, k = .75 + .5 * g2; if (yir) koy(i, .066 * k, .070 * k, .046 * k, 13); else if (kan) koy(i, .062 * k, .009, .007, 13); else koy(i, T_[0] * k * .15, T_[1] * k * .15, T_[2] * k * .13, 13); }
+      else if (i < PAR.yuz) { const k = .30 + .24 * g2, kan = y < 1.60 && z > 0 && g > .5; koy(i, kan ? .16 : k * .44, kan ? .02 : k * .62, kan ? .018 : k * .54, a0); }
+      else if (i < PAR.sac) koy(i, .012 + .012 * g2, .010 + .010 * g2, .008 + .008 * g2, a0); else if (i < PAR.goz) koy(i, .75, .72, .55, a0); else if (i < PAR.agiz) koy(i, .12, .01, .01, a0); else { const k = .5 + .5 * g2; koy(i, .035 * k, .029 * k, .024 * k, a0); } }
     const G = new T.BufferGeometry(); for (const k in K.attributes) G.setAttribute(k, K.attributes[k]); G.setAttribute('color', new T.BufferAttribute(c, 4, true)); G.setAttribute('uv', uv); G.setIndex(ix); G.boundingBox = K.boundingBox; G.boundingSphere = K.boundingSphere; G.userData.bol = bol; geoEkle(ad, G);
   }
 }
