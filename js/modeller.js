@@ -44,9 +44,10 @@ export function katli(g, l) {
   const L = [g.index.array, ...l.map(s => new Uint16Array(b64(s).buffer))], bol = []; let n = 0; for (const a of L) { bol.push([n, a.length]); n += a.length; }
   const J = new Uint16Array(n); L.forEach((a, i) => J.set(a, bol[i][0])); g.setIndex(new T.BufferAttribute(J, 1)); g.userData.bol = bol; return g;
 }
-export const LOD = { uzak: false };
+/** uzak: hep az üçgen; en: bu boydan küçük görünen asker telefonda en sade hâliyle çizilir */
+export const LOD = { uzak: false, en: 1e9 };
 /** ekranda kapladığı boya göre katman: görüş yüksekliği yaklaşık 5 metreyi aşınca az üçgenli olan çizilir (onBeforeRender) */
-export function cizAc(r, s, c, g) { const B = g.userData.bol; if (!B) return; const e = this.matrixWorld.elements, p = c.matrixWorld.elements, u = Math.hypot(e[12] - p[12], e[13] - p[13], e[14] - p[14]) / c.projectionMatrix.elements[5], b = B[LOD.uzak || u > 2.6 ? 1 : 0]; g.setDrawRange(b[0], b[1]); }
+export function cizAc(r, s, c, g) { const B = g.userData.bol; if (!B) return; if (this.material.colorWrite === false) { g.setDrawRange(0, 0); return; } /* birinci şahısta kendi gövden: yalnız gölgesi çizilir */ const e = this.matrixWorld.elements, p = c.matrixWorld.elements, u = Math.hypot(e[12] - p[12], e[13] - p[13], e[14] - p[14]) / c.projectionMatrix.elements[5], b = B[u > LOD.en ? B.length - 1 : LOD.uzak || u > 2.6 ? 1 : 0]; g.setDrawRange(b[0], b[1]); }
 const silGolge = (r, o, c, s, g) => { const b = g.userData.bol[1]; g.setDrawRange(b[0], b[1]); };
 const sc = {}; export function silahMesh(ad) { const d = MODEL.silah[ad], mesh = new T.Mesh(sc[ad] ??= katli(geoAc(d), d.l), metalMal); mesh.castShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.onBeforeRender = cizAc; mesh.onBeforeShadow = silGolge; return { mesh, d }; }
 export const dokularHazir = () => Promise.all(bekle);
