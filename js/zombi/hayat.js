@@ -20,7 +20,7 @@ export const donguler = []; /** sürekli sesler: bölüm kapanınca susar */ exp
 export class Hayat extends Temel {
   constructor(g) {
     super(); this.g = g; const o = W.oyuncu; W.hayatta = this; W.atTur = [3, 2]; W.atAd = ['ŞİŞE', 'MOLOTOF']; document.body.classList.add('zom'); donguSus(); this.cep = Object.fromEntries(Object.keys(MALZEME).map(k => [k, 0])); this.aranan = 0; this.halkalar = []; this.kat_ = katki(); this.donat(o);
-    this.ruzgar = donguBasla('ruzgar', .3); this.oy = [];
+    this.oy = [];
   }
   olen() { }
   /** sahne değişirken: sürekli sesler susar */
