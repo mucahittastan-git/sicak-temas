@@ -1,5 +1,6 @@
 // Silah değerleri, mermi, patlama, el bombası, yere düşen silah
 import * as T from 'three';
+import { bagir } from './seslendir.js';
 import { camKir, camAlan } from './plaza.js';
 import { W } from './dunya.js';
 import { PI, TAU, clamp, lerp, rnd, uz, titret, kayit } from './cekirdek.js';
@@ -65,7 +66,7 @@ export function firlat(k, tx, tz, sis = 0) {
   sis = +sis; const sise = sis === 2;
   if (W.ag && !k.kukla) W.ag.bomba(k, tx, tz, sis);
   const x = k.x + Math.sin(k.nisan) * .4, z = k.z + Math.cos(k.nisan) * .4, y = 1.7, d = uz(x, z, tx, tz), sure = clamp(.45 + d * .05, .5, 1.2) + (sise ? .3 : 0), m = sise ? parcaMesh('molotof') : new T.Mesh(esyaGeo(sis ? 'sisBomba' : 'bomba'), metalMal); m.castShadow = true; m.scale.setScalar(1.35); W.sahne.add(m);
-  W.bomba.push({ m, x, y, z, vx: (tx - x) / sure, vz: (tz - z) / sure, vy: (G * sure * sure / 2 - y + .08) / sure, t: 0, fit: sise ? 4 : sis ? 1.3 : k.taraf === 'oyuncu' ? sure + .55 : sure + 1.15, sis, kim: k, tx, tz, r: rnd(6), sek: 0 }); ses.yer('firlat', x, z, .7);
+  W.bomba.push({ m, x, y, z, vx: (tx - x) / sure, vz: (tz - z) / sure, vy: (G * sure * sure / 2 - y + .08) / sure, t: 0, fit: sise ? 4 : sis ? 1.3 : k.taraf === 'oyuncu' ? sure + .55 : sure + 1.15, sis, kim: k, tx, tz, r: rnd(6), sek: 0 }); ses.yer('firlat', x, z, .7); if (k.taraf === 'oyuncu' && !sis) W.sonra(.45, () => { const d = W.dusman.find(d => !d.oldu && !d.T.patron && Math.hypot(d.x - tx, d.z - tz) < 6); if (d) bagir('dusman', 'kac', d); });
 }
 /** bombaatar mermisi: nişan alınan uzaklığa yay çizer, değdiği yerde patlar */
 function bombaSur(k, a, y, b, h) {

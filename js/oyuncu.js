@@ -1,5 +1,6 @@
 // Oyuncu: hareket, siper, yerde kayma, ateş, doldurma, bomba, hasar
 import * as T from 'three';
+import { bagir } from './seslendir.js';
 import { camAlan } from './plaza.js';
 import { W } from './dunya.js';
 import { PI, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, titret, kayit } from './cekirdek.js';
@@ -19,7 +20,7 @@ export class Oyuncu {
   siperde() { const F = W.harita.f, dx = Math.sin(this.nisan), dz = Math.cos(this.nisan); for (const a of [0, -.6, .6]) { const c = Math.cos(a), s = Math.sin(a), R = F.isin(this.x, .6, this.z, dx * c - dz * s, 0, dx * s + dz * c, 1.35); if (R && R.e.h < 1.35) return true; } return false; }
   silahSec(i) { if (this.oldu || i === this.i || !this.S[i] || this.at > 0) return; this.dolIptal(); this.i = i; this.degis = .42; this.asker.silahTak(this.silah, this.s.ek); ses.cal('kumas0', .6); this.seriK = 0; ses.cal(this.sl.grup === 'tab' ? 'tabKur' : 'surgu', .5, { gecik: .12 }); }
   dolIptal() { if (this.dol > 0) { this.dol = 0; this.asker.ik = 1; this.dolUst = null; } }
-  doldur() { const S = this.sl, s = this.s; if (this.dol > 0 || s.mermi >= S.s || this.degis > 0 || this.at > 0 || this.oldu) return; if (!s.yedek) { ses.cal('bos', .6); return; } this.dol = this.dolSure = S.tek ? S.d : S.d; this.dolAdim = 0; this.dolUst = 'doldur'; this.ustOyna(this.asker.kisa ? 'tabDoldur' : 'doldur', S.tek ? 1.6 : S.d); }
+  doldur() { const S = this.sl, s = this.s; if (this.dol > 0 || s.mermi >= S.s || this.degis > 0 || this.at > 0 || this.oldu) return; if (!s.yedek) { ses.cal('bos', .6); return; } this.dol = this.dolSure = S.d; if (W.gorevAd?.hik && this === W.oyuncu && W.dusman.some(d => !d.oldu && d.durum === 'savas')) bagir('Kerem', this.can < 35 ? 'can' : 'dol', this, .55); this.dolAdim = 0; this.dolUst = 'doldur'; this.ustOyna(this.asker.kisa ? 'tabDoldur' : 'doldur', S.tek ? 1.6 : S.d); }
   ustOyna(ad, sure) { this.asker.ust.oyna(ad, { dongu: false, yeniden: true, gecis: .1, hiz: klipSure(ad) / sure }); }
   kayBasla() {
     if (this.kay > 0 || this.kayBek > 0 || this.oldu) return; let dx = this.vx, dz = this.vz, h = Math.hypot(dx, dz); if (g.mx || g.mz) { dx = g.mx; dz = g.mz; h = Math.hypot(dx, dz); } if (h < .1) { dx = Math.sin(this.nisan); dz = Math.cos(this.nisan); h = 1; } this.kdx = dx / h; this.kdz = dz / h; this.kay = this.kaySure = .82; this.kayHiz = 9.2; this.kayIz = 0; this.kayT = 0; this.egik = false; this.asker.tumOyna('kay', { ust: 0, gir: 9, dongu: true }); this.sonKay = W.t; ses.cal('kayma', .95, { hiz: 1.05 }); ses.cal('kumas0', .5); W.gurultu(this.x, this.z, 6, this); this.stat.kay = (this.stat.kay || 0) + 1;
