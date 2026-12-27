@@ -95,6 +95,7 @@ function malzeme() {
 float a2=n3(vB*vec3(23.,31.,23.)+9.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.14,.105),(1.-ten)*(1.-sac)*(1.-goz)*smoothstep(.34,.0,vB.y)*(.2+.8*a2)*.22);
 kan=0.;for(int i=0;i<6;i++){vec4 k=uKan[i];if(k.w<=0.)continue;float d=distance(vB,k.xyz);kan=max(kan,1.-smoothstep(k.w*.55,k.w,d+(a2-.5)*.12));}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.004,.004),kan*.93);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.62,.26,smoothstep(.14,.48,vK)),.92,kumas);roughnessFactor=mix(roughnessFactor,.66,sac);roughnessFactor=mix(mix(roughnessFactor,.52,ten),.1,goz);roughnessFactor=mix(roughnessFactor,.3,kan);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(!gl_FrontFacing&&sac>.5)normal=-normal;') // tutamın altı da üstü gibi ışık alır
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat kn=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=vec3(.9,.35,.25)*uFlas+diffuseColor.rgb*(.08+ten*vec3(.05,.015,.008))+(kumas*diffuseColor.rgb*.5+vec3(.042,.045,.056)*(1.-ten*.6))*kn;');
   }; m.customProgramCacheKey = () => 'kiyafet'; return m;
 }
