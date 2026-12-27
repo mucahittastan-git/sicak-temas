@@ -27,8 +27,13 @@ export const SILAH = {
   ak: { ad: 'AK', ar: .1, h: 9, s: 30, d: 2.6, sp: .05, tep: .6, oto: 1, uz: 40, ses: 34 },
   lmg: { ad: 'LMG', ar: .085, h: 7, s: 70, d: 4.2, sp: .075, tep: .5, oto: 1, uz: 40, ses: 36 }
 };
+/** yerden alınan düşman silahları: oyuncunun elinde bu değerler geçer, düşmanınki değişmez */
+export const ALINAN = {
+  ak: { ad: 'AK-7 Tüfek', h: 38, y: 120, sp: .024, tep: .72, uz: 32, ac: 0 },
+  lmg: { ad: 'LM-9 Ağır Makineli', h: 34, y: 140, d: 4, sp: .04, tep: .66, uz: 34, ac: 0, hizli: .87 }
+};
 const v0 = new T.Vector3(), v1 = new T.Vector3();
-const vurulabilir = k => k.kukla ? [] : k.taraf === 'oyuncu' ? [W.dusman, W.hedef] : [[W.oyuncu, ...W.dost]];
+const vurulabilir = k => k.kukla ? [] : k.taraf === 'oyuncu' ? [W.dusman, W.hedef] : k.yoldas ? [W.dusman] : [[W.oyuncu, ...W.dost]];
 
 /** ışın mermi. o: {kim,x,y,z,a,dy,menzil,h,cik(görsel namlu),del} */
 export function mermi(o) {
@@ -76,7 +81,9 @@ export function bombaGuncel(dt) {
 }
 // --- ölünün elinden düşen silah
 export function silahDusur(k, vx, vz) {
+  if (k.silindi) return;
   const A = k.asker, s = A.silah; if (A.kalkan) kalkanDus(k, vx, vz); if (!s) return; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); A.silahKok.remove(s); A.silah = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen = { m: s, vx: vx + rnd(-.8, .8), vy: rnd(.6, 1.8), vz: vz + rnd(-.8, .8), w: new T.Vector3(rnd(-4, 4), rnd(-3, 3), rnd(-4, 4)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(0, rnd(TAU), PI / 2 * (rnd() < .5 ? 1 : -1), 'YXZ')) };
+  if (k.taraf === 'dusman' && !W.ekYok) { const d = k.dusen; k.dusen = null; W.yerdeEkle(k, d); }
 }
 /** ölen kalkanlının kalkanı yere yatar */
 function kalkanDus(k, vx, vz) { const A = k.asker, s = A.kalkan; s.updateWorldMatrix(true, false); const m = s.matrixWorld.clone(); s.removeFromParent(); A.kalkan = null; m.decompose(s.position, s.quaternion, s.scale); W.sahne.add(s); k.dusen2 = { m: s, vx: vx + rnd(-.5, .5), vy: .6, vz: vz + rnd(-.5, .5), w: new T.Vector3(rnd(-2, 2), rnd(-1, 1), rnd(-2, 2)), dur: 0, hedef: new T.Quaternion().setFromEuler(new T.Euler(-PI / 2, rnd(TAU), 0, 'YXZ')) }; }

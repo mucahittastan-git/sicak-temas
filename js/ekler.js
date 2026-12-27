@@ -3,7 +3,7 @@ import * as T from 'three';
 import { MODEL } from './veri/esyalar.js';
 import { EKM } from './veri/ekler.js';
 import { geoAc, metalMal, silahMesh } from './modeller.js';
-import { SILAH } from './silah.js';
+import { SILAH, ALINAN } from './silah.js';
 
 export const YUVA = ['goz', 'uc', 'alt', 'sar'], YUVA_AD = { goz: 'Nişangâh', uc: 'Namlu', alt: 'Kabza', sar: 'Şarjör' };
 /** b: parça bedeli, f: silah değerlerini değiştirir */
@@ -39,7 +39,7 @@ const SIRA = Object.keys(EK); export const kodla = L => L.reduce((s, a) => s | 1
 /** kodu listeye çevirir; silaha uymayanı ve aynı yuvaya ikinciyi atar */
 export const coz = (ad, kod) => { const dolu = {}; return uygun(ad).filter(a => (kod >> SIRA.indexOf(a) & 1) && !dolu[EK[a].y] && (dolu[EK[a].y] = 1)); };
 /** eklentili değerler; asıl tablo değişmez, düşmanlar da onu kullanıyor */
-export const etkin = (ad, kod = 0) => { const S = { ...SILAH[ad] }; for (const a of coz(ad, kod)) EK[a].f(S); return S; };
+export const etkin = (ad, kod = 0) => { const S = { ...SILAH[ad], ...ALINAN[ad] }; for (const a of coz(ad, kod)) EK[a].f(S); return S; };
 
 const onb = new Map(), v = new T.Vector3(), n = new T.Vector3();
 /** eklentiler silahla tek parça olur, çizim sayısı artmaz */

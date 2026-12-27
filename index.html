@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Gece Baskını: Sıcak Temas</title>
-<meta name="claude:search" content="Playable tactical shooter in Turkish with a high angled camera and a first person view. Move with twin sticks on a phone or keyboard and mouse, take cover, crouch, slide while shooting, throw grenades and smoke. Seven missions, a gun race, a hold the zone mode, and online duel and co-op for up to four players.">
-<meta name="description" content="Taktik nişancı: üstten ya da birinci şahıs oyna, siper al, yerde kay, arkadaşınla düello yap. Telefonda ve bilgisayarda oynanır.">
+<meta name="claude:search" content="Playable tactical shooter in Turkish with a high angled camera and a first person view. Move with twin sticks on a phone or keyboard and mouse, take cover, crouch, slide while shooting, throw grenades and smoke. A six chapter story campaign with an ally, cutscenes and checkpoints, weapons you pick up from fallen enemies, seven missions, a gun race, a hold the zone mode, and online duel and co-op for up to four players.">
+<meta name="description" content="Taktik nişancı: üstten ya da birinci şahıs oyna, altı bölümlük hikâyeyi bitir, düşmanın silahını yerden al, arkadaşınla düello yap. Telefonda ve bilgisayarda oynanır.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c0f0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sıcak Temas">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
@@ -25,7 +25,7 @@
   <div id="durum"><div class="cizgi can"><i></i></div><div class="cizgi zirh"><i></i></div><span id="cansayi"></span></div>
   <button id="silahkutu" aria-label="Silah değiştir"><img alt=""><small></small><span><b></b><em></em></span></button>
   <div id="cephane"><span id="sbomba"></span><span id="ssis"></span></div>
-  <div id="ipucu">SAĞ TIK sabit nişan, SHIFT koş, C eğil, BOŞLUK kay, R doldur, G bomba, F sis, Q silah, V görünüş</div>
+  <div id="ipucu">SAĞ TIK sabit nişan, SHIFT koş, C eğil, BOŞLUK kay, R doldur, G bomba, F sis, Q silah, E al, V görünüş</div>
   <div class="cubuk" id="csol"><i></i></div><div class="cubuk" id="csag"><i></i></div>
   <div id="dugmeler">
     <button id="dkay" aria-label="Yerde kay"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><path d="M7 10l3 5 5 1 6 3M10 15l-6 2M9 11l5-1M2 21h13"/></svg><span>KAY</span></button>
@@ -37,10 +37,11 @@
     <button id="dnisan" aria-label="Nişan al"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="1.500"/></svg></button>
     <button id="dgor" aria-label="Görünüşü değiştir"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
-  <button id="dkul" hidden><i></i><span></span></button><div id="biptal">İPTAL</div>
+  <button id="dkul" hidden><i></i><span></span></button><button id="dal" hidden><img alt=""><b></b><span></span></button><div id="biptal">İPTAL</div>
   <button id="ddur" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <pre id="olcum" hidden></pre>
 </div>
+<div id="serit" aria-hidden="true"><i></i><i></i></div><div id="siyah" aria-hidden="true"></div><div id="altyazi" role="status"><b></b><span></span></div><div id="kart" aria-hidden="true"><b></b><span></span></div>
 <div id="menu" class="panel"></div>
 <div id="cevir"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="11" rx="2"/><path d="M8 4.500a9 9 0 0 1 8.500.2M17 2v3h-3"/></svg>Telefonu yana çevir</div>
 <div id="gad" aria-hidden="true"><b>Sıcak</b><b>Temas</b></div><button id="gatla">Geç</button><div id="yukle"><b>Sıcak Temas</b><i><u></u></i><span>Yükleniyor</span></div>

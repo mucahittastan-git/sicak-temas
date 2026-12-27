@@ -6,6 +6,7 @@ Yüksekten bakan ya da birinci şahıs (FPP) oynanan taktik nişancı oyunu. Tar
 
 - Telefon: sol çubukla yürü, sağ çubukla nişan al ve ateş et. KAY yerde kaydırır, EĞİL çömeltir.
 - Bilgisayar: WASD, fare, `Shift` koş, `C` eğil, `Boşluk` kay, `R` doldur, `G` bomba, `F` sis, `V` görünüm.
+- Hikâye: altı bölümlük "Kayıp Frekans" (telsiz, ara sahneler, kontrol noktaları, gizli dosyalar). Düşen düşmanın silahı yerden alınır: telefonda AL, bilgisayarda `E`.
 - Modlar: 7 görev, Hayatta Kalma, Silah Yarışı, Bölge ve arkadaşla online Düello ile Omuz Omuza (oda koduyla 2-4 kişi).
 - Online oyun cihazdan cihaza bağlanır, odadakiler birbirinin IP adresini teknik olarak görebilir.
 - Android için `sicak-temas.apk` dosyası da kullanılabilir.

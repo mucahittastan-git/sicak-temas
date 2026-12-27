@@ -5,7 +5,8 @@ const GOK = {
   aksam: { ust: 0x3d4a78, orta: 0xc77f6b, ufuk: 0xffb877, sil: 0x3b2f42, bulut: 0xffc3a0, y: 0 },
   gunduz: { ust: 0x3f78b8, orta: 0x9dc3e2, ufuk: 0xe6e2d3, sil: 0x8b98a6, bulut: 0xffffff, y: 0 },
   safak: { ust: 0x55698f, orta: 0xb4a5ae, ufuk: 0xffc894, sil: 0x4b5363, bulut: 0xf2cdb9, y: 0 },
-  gece: { ust: 0x070b18, orta: 0x131d36, ufuk: 0x34405e, sil: 0x090c15, bulut: 0x2b3550, y: 1 }
+  gece: { ust: 0x070b18, orta: 0x131d36, ufuk: 0x34405e, sil: 0x090c15, bulut: 0x2b3550, y: 1 },
+  siginak: { ust: 0x05070a, orta: 0x0a0d12, ufuk: 0x10141a, sil: 0x05070a, bulut: 0x0a0d12, y: 0 }
 };
 export function gokKur(ad, I) {
   const G = GOK[ad], m = new T.ShaderMaterial({

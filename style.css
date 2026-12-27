@@ -90,7 +90,7 @@ section h2,.kutu h2{font-size:clamp(32px,calc(var(--boy)*.085),68px);line-height
 table{border-collapse:collapse;width:100%;font-size:18px}td{padding:5px 0;border-bottom:1px solid #ffffff1c}td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.tus td{text-align:left!important;font-size:16px;font-weight:500!important;color:var(--soluk)}.tus td:nth-child(even){color:var(--kum);font-weight:700!important}
 .ayar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 30px}.ayar label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #ffffff1c}.ayar input[type=range]{width:120px;accent-color:var(--kirmizi)}.ayar input[type=checkbox]{width:24px;height:24px;accent-color:var(--kirmizi)}.ayar select{font:inherit;color:inherit;background:#2c342d;border:0;border-radius:2px;padding:8px}
 #gad{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 12px);display:none;pointer-events:none;z-index:4;font:900 calc(var(--boy)*.34)/.8 var(--bas);text-transform:uppercase;color:var(--kum);transition:opacity .5s}#gad.ac{display:block}#gad b{display:block;font-weight:900;opacity:0}#gad b.var{opacity:1;animation:cak .2s cubic-bezier(.1,.9,.3,1)}#gad.git{opacity:0}@keyframes cak{0%{opacity:.2;transform:scale(1.5);filter:blur(5px)}60%{transform:scale(.97)}100%{transform:none}}#gad.yan b{animation:yan .5s}@keyframes yan{0%{color:#fff;text-shadow:0 0 40px #ffb46b}100%{text-shadow:none}}
-#gatla{display:none;position:absolute;right:var(--sr);bottom:var(--sb);z-index:5;min-height:46px;padding:8px 20px;font-weight:700;font-size:18px;color:var(--soluk)}.giris #gatla{display:block}
+#gatla{display:none;position:absolute;right:var(--sr);bottom:var(--sb);z-index:5;min-height:46px;padding:8px 20px;font-weight:700;font-size:18px;color:var(--soluk)}.giris #gatla,.oynuyor.sinema #gatla{display:block}
 #yukle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--koyu);transition:opacity .4s;z-index:6}#yukle.git{opacity:0;pointer-events:none}#yukle b{font:900 clamp(48px,calc(var(--boy)*.17),130px)/.9 var(--bas);text-transform:uppercase}#yukle i{width:min(320px,calc(var(--en)*.6));height:2px;background:#ffffff1c}#yukle u{display:block;height:100%;background:var(--kirmizi);box-shadow:0 0 9px var(--kirmizi);width:0;transition:width .3s}#yukle span{color:var(--soluk);font-size:19px}#yukle.bekle{cursor:pointer}#yukle.bekle span{color:var(--kum);animation:sol 1.300s infinite alternate}@keyframes sol{to{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#akis div,#nisangah .vur.a,#menu.ana,#gad b.var{animation-duration:.01s}}
 @media (max-width:1000px){body:not(.dokun) #ipucu{display:none}}
@@ -125,3 +125,18 @@ body.don #cevir{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-
 .alcak .sur{display:none}
 .alcak #menu.dolu{background:linear-gradient(90deg,rgba(9,12,10,.95) 0,rgba(9,12,10,.9) 60%,rgba(9,12,10,.66))}
 .alcak nav{gap:clamp(4px,calc(var(--boy)*.023),9px)}.btn.kucuk{min-width:48px}
+
+/* yerden silah alma */
+#dal{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 14px;border-radius:8px;background:rgba(13,17,14,.8);border:1.500px solid #fff6;white-space:nowrap;font-size:17px}#dal img{height:32px;filter:brightness(1.5)}#dal span{color:var(--amber);font-weight:700;font-size:19px}
+
+/* hikâye: altyazı, ara sahne, bölüm kartı */
+#siyah{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:1}#siyah.a{opacity:1;transition-duration:1.200s}
+#serit i{position:absolute;left:0;right:0;height:11%;background:#000;pointer-events:none;transition:transform .5s;z-index:1}#serit i:first-child{top:0;transform:translateY(-101%)}#serit i:last-child{bottom:0;transform:translateY(101%)}.sinema #serit i{transform:none}
+#altyazi{position:absolute;left:50%;bottom:calc(var(--sb) + 104px);transform:translateX(-50%);width:min(620px,calc(var(--en)*.5));display:none;text-align:center;pointer-events:none;font-size:20px;line-height:1.22;text-shadow:0 1px 3px #000,0 0 9px #000c;z-index:2}#altyazi b{margin-right:8px}#altyazi b:empty{display:none}.oynuyor #altyazi.var{display:block}
+.dokun #altyazi{font-size:calc(16px*max(1,var(--k)));left:calc(var(--sl) + 176px*var(--k));right:calc(var(--sr) + 318px*var(--k));width:auto;transform:none;bottom:calc(var(--sb) + 54px*var(--k))}
+.sinema #altyazi{left:50%!important;right:auto!important;width:min(720px,calc(var(--en)*.66))!important;transform:translateX(-50%)!important;bottom:calc(11% + 12px)!important}
+#kart{position:absolute;left:var(--sl);top:calc(11% + 18px);display:none;pointer-events:none;z-index:2;text-shadow:0 2px 12px #000a}#kart b{display:block;font:900 clamp(38px,calc(var(--boy)*.13),104px)/.9 var(--bas);text-transform:uppercase}#kart span{font-size:clamp(17px,calc(var(--boy)*.035),27px)}.oynuyor #kart.var{display:block;animation:gel .7s}
+.sinema #ui{opacity:0!important}.sinema #ui button{pointer-events:none!important}.sinema #kirmizi,.sinema #karart{visibility:hidden}body.oynuyor.sinema:not(.dokun){cursor:auto}.sinema #gatla{text-shadow:0 1px 3px #000;color:var(--kum)}
+.hik #gorevkutu.kis{display:block}.hik #gorevkutu.kis p{display:none}
+.hbas{display:flex;flex-direction:column;gap:8px;flex:none}
+.alcak .nv.oyna{grid-column:auto}.alcak .nv.oyna small{display:none}.alcak .nv[data-n=hikaye] b{font-size:21px;color:#fff}

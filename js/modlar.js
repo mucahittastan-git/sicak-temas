@@ -12,7 +12,7 @@ import { silahKur, olay } from './ilerleme.js';
 const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci', y2 = n => Math.round(n * 100) / 100;
 const TASIMA = Object.keys(SILAH).filter(a => SILAH[a].acik);
 /** oyuncuyu yeni yerde, dolu canla yeniden başlatır; istatistik sürer */
-function dogur(x, z, S = takim()) { const e = W.oyuncu, n = new Oyuncu(x, z, S); n.stat = e.stat; e.sil(); W.oyuncu = n; n.yerT = W.t; W.fp.kur(); W.fp.yaw = n.nisan = Math.atan2(-x, -z); W.kesme?.(); return n; }
+export function dogur(x, z, S = takim()) { const e = W.oyuncu, n = new Oyuncu(x, z, S); n.stat = e.stat; e.sil(); W.oyuncu = n; n.yerT = W.t; W.fp.kur(); W.fp.yaw = n.nisan = Math.atan2(-x, -z); W.kesme?.(); return n; }
 /** kimsenin görmediği ve uzak bir doğuş yeri */
 function uzakYer(L, kac, en = 13) { const u = p => Math.min(99, ...kac.map(k => uz(p[0], p[1], k.x, k.z))), A = L.filter(p => u(p) > en); return A.length ? sec(A) : [...L].sort((a, b) => u(b) - u(a))[0]; }
 const YER = () => { const n = W.harita.nokta; return [...(n.dusman || []), ...(n.dogus || []), n.bas].map(p => W.harita.f.it(p[0], p[1], .5)); };
