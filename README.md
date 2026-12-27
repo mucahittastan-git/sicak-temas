@@ -11,6 +11,7 @@
 - Arkadaşlarla hikâye: yedi bölümün hepsi 2-4 kişiyle online oynanır. Online'da oda açılır, kod gönderilir, Hikâye ve bölüm seçilir. Düşeni arkadaşı kaldırır, herkes düşerse kontrol noktasına dönülür. Oda sahibinin bölümleri ve kaydı geçerlidir. Odadakilerin hepsinde aynı sürüm olmalı.
 - Zombi modu "Issız Orman": beş bölümde ormanın dibinden temiz bölgeye kaçış. Eğilerek ve çalılardan ilerlenir, koşan ve ateş eden duyulur, arkadan sessizce bıçaklanır (`E`). Toplanan odun, hurda, kumaş ve yakıt merkeze gider; orada evin, bölgen ve araban parça parça yapılır (`B` inşa, `H` sargı). Son bölüm kendi arabanla geçilir.
 - Zombi modu arkadaşlarla: bölümler ve merkez 2-4 kişiyle oynanır. Merkez oda sahibinindir, arkadaşları da kurar ve malzeme verir. Toplanan malzeme herkesin kendi merkezine de yazılır, arabaya birlikte binilir.
+- Karakter: altı karakter (Operatör, Poyraz, Tekin, Boran, Demir, Alp) ana menüdeki Karakter ekranından seçilir. Operatör dışındakilerin saçı, sakalı, giysileri ve renkleri değiştirilebilir, online odada herkes birbirini seçtiği hâliyle görür.
 - Modlar: 7 görev, Hayatta Kalma, Silah Yarışı, Bölge ve arkadaşla online Düello ile Omuz Omuza (oda koduyla 2-4 kişi).
 - Düşmanlar: tüfekli, baskıncı, nişancı, ağır, kalkanlı ve kundakçının yanında palayla yandan yaklaşan avcı, bomba atan ve göğsündeki fişekliği vurulunca patlayan bombacı, yaralı arkadaşlarını iyileştiren sağlıkçı.
 - Online oyun cihazdan cihaza bağlanır, odadakiler birbirinin IP adresini teknik olarak görebilir.
