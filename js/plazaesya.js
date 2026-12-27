@@ -6,7 +6,7 @@ class Kur {
   constructor() { this.p = []; this.n = []; this.c = []; let t = 7; this.rs = () => (t = (t * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; }
   /** üçgen listesi ekler; par: ışıyan yüzeyler için 1'den büyük parlaklık */
   ek(P, N, renk, m, par = 1) {
-    C.set(renk); const c = [C.r, C.g, C.b].map(k => Math.sqrt(k * par)); for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]); n.set(N[i], N[i + 1], N[i + 2]); if (m) { v.applyMatrix4(m); n.transformDirection(m); } this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); const g = par > 1 ? 1 : .8 + .2 * Math.min(1, Math.max(0, v.y) / .35); this.c.push(c[0] * g, c[1] * g, c[2] * g, 1); } return this;
+    C.set(renk); const c = [C.r, C.g, C.b].map(k => Math.sqrt(k * par)); for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]); n.set(N[i], N[i + 1], N[i + 2]); if (m) { v.applyMatrix4(m); n.transformDirection(m); } this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); const g = par > 1 ? 1 : .8 + .2 * Math.min(1, Math.max(0, v.y) / .35); this.c.push(c[0] * g, c[1] * g, c[2] * g, 0); } return this;
   }
   yer(x, y, z, r = [0, 0, 0]) { return M.compose(v.set(x, y, z), Q.setFromEuler(E.set(...r)), B1); }
   /** x, z orta; y alt yüz. b: pah */

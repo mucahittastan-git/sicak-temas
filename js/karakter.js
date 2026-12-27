@@ -3,7 +3,8 @@ import * as T from 'three';
 import { ASKERLER } from './veri/askerler.js';
 import { KLIPLER } from './veri/klipler.js';
 import { b64, clamp, lerp, yumusa, aciFark, PI } from './cekirdek.js';
-import { geoAc } from './modeller.js';
+import { geoAc, dokuAc, katli, cizAc, LOD } from './modeller.js';
+import { ASKERDOKU } from './veri/askerdoku.js';
 import { ekliMesh, parcaMesh } from './ekler.js';
 
 const ISK = ASKERLER.iskelet, KEM = KLIPLER.kemik, NK = KEM.length, FPS = KLIPLER.fps;
@@ -22,50 +23,36 @@ for (const ad of ['tasi', 'tabDur', 'cokDur', 'nobet']) {
 }
 export const klipSure = ad => KLIP[ad].sure;
 
-const geo = {}; export const askerGeo = ad => geo[ad] ??= sade(geoAc(ASKERLER[ad]));
-/** aynı köşeleri paylaşan iki sade üçgen listesi ekler: [tam | uzak | gölge]. Gölgede ve düşük kalitede az üçgen çizilir */
-function sade(g) {
-  const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, n = P.length / 3, L = [I], bol = [[0, I.length]]; let top = I.length;
-  for (const [h, nor] of [[.017, 1], [.034, 0]]) {
-    const m = new Map(), t = new Uint32Array(n); for (let i = 0; i < n; i++) { const k = ((P[i * 3] / h + 500 | 0) * 1024 + (P[i * 3 + 1] / h + 500 | 0)) * 1024 + (P[i * 3 + 2] / h + 500 | 0), a = nor ? k * 8 + (N[i * 3] > 0 ? 1 : 0) + (N[i * 3 + 1] > 0 ? 2 : 0) + (N[i * 3 + 2] > 0 ? 4 : 0) : k, e = m.get(a); if (e === undefined) m.set(a, t[i] = i); else t[i] = e; }
-    const o = []; for (let i = 0; i < I.length; i += 3) { const a = t[I[i]], b = t[I[i + 1]], c = t[I[i + 2]]; if (a !== b && b !== c && a !== c) o.push(a, b, c); } bol.push([top, o.length]); top += o.length; L.push(o);
-  }
-  const J = new Uint16Array(top); let k = 0; for (const l of L) { J.set(l, k); k += l.length; } g.setIndex(new T.BufferAttribute(J, 1)); g.userData.bol = bol; return g;
-}
-export const LOD = { uzak: false }, SIL = new T.MeshBasicMaterial({ color: 0x9c1f14, depthFunc: T.GreaterDepth, depthWrite: false });
-const golgeAc = (r, o, c, s, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }, golgeKapa = (r, o, c, s, g) => { const b = g.userData.bol[0]; g.setDrawRange(b[0], b[1]); }, cizAc = (r, s, c, g) => { const b = g.userData.bol[LOD.uzak ? 1 : 0]; g.setDrawRange(b[0], b[1]); };
+const geo = {}; export const askerGeo = ad => geo[ad] ??= katli(geoAc(ASKERLER[ad]), ASKERLER[ad].l);
+export { LOD }; export const SIL = new T.MeshBasicMaterial({ color: 0x9c1f14, depthFunc: T.GreaterDepth, depthWrite: false });
+const golgeAc = (r, o, c, s, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }, golgeKapa = (r, o, c, s, g) => { const b = g.userData.bol[0]; g.setDrawRange(b[0], b[1]); };
 
 // --- malzeme: kamuflaj deseni gövdenin duruş uzayında, kan lekeleri vuruş yerinde
-const GLSL = `varying vec3 vB; varying float vK;`, KAB = `float kab,kumas;vec3 kabart(vec3 p,vec3 n,float h){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}`;
+const GLSL = `varying vec3 vB; varying float vK;`;
 const NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+let dR, dN; const dokular = () => { if (!dR) { dR = dokuAc(ASKERDOKU.r); dN = dokuAc(ASKERDOKU.n); for (const t of [dR, dN]) { t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 8; } } return [dR, dN]; }; dokular();
+/** kumaş kırışığı, dikiş, kolan ve yüz ortak atlastan gelir; kamuflaj ve kan duruş uzayında hesaplanır */
 function malzeme(elde) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 });
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0, map: dR }); if (!LOD.uzak) { m.normalMap = dN; m.normalScale.setScalar(1); }
   m.userData.u = { uKan: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -9, 0, 0)) }, uFlas: { value: 0 } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position;vK=color.a;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uKan[6];uniform float uFlas;\n' + GLSL + NOISE + KAB)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifdef DETAY\nnormal=kabart(-vViewPosition,normal,kab);\n#endif')
-      .replace('#include <color_fragment>', `diffuseColor.rgb*=vColor.rgb*vColor.rgb*1.45;
-float a1=n3(vB*KAM*13.+3.),a2=n3(vB*KAM*vec3(19.,27.,19.)+9.),a3=n3(vB*60.);
-kumas=smoothstep(.03,.06,vK);vec3 kk=vec3(1.); if(a1>.56)kk=vec3(.62,.60,.52); if(a2>.63)kk=vec3(1.32,1.28,1.2); if(a1<.27)kk=vec3(.42,.38,.33);
-diffuseColor.rgb*=mix(vec3(1.),kk,smoothstep(.06,.5,vK)*vK);
-kab=0.;
-#ifdef DETAY
-float fw=length(fwidth(vB)),dk=DOG*(1.-smoothstep(.0006,.0017,fw)),yk=1.-smoothstep(.004,.012,fw),b1=n3(vB*vec3(15.,40.,15.)+a1*.8),b2=n3(vB*vec3(36.,19.,36.)+7.),kiv=kumas*yk*(1.-step(.7,vK)*step(vK,.8));
-kab=kiv*((b1-.5)*.013+(b2-.5)*.007+(a1-.5)*.004)+kumas*dk*(sin(vB.y*DOK)+sin((vB.x+vB.z)*DOK))*.00022;
-diffuseColor.rgb*=1.-kumas*dk*.14*(.5+.5*sin(vB.y*DOK)*sin((vB.x+vB.z)*DOK));diffuseColor.rgb*=1.-kiv*.26*smoothstep(.55,.2,b1);
-float ciz=(1.-kumas)*yk*smoothstep(.71,.8,n3(vB*vec3(150.,40.,150.)))*smoothstep(.45,.7,a2);diffuseColor.rgb+=ciz*.045;
-float toz=smoothstep(.5,.0,vB.y)*(.15+.85*a1*a2)*.42+smoothstep(.10,.0,abs(vB.y-.53))*step(.05,vB.z)*a2*.3;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.165,.125),clamp(toz,0.,.6));
-#endif
- diffuseColor.rgb*=.86+.28*a3;
-float kan=0.;for(int i=0;i<6;i++){vec4 k=uKan[i];if(k.w<=0.)continue;float d=distance(vB,k.xyz);kan=max(kan,1.-smoothstep(k.w*.55,k.w,d+(a2-.5)*.09+(a3-.5)*.05));}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uKan[6];uniform float uFlas;float kumas,ten,kan,goz;\n' + GLSL + NOISE)
+      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `vec3 dk=texture2D(map,vMapUv).rgb*1.25;
+goz=step(.886,vMapUv.x)*step(.2601,vMapUv.y)*step(vMapUv.y,.3333);ten=max(step(vMapUv.x,.3545)*step(vMapUv.y,.3325),max(goz,step(.93,vMapUv.x)*step(.13,vMapUv.y)*step(vMapUv.y,.17)));
+kumas=smoothstep(.03,.06,vK);float a2=n3(vB*KAM*vec3(23.,31.,23.)+9.);
+vec3 kk=vec3(1.);if(vK>.07){vec3 p=vB*KAM;float b=n3(p*41.);float a1=n3(p*vec3(15.,21.,15.)+3.+b*.35),a3=n3(p*vec3(26.,44.,26.)+17.+b*.4);kk=mix(kk,vec3(.72,.73,.63),smoothstep(.50,.56,a1));kk=mix(kk,vec3(1.22,1.17,1.05),smoothstep(.60,.65,a2+b*.06));kk=mix(kk,vec3(.50,.45,.38),smoothstep(.66,.70,a3));kk=mix(vec3(1.),kk,smoothstep(.06,.5,vK)*vK);}
+vec3 kr=vColor.rgb*vColor.rgb*1.45*kk*dk.r*1.5625;
+float toz=(1.-ten)*smoothstep(.42,.0,vB.y)*(.25+.75*a2)*.42;kr=mix(kr,vec3(.17,.14,.105),toz);
+diffuseColor.rgb*=mix(kr,pow(dk,vec3(2.2))*vColor.rgb*vColor.rgb*2.6,ten);
+kan=0.;for(int i=0;i<6;i++){vec4 k=uKan[i];if(k.w<=0.)continue;float d=distance(vB,k.xyz);kan=max(kan,1.-smoothstep(k.w*.55,k.w,d+(a2-.5)*.12));}
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.004,.004),kan*.93);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.46,.9,kumas),.32,kan);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.9,.35,.25)*uFlas+diffuseColor.rgb*.16+vec3(.075,.075,.1)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.50+.12*(1.-dk.r),.94,kumas),.30,kan);roughnessFactor=mix(roughnessFactor,mix(.56,.12,goz),ten);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.9,.35,.25)*uFlas+diffuseColor.rgb*.10+(kumas*diffuseColor.rgb*.55+vec3(.05,.052,.065))*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);');
   };
-  m.defines = { ...m.defines, KAM: elde ? '2.6' : '1.', DOK: elde ? '5200.' : '1500.', DOG: elde ? '0.' : '1.' }; if (!LOD.uzak) m.defines.DETAY = 1; m.customProgramCacheKey = () => 'asker'; return m;
+  m.defines = { ...m.defines, KAM: elde ? '1.8' : '1.' }; m.customProgramCacheKey = () => 'asker'; return m;
 }
 
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), m0 = new T.Matrix4(), YU = new T.Vector3(0, 1, 0), XU = new T.Vector3(1, 0, 0);

@@ -13,4 +13,4 @@ Yüksekten bakan ya da birinci şahıs (FPP) oynanan taktik nişancı oyunu. Tar
 
 Derleme gerekmez. `js/` altına dosya eklenirse `sw.js` listesine de yazılmalı.
 
-Kaynaklar: Mesh2Motion ve Quaternius hareketleri (CC0), The Free Firearm Sound Library ve CC0 ses arşivleri, Poly Haven dokuları (CC0), three.js (MIT), PeerJS (MIT), Barlow Condensed ve Big Shoulders Stencil (OFL).
+Kaynaklar: Mesh2Motion ve Quaternius hareketleri (CC0), The Free Firearm Sound Library ve CC0 ses arşivleri, Poly Haven dokuları (CC0), MakeHuman yüzü (CC0), meshoptimizer (MIT, yalnızca üretimde), three.js (MIT), PeerJS (MIT), Barlow Condensed ve Big Shoulders Stencil (OFL).
