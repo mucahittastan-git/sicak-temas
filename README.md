@@ -7,6 +7,9 @@
 - Telefon: sol çubukla yürü, sağ çubukla nişan al ve ateş et. KAY yerde kaydırır, EĞİL çömeltir.
 - Bilgisayar: WASD, fare, `Shift` koş, `C` eğil, `Boşluk` kay, `R` doldur, `G` bomba, `F` sis, `V` görünüş (üstten, omuz kamerası, birinci şahıs).
 - Görünüş telefonda duraklat menüsünden ya da Ayarlar'dan seçilir. Omuz kamerasında artı kırmızı çarpıya dönerse namlunun önünde engel var demektir.
+- Jiroskop: telefonu çevirerek nişan alınır. Duraklat menüsünden ya da Ayarlar'dan açılır (nişan alırken ya da her zaman), omuz kamerasında ve birinci şahısta çalışır. iPhone ilk dokunuşta hareket sensörü izni sorar.
+- Araç camları: cipin ön camı ve zombi modundaki arabanın camları saydamdır, mermi, çarpma ve patlamayla çatlayıp kırılır. Zombi arabası birinci şahısta sürücü koltuğundan sürülür.
+- Ayak sesinin yüksekliği Ayarlar'daki "Ayak sesi" ile değişir.
 - Hikâye: yedi bölümlük "Kayıp Frekans", tek bir plaza kulesinde geçer: lobi, ofis katı, tadilat katı, bodrum, çatı ve yönetim katı. Cam bölmeler kırılır (telsiz, ara sahneler, kontrol noktaları, gizli dosyalar). Düşen düşmanın silahı yerden alınır: telefonda AL, bilgisayarda `E`.
 - Savaş hikâyesi: beş bölümlük "Kar Körlüğü", Kayıp Frekans'tan üç yıl önce, hayalî dağ ülkesi Korvenya'da geçer: gece köye sızma, ciple geçit kaçışı, yıkık şehirde sokak savaşı, fırtınada baraj, hava alanında son uçuş. Cipi sen sürersin, kamyon kasasındaki makineliyi sen kullanırsın, zırhlı araç yalnız roketatarla durur. Konuşmalar seslidir.
 - Arkadaşlarla hikâye: iki hikâyenin bütün bölümleri 2-4 kişiyle online oynanır. Online'da oda açılır, kod gönderilir, hikâye ve bölüm seçilir. Düşeni arkadaşı kaldırır, herkes düşerse kontrol noktasına dönülür. Oda sahibinin bölümleri ve kaydı geçerlidir. Odadakilerin hepsinde aynı sürüm olmalı.

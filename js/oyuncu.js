@@ -6,7 +6,7 @@ import { W } from './dunya.js';
 import { PI, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, titret, kayit } from './cekirdek.js';
 import { Asker, klipSure } from './karakter.js';
 import { atisYap, firlat, silahDusur, dusenGuncel, ATIM } from './silah.js';
-import { ses } from './ses.js';
+import { ses, adimBoy } from './ses.js';
 import { benim } from './kiyafet.js';
 import { silahKur } from './ilerleme.js';
 import { girdi as g } from './girdi.js';
@@ -69,7 +69,10 @@ export class Oyuncu {
     if (this.dol <= 0) return; const e = 1 - this.dol / this.dolSure; this.dol -= dt; const f = 1 - this.dol / this.dolSure, gec = k => e < k && f >= k, s = this.s; if (S.tek) { if (gec(.45)) { ses.cal('fisek' + (Math.random() * 2 | 0), .8); s.mermi++; s.yedek--; } if (this.dol <= 0) { if (s.mermi < S.s && s.yedek) { this.dol = this.dolSure; this.ustOyna('doldur', 1.6); } else ses.cal(S.roket ? 'kurma' : 'pompa', .7); } return; }
     const n = S.grup === 'tab' ? ['tabCik', 'tabTak', 'tabKur'] : S.grup === 'smg' ? ['smgCik', 'smgTak', 'smgKur'] : ['sarjorCik', 'sarjorTak', 'kurma']; if (gec(.2)) { ses.cal(n[0], .8); this.asker.solEl.getWorldPosition(v); W.efekt.sarjor.at(v.x, v.y, v.z, rnd(-.5, .5), -.5, rnd(-.5, .5)); } if (gec(.6)) ses.cal(n[1], .9); if (gec(.85)) ses.cal(n[2], .8); if (this.dol <= 0) { const k = Math.min(S.s - s.mermi, s.yedek); s.mermi += k; s.yedek -= k; }
   }
-  adimSes(h, dt) { if (h < .6 || this.kay > 0) return; this.adim += h * dt; const u = h > 5 ? 1.55 : h > 2.6 ? 1.15 : .8; if (this.adim > u) { this.adim = 0; ses.cal((W.hayatta && !W.harita.icinde(this.x, this.z) ? 'ot' : 'adim') + (Math.random() * 5 | 0), this.egik ? .14 : this.kos ? .5 : .32); if (this.kos) { W.efekt.adimTozu(this.x, this.z, this.vx / h, this.vz / h); W.gurultu(this.x, this.z, 8, this); } else if (!this.egik) W.gurultu(this.x, this.z, 3.6, this); } }
+  adimSes(h, dt) {
+    if (h < .6 || this.kay > 0) return; this.adim += h * dt; this.adS = (this.adS || 0) + h * dt; if (this.adS > adimBoy(h, this.egik)) { this.adS = 0; ses.adim(W.hayatta && !W.harita.icinde(this.x, this.z) ? 'ot' : 'adim', this.egik ? .06 : this.kos ? .24 : .16); if (this.kos) W.efekt.adimTozu(this.x, this.z, this.vx / h, this.vz / h); }
+    if (this.adim > (h > 5 ? 1.55 : h > 2.6 ? 1.15 : .8)) { this.adim = 0; if (this.kos) W.gurultu(this.x, this.z, 8, this); else if (!this.egik) W.gurultu(this.x, this.z, 3.6, this); } // düşmanın duyduğu gürültü
+  }
   sil() { this.asker.sil(); this.dusen?.m.removeFromParent(); }
 }
 /** vuruş yönüne göre gerçek ölüm hareketi seçer; duvara doğru düşmeyi önler */

@@ -1,6 +1,8 @@
 // Ses: gerçek kayıtlar, konuma göre pan ve uzaklık, duvar arkasında boğuklaşma, ses yığılmasına sınır
 import { SES } from './veri/sesler.js';
 import { b64, clamp, kayit, rnd } from './cekirdek.js';
+/** bir adımın boyu (m): koşu kliplerinde ayağın yere değdiği aralık. Daha kısa verilirse ses, görünen adımdan sık çıkar */
+export const adimBoy = (h, egik) => egik ? 1.1 : h > 5.2 ? 2.5 : h > 2.5 ? 2.35 : .9;
 let ac, ana, bas, fx, konus, telsizG, yanki, yankiG; const buf = {}, son = {}; let canli = 0; const D = { x: 0, z: 0, kulak: 0 };
 function yankiYap() { const n = ac.sampleRate * 1.5 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let s = 0; for (let i = 0; i < n; i++) { const t = i / n; s += ((Math.random() * 2 - 1) - s) * (.5 - .42 * t); d[i] = s * Math.pow(1 - t, 3.2) * (i < 900 ? i / 900 : 1); } for (const [t, g] of [[.045, .5], [.083, .36], [.137, .24]]) d[(t + c * .007) * ac.sampleRate | 0] += g; } return b; }
 const coz1 = async (c, n, s) => { if (buf[n]) return; try { const b = await c.decodeAudioData(b64(s).buffer), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; buf[n] = { b, bas: Math.max(0, i / b.sampleRate - .002) }; } catch { } };
@@ -37,6 +39,8 @@ export const ses = {
   },
   /** dünyadaki bir noktadan gelen ses */
   yer(ad, x, z, g = 1, { yakin = 4, uzak = 38, yan = .12, hiz = 1, engel = false } = {}) { const dx = x - D.x, dz = z - D.z, d = Math.hypot(dx, dz); if (d > uzak * 1.6) return; const k = yakin / Math.max(yakin, d), s = clamp(1 - (d - uzak) / (uzak * .6), 0, 1); return this.cal(ad, g * Math.pow(k, .8) * s, { pan: (D.yaw === undefined ? dx : dz * Math.sin(D.yaw) - dx * Math.cos(D.yaw)) / 14, yan: yan * (1 + d / 18), hiz, bogu: engel ? 1100 : d > 16 ? clamp(16000 - d * 260, 2200, 16000) : 0 }); },
+  /** ayak sesi. x verilmezse oyuncunun kendi adımı; aynı anda basanların sesi üst üste binmez */
+  adim(ad, g, x, z, uzak = 14) { g *= (kayit.ayar.adim ?? 1) * (ad === 'ot' ? .7 : 1) /* çalı kayıtları daha yüksek */; if (!g || !ac) return; ad += Math.random() * 5 | 0; if (x === undefined) { this.cal(ad, g); return; } if (ac.currentTime < (this.adT || 0)) return; if (Math.hypot(x - D.x, z - D.z) < uzak * 1.6) this.adT = ac.currentTime + .1; this.yer(ad, x, z, g, { yakin: 3, uzak }); },
   atis(tip, x, z, ben, engel, hiz = 1) {
     const v = { karabina: 3, ak: 3, susturuculu: 4, makineli: 3, tabanca: 3, pompali: 2, keskin: 2, lmg: 3, kompakt: 3, uclu: 3, agirmak: 3, mikro: 3, altipatlar: 3, yari: 2, otopompa: 2, bombaatar: 2, roketatar: 2 }[tip] || 1, ad = (tip === 'lmg' ? 'ak' : tip === 'roketatar' ? 'bombaatar' : tip) + (Math.random() * v | 0), g = { susturuculu: .5, makineli: .72, tabanca: .72, pompali: 1.05, keskin: 1.1, lmg: .85, mikro: .62, altipatlar: 1, yari: 1, otopompa: 1, bombaatar: .95, agirmak: .95, roketatar: 1.1 }[tip] || .85, h = tip === 'lmg' ? .88 : tip === 'roketatar' ? .7 : hiz;
     if (ben) this.cal(ad, g, { yan: tip === 'susturuculu' ? .08 : .26, hiz: h }); else { const d = Math.hypot(x - D.x, z - D.z); this.yer(ad, x, z, g * .95, { yakin: 6, uzak: 60, yan: .3, hiz: h, engel }); if (d > 20 && tip !== 'susturuculu') this.yer('uzak' + (Math.random() * 2 | 0), x, z, .5, { yakin: 9, uzak: 80, yan: .3 }); }

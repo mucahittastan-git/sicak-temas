@@ -6,7 +6,7 @@ import { SILAH, atisYap, firlat } from './silah.js';
 import { olumKlip, oluGuncel } from './oyuncu.js';
 import { TUR, kalkanKorur, kalkanSes, gorunum, kisilik } from './dusman.js';
 import { alevKoy } from './alev.js';
-import { ses } from './ses.js';
+import { ses, adimBoy } from './ses.js';
 import { ag } from './ag.js';
 import { coz } from './ekler.js';
 import { takim, hazir, yukle } from './kiyafet.js';
@@ -37,7 +37,7 @@ export class Kukla {
   ol(o) { if (this.oldu) return; this.oldu = W.t || .01; this.kay = 0; olumKlip(this, o); if ((this.T.alev || this.T.fis) && o.patlama) { W.efekt.patlama(this.x, this.z, .8); if (this.T.alev) alevKoy(this.x, this.z, this); } if (!o.sessizce) ses.yer('olum' + (Math.random() * 4 | 0), this.x, this.z, .95); }
   guncel(dt) {
     if (this.oldu) return oluGuncel(this, dt); if (this.arabada) return this.arabada.yolcuKukla(this, dt); if (uz(this.x, this.z, this.yx ?? 99, this.yz ?? 99) > 1.6) { this.yx = this.x; this.yz = this.z; this.yerT = W.t; } const A = this.asker, ex = this.x, ez = this.z, k = yumusa(this.kay ? 16 : 11, dt); this.x = lerp(this.x, this.gx, k); this.z = lerp(this.z, this.gz, k); this.nisan = aciYak(this.nisan, this.gn, yumusa(16, dt)); const ix = dt ? (this.x - ex) / dt : 0, iz = dt ? (this.z - ez) / dt : 0; this.vx = lerp(this.vx, ix, yumusa(14, dt)); this.vz = lerp(this.vz, iz, yumusa(14, dt)); const h = this.hizG = Math.hypot(this.vx, this.vz); this.boyT = this.kay ? .85 : this.egik ? 1.12 : this.r > .31 ? 1.86 : 1.78; this.boy = lerp(this.boy, this.boyT, yumusa(12, dt)); this.at -= dt; A.yarali = this.can < 38 && !this.T.patron; if (this.T.yakin) { if (!(this.b & 64)) A.ust.oyna(h > 2.6 ? 'bicakKos' : 'bicakDur', { gecis: .16 }); } else if (!this.dol && this.at <= 0) { A.ik = Math.min(1, A.ik + dt * 8); A.ust.oyna(this.kos && h > 4 ? 'kos' : A.kisa ? 'tabDur' : this.b & 8 || h > .4 ? 'atesDur' : 'tasi', { gecis: .16 }); } else A.ik = 0;
-    if (this.kay || A.tumG > .3 && !(this.b & 128)) { A.nisan = this.nisan; if (this.kay && h > 1) { A.kalca = aciYak(A.kalca, Math.atan2(this.vx, this.vz), yumusa(18, dt)); if (Math.random() < .5) W.efekt.kayma(this.x, this.z, this.vx / h, this.vz / h, h / 9); } } else A.hareket(this.vx, this.vz, this.nisan, { kos: this.kos, egik: this.egik, dt }); A.kok.position.set(this.x, 0, this.z); A.guncel(dt); this.adim += h * dt; if (!this.kay && this.adim > (h > 3 ? 1.5 : .85)) { this.adim = 0; if (!this.egik) this.duyur(this.kos ? 8 : 3.6); ses.yer('adim' + (Math.random() * 5 | 0), this.x, this.z, h > 3 ? .5 : this.egik ? .1 : .26, { yakin: 3, uzak: 16 }); }
+    if (this.kay || A.tumG > .3 && !(this.b & 128)) { A.nisan = this.nisan; if (this.kay && h > 1) { A.kalca = aciYak(A.kalca, Math.atan2(this.vx, this.vz), yumusa(18, dt)); if (Math.random() < .5) W.efekt.kayma(this.x, this.z, this.vx / h, this.vz / h, h / 9); } } else A.hareket(this.vx, this.vz, this.nisan, { kos: this.kos, egik: this.egik, dt }); A.kok.position.set(this.x, 0, this.z); A.guncel(dt); this.adim += h * dt; if (!this.kay && this.adim > (h > 3 ? 1.5 : .85)) { this.adim = 0; if (!this.egik) this.duyur(this.kos ? 8 : 3.6); } this.adS = (this.adS || 0) + h * dt; if (!this.kay && this.adS > adimBoy(h, this.egik)) { this.adS = 0; const k = this.taraf === 'dusman' ? 1 : .4; ses.adim('adim', (h > 3 ? .34 : this.egik ? .06 : .17) * k, this.x, this.z, 16); }
   }
   sil() { this.silindi = 1; this.asker.sil(); this.dusen?.m.removeFromParent(); this.dusen2?.m.removeFromParent(); }
 }

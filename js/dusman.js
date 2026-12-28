@@ -6,7 +6,7 @@ import { PI, TAU, clamp, lerp, yumusa, aciFark, aciYak, uz, rnd, sec, kayit } fr
 import { Asker, klipSure } from './karakter.js';
 import { SILAH, atisYap, firlat, patlat } from './silah.js';
 import { olumKlip, oluGuncel } from './oyuncu.js';
-import { ses } from './ses.js';
+import { ses, adimBoy } from './ses.js';
 import { alevKoy, alevKac } from './alev.js';
 /** g: görüş menzili, kos: koşu, seri: [en az, en çok] mermi, ara: seriler arası, tepki, mes: tuttuğu mesafe */
 export const TUR = {
@@ -130,7 +130,7 @@ export class Dusman {
     if (sv || this.durum === 'ara' && this.bek > 0 && this.bil) A.bak(this.bil ? Math.atan2(this.bil[0] - this.x, this.bil[1] - this.z) : undefined); else { this.basT = (this.basT ?? rnd(3)) - dt; if (this.basT < 0) { this.basT = rnd(1.2, 3.6); this.basY = rnd() < .35 ? 0 : rnd(-1, 1); } A.bak(this.nisan + (this.basY || 0)); }
     if (D.yakin) { if (!(this.vurT > 0)) A.ust.oyna(h > 2.6 ? 'bicakKos' : 'bicakDur', { gecis: .16, faz: 0 }); }
     else if (this.dol === undefined && !this.at) { const din = !sv && h < .3 && this.no % 3 === 1 && !A.kisa && (W.t / 7 + this.no * .37 | 0) % 2; A.ik = clamp(A.ik + (din || A.tumG > .3 && this.iyiS > 0 ? -dt : dt) * 5, 0, 1); A.ust.oyna(din ? 'dinle' :sv && h > 3.6 && !this.gorur ? 'kos' : A.kisa ? 'tabDur' : sv || h > .3 ? 'atesDur' : 'tasi', { gecis: .18 }); } A.egil = (sv ? D.egil || 0 : 0) * Math.min(1, h / 3); A.hareket(gx, gz, this.nisan, { kos: sv && h > 3.6 && !this.gorur, egik: this.egik, dt }); A.kok.position.set(this.x, 0, this.z); if (this.gorun !== false || (this.at2 = (this.at2 || 0) + dt) > .15) { A.guncel(this.gorun === false ? this.at2 : dt); this.at2 = 0; } A.siluet(sv && this.gorur && this.gorun !== false && !W.fp.ac);
-    this.adim += h * dt; if (this.adim > (h > 3 ? 1.5 : .85)) { this.adim = 0; ses.yer('adim' + (Math.random() * 5 | 0), this.x, this.z, h > 3 ? .5 : .26, { yakin: 3, uzak: 16 }); if (h > 3.4 && this.gorun !== false) W.efekt.adimTozu(this.x, this.z, gx / h, gz / h); }
+    this.adim += h * dt; if (this.adim > adimBoy(h)) { this.adim = 0; ses.adim('adim', h > 3 ? .34 : .17, this.x, this.z, 16); if (h > 3.4 && this.gorun !== false) W.efekt.adimTozu(this.x, this.z, gx / h, gz / h); }
     if (this.cizgi) { const a = this.kilitT > 0 && !this.sars; this.cizgi.visible = a; if (a) { A.namlu.getWorldPosition(v); const c = this.cizgi, R = F.isin(v.x, v.y, v.z, Math.sin(this.nisan), 0, Math.cos(this.nisan), 40), l = Math.min(R ? R.t : 40, uz(v.x, v.z, o.x, o.z) + .2); c.position.copy(v); c.rotation.y = this.nisan; c.scale.set(1, 1, l); c.material.opacity = this.kilitT < .3 ? (this.kilitT * 30 | 0) % 2 ? 1 : .2 : .6; if (!this.bipT || W.t - this.bipT > .3) { this.bipT = W.t; ses.bip(1250, .04, .02); } } }
   }
   sil() { this.silindi = 1; this.asker.sil(); this.dusen?.m.removeFromParent(); this.dusen2?.m.removeFromParent(); this.cizgi?.removeFromParent(); }

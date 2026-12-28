@@ -32,7 +32,9 @@ export const FP = {
   sil() { this.G?.removeFromParent(); this.A?.sil(); this.A = null; },
   sec(a, omuz = this.omuz) { const ilk = !this.ac; this.ac = a; this.omuz = omuz; this.uk = this.yk = 0; this.yakin = this.engel = false; const o = W.oyuncu; document.body.classList.toggle('fp', a); if (o && ilk) { this.yaw = o.nisan; this.pit = 0; } if (!a) document.exitPointerLock?.(); W.gorunumDegisti?.(); },
   /** ekran pikseli kadar bakış */
-  bak(dx, dy, k = .0022) { const s = k * kayit.ayar.duy * lerp(1, this.dur ? this.dur / 55 : .62, this.ads); this.yaw -= dx * s; this.pit = clamp(this.pit - dy * s, -1.25, 1.2); this.sx += dx * s; this.sy += dy * s; },
+  bak(dx, dy, k = .0022) { const s = k * kayit.ayar.duy; this.don(-dx * s, -dy * s); },
+  /** bakışı radyan kadar döndürür: yw sola, pt yukarı. Nişan alırken ve dürbünde yavaşlar */
+  don(yw, pt) { const s = lerp(1, this.dur ? this.dur / 55 : .62, this.ads); yw *= s; pt *= s; this.yaw += yw; this.pit = clamp(this.pit + pt, -1.25, 1.2); this.sx -= yw; this.sy -= pt; },
   /** oyuncunun gövdesi görünmez ama gölgesi düşer */
   govde(o) {
     const A = o.asker, gz = !o.oldu && (this.gozde || this.ac && this.yakin); gorunmez ??= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); if (A.mesh.userData.gz !== gz) { A.mesh.userData.gz = gz; A.mesh.material = gz ? gorunmez : A.mal; } if (A.silah) { A.silah.userData.mal ??= A.silah.material; A.silah.material = gz ? gorunmez : A.silah.userData.mal; }

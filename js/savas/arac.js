@@ -12,6 +12,7 @@ import { olumKlip, oluGuncel } from '../oyuncu.js';
 import { kalkanSes } from '../dusman.js';
 import { donguBasla } from '../zombi/hayat.js';
 import { SV } from './sv.js';
+import { AracCam } from '../araccam.js';
 
 const mal = (renk = 0xffffff) => kirli(kareRenk(new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .12, color: renk })), 0);
 let MAL, YANIK; const malzeme = () => MAL ??= mal(), yanik = () => YANIK ??= mal(0x2a2624);
@@ -31,7 +32,7 @@ export class Rota {
 }
 
 const TIP = {
-  cip: { govde: ['sCip'], tek: 'sTeker', yer: [[-.74, 1.32], [.74, 1.32], [-.74, -1.3], [.74, -1.3]], ty: .43, en: 1.0, boy: 2.2 },
+  cip: { govde: ['sCip'], cam: 'cip', tek: 'sTeker', yer: [[-.74, 1.32], [.74, 1.32], [-.74, -1.3], [.74, -1.3]], ty: .43, en: 1.0, boy: 2.2 },
   pikap: { govde: ['sPikap'], tek: 'sTeker', yer: [[-.8, 1.6], [.8, 1.6], [-.8, -1.55], [.8, -1.55]], ty: .42, en: 1.1, boy: 2.6 },
   kamyon: { govde: ['sKamyon'], tek: 'sTekerB', yer: [[-.95, 2.5], [.95, 2.5], [-.95, -1], [.95, -1], [-.95, -2.35], [.95, -2.35]], ty: .52, en: 1.3, boy: 3.5 },
   zirhli: { govde: ['sZirhli'], tek: 'sTekerB', yer: [[-1.05, 2.25], [1.05, 2.25], [-1.05, .85], [1.05, .85], [-1.05, -.75], [1.05, -.75], [-1.05, -2.2], [1.05, -2.2]], ty: .52, en: 1.35, boy: 3.7 }
@@ -40,7 +41,7 @@ const TIP = {
 class Tekerli {
   constructor(tur, no, x, z, a, can) {
     const D = this.D = TIP[tur]; Object.assign(this, { tur, no, x, z, a, v: 0, d: 0, can, canTam: can, batik: 0, tk: 0, uzak: !!W.ag && !SV.h?.yonet, taraf: 'dusman' });
-    const G = this.m = new T.Group(); this.govde = new T.Group(); G.add(this.govde); for (const ad of D.govde) this.govde.add(parca(ad)); this.teker = D.yer.map(([X, Z]) => { const p = new T.Group(), t = parca(D.tek); p.position.set(X, D.ty, Z); if (X < 0) t.rotation.y = PI; p.add(t); G.add(p); return { p, t, on: Z > 1.4 || tur === 'cip' && Z > 0, s: X < 0 ? -1 : 1 }; });
+    const G = this.m = new T.Group(); this.govde = new T.Group(); G.add(this.govde); for (const ad of D.govde) this.govde.add(parca(ad)); if (D.cam) this.cam = new AracCam(D.cam, this.govde); this.teker = D.yer.map(([X, Z]) => { const p = new T.Group(), t = parca(D.tek); p.position.set(X, D.ty, Z); if (X < 0) t.rotation.y = PI; p.add(t); G.add(p); return { p, t, on: Z > 1.4 || tur === 'cip' && Z > 0, s: X < 0 ? -1 : 1 }; });
     W.sahne.add(G); W.gec.push(G); this.koy();
   }
   koy() { this.m.position.set(this.x, 0, this.z); this.m.rotation.y = this.a; }
@@ -53,12 +54,12 @@ class Tekerli {
   sesle() { const o = W.oyuncu; if (this.batik || this.sessiz) { this.motor?.duzey(0); return; } const h = Math.abs(this.v), ic = o.arabada === this, u = ic ? 0 : uz(this.x, this.z, o.x, o.z); this.motor ??= donguBasla('motor', 0); this.motor?.duzey((.26 + h / 14 * .26) * (ic ? 1 : clamp(1 - u / 46, 0, 1)), (this.ton || 1) * (.78 + h / 14 * .8)); }
   /** [no, x, z, yön, hız, direksiyon, can, durum] */
   durumVer() { return [this.no, y2(this.x), y2(this.z), y2(this.a % TAU), y2(this.v), y2(this.d), Math.round(this.can), this.batik, ...this.ekVer?.() || []]; }
-  durumAl(L) { const F = W.harita.f; this.h_ = [clamp(sayi(L[1], this.x), -F.w / 2, F.w / 2), clamp(sayi(L[2], this.z), -F.d / 2, F.d / 2), sayi(L[3], this.a), clamp(sayi(L[4], 0), -8, 20), clamp(sayi(L[5], 0), -1, 1)]; this.can = clamp(sayi(L[6], this.can), 0, this.canTam); if (!this.gorduk) { this.gorduk = 1; [this.x, this.z, this.a] = this.h_; } if (L[7] && !this.batik) this.patla(); this.ekAl?.(L.slice(8)); }
+  durumAl(L) { const F = W.harita.f; this.h_ = [clamp(sayi(L[1], this.x), -F.w / 2, F.w / 2), clamp(sayi(L[2], this.z), -F.d / 2, F.d / 2), sayi(L[3], this.a), clamp(sayi(L[4], 0), -8, 20), clamp(sayi(L[5], 0), -1, 1)]; { const c = clamp(sayi(L[6], this.can), 0, this.canTam); if (this.can - c > 7 && this.gorduk) this.cam?.darbe((this.can - c) / 11); this.can = c; } if (!this.gorduk) { this.gorduk = 1; [this.x, this.z, this.a] = this.h_; } if (L[7] && !this.batik) this.patla(); this.ekAl?.(L.slice(8)); }
   uzakKare(dt) { const d = this.h_; if (!d) return; const k = yumusa(12, dt); if ((d.y_ = (d.y_ || 0) + dt) < .6) { d[0] += Math.sin(d[2]) * d[3] * dt; d[1] += Math.cos(d[2]) * d[3] * dt; } /* haber kesilirse araç kendi başına gitmesin */ if (uz(this.x, this.z, d[0], d[1]) > 7) { this.x = d[0]; this.z = d[1]; } this.x = lerp(this.x, d[0], k); this.z = lerp(this.z, d[1], k); this.a += aciFark(this.a, d[2]) * k; this.v = d[3]; this.d = lerp(this.d, d[4], k); }
   /** aynı patlama birden çok hedef dairesine değer: yalnız en güçlüsü sayılır */
   tekPatlama(h) { if (this.pT !== W.t) { this.pT = W.t; this.pH = 0; } const k = Math.max(0, h - this.pH); this.pH = Math.max(this.pH, h); return k; }
-  patla() { this.batik = 1; this.can = 0; this.motor?.duzey(0); W.efekt.patlama(this.x, this.z, 1.25, .8); ses.yer('patlama' + (Math.random() * 2 | 0), this.x, this.z, 1, { yakin: 12, uzak: 90 }); W.sars(clamp(1.6 - uz(this.x, this.z, W.oyuncu.x, W.oyuncu.z) / 22, 0, 1.2)); W.efekt.yan(this.x, 1, this.z, 9, 1.2); this.m.traverse(o => { if (o.isMesh && o.material === MAL) o.material = yanik(); }); this.govde.rotation.z = rnd(-.09, .09); this.govde.position.y = -.1; this.battim?.(); }
-  sil() { this.engel(0); this.motor?.duzey(0); this.m.removeFromParent(); this.kapat?.(); }
+  patla() { this.cam?.hepsi(); this.batik = 1; this.can = 0; this.motor?.duzey(0); W.efekt.patlama(this.x, this.z, 1.25, .8); ses.yer('patlama' + (Math.random() * 2 | 0), this.x, this.z, 1, { yakin: 12, uzak: 90 }); W.sars(clamp(1.6 - uz(this.x, this.z, W.oyuncu.x, W.oyuncu.z) / 22, 0, 1.2)); W.efekt.yan(this.x, 1, this.z, 9, 1.2); this.m.traverse(o => { if (o.isMesh && o.material === MAL) o.material = yanik(); }); this.govde.rotation.z = rnd(-.09, .09); this.govde.position.y = -.1; this.battim?.(); }
+  sil() { this.engel(0); this.cam?.sil(); this.motor?.duzey(0); this.m.removeFromParent(); this.kapat?.(); }
 }
 
 // --- içinde insan taşıyan araçlar
@@ -111,7 +112,7 @@ export class Cip extends Binek {
     this.d = lerp(this.d, yon, yumusa(8, dt)); const ac = this.d * lerp(.55, .2, clamp(h0 / 14, 0, 1)); this.a += this.v * Math.tan(ac) / 2.6 * dt; this.ka += aciFark(this.ka, this.a) * yumusa(this.fren > 0 ? 2.2 : 7, dt); // karda az kayar
     const F = W.harita.f, sa = Math.sin(this.a), ca = Math.cos(this.a); let nx = this.x + Math.sin(this.ka) * this.v * dt, nz = this.z + Math.cos(this.ka) * this.v * dt, carpti = 0; SV.once?.(this, nx, nz);
     for (const k of [1.25, -1.25]) { const px = nx + sa * k, pz = nz + ca * k, [qx, qz, v] = F.it(px, pz, .92); if (!v && Math.hypot(qx - px, qz - pz) < 1e-4) continue; const dx = qx - px, dz = qz - pz; nx += dx; nz += dz; const yan = dx * ca - dz * sa; this.a += clamp(yan * k * .35, -.12, .12); const on = (dx * sa + dz * ca) * Math.sign(this.v || 1); if (on < -.004) carpti = Math.max(carpti, Math.min(1, -on / (Math.abs(this.v) * dt + .001))); }
-    if (carpti > .3) { if (h0 > 5 && (this.crT ?? -9) < W.t - .5) { this.crT = W.t; ses.cal('carp', .9); W.sars(.5); titret(60); this.hasar(h0 * 1.6); } this.v *= 1 - .75 * carpti; } this.x = nx; this.z = nz; this.ez(sa, ca); if ((this.grT ?? -9) < W.t - .5) { this.grT = W.t; W.gurultu(this.x, this.z, 13 + h0, o); }
+    if (carpti > .3) { if (h0 > 5 && (this.crT ?? -9) < W.t - .5) { this.crT = W.t; ses.cal('carp', .9); W.sars(.5); titret(60); this.cam.darbe(h0 / 7); this.hasar(h0 * 1.6); } this.v *= 1 - .75 * carpti; } this.x = nx; this.z = nz; this.ez(sa, ca); if ((this.grT ?? -9) < W.t - .5) { this.grT = W.t; W.gurultu(this.x, this.z, 13 + h0, o); }
   }
   ez(s, c) { const h = Math.abs(this.v); for (const d of W.dusman) { if (d.oldu || d.kukla) continue; const rx = d.x - this.x, rz = d.z - this.z, lz = rx * s + rz * c, lx = rx * c - rz * s; if (Math.abs(lx) > 1.05 + d.r || Math.abs(lz) > 2.2 + d.r) continue; if (h > 3.2 && !(d.ezT > W.t)) { d.ezT = W.t + .5; const k = Math.sign(this.v); d.vur(60 + h * h * 1.9, { dx: s * k, dz: c * k, x: d.x, y: 1, z: d.z, kim: this.sofor, araba: 1, patlama: h > 8 ? 1 : 0, guc: .75 }); ses.yer('ezme', d.x, d.z, .9); W.sars(.22); this.v *= .92; } else { const y = Math.sign(lx) || 1; d.x += c * y * .06; d.z -= s * y * .06; } } }
   /** arkadan izleyen kamera; fare ya da parmakla çevreye bakılır, bırakınca öne döner */

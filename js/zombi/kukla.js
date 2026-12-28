@@ -21,6 +21,6 @@ export class ZKukla extends Kukla {
   guncel(dt) {
     if (this.oldu) return super.guncel(dt); const A = this.asker, ex = this.x, ez = this.z, k = yumusa(9, dt), sv = this.durum === 'savas'; this.isaret -= dt; this.sars -= dt; this.x = lerp(this.x, this.gx, k); this.z = lerp(this.z, this.gz, k); this.nisan = aciYak(this.nisan, this.gn, yumusa(10, dt)); const iv = yumusa(9, dt); if (dt) { this.vx = lerp(this.vx, (this.x - ex) / dt, iv); this.vz = lerp(this.vz, (this.z - ez) / dt, iv); } const h = this.hizG = Math.hypot(this.vx, this.vz);
     if ((this.inT -= dt) <= 0) { this.inT = sv ? rnd(1.6, 4) : rnd(5, 15); if (this.hal === 'ye' && !sv) ses.yer('zye' + (1 + Math.random() * 3 | 0), this.x, this.z, .5, { uzak: 14 }); else inle(this, 'zin', sv ? .85 : .55); }
-    A.kalca = A.nisan = this.nisan; A.kok.position.set(this.x, 0, this.z); if (this.gorun !== false) { hareketKlip(this, h > .22 ? h : 0, dt, this.b & 1 ? 'tamir' : this.durK); A.guncel(dt); } this.adim += h * dt; if (this.adim > (h > 3 ? 1.5 : .8)) { this.adim = 0; ses.yer('ot' + (Math.random() * 5 | 0), this.x, this.z, h > 3 ? .5 : .28, { yakin: 3, uzak: 15 }); }
+    A.kalca = A.nisan = this.nisan; A.kok.position.set(this.x, 0, this.z); if (this.gorun !== false) { hareketKlip(this, h > .22 ? h : 0, dt, this.b & 1 ? 'tamir' : this.durK); A.guncel(dt); } this.adim += h * dt; if (this.adim > (h > 1.9 ? 1.7 : .9)) { this.adim = 0; ses.adim('ot', h > 3 ? .42 : .25, this.x, this.z, 15); }
   }
 }
