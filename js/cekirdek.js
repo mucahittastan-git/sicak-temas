@@ -1,4 +1,5 @@
 // Ortak küçük araçlar, ayarlar ve kayıt
+import './ekran.js';
 export const PI = Math.PI, TAU = PI * 2;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -10,8 +11,7 @@ export const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.
 export const sec = d => d[Math.random() * d.length | 0];
 export const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 /** oyun alanı: telefon dik tutulsa da yatay çizilir. k(e): ekrandaki dokunuşu oyun alanına çevirir */
-export const ekran = { w: 1, h: 1, don: false, ek: 0, olc() { const v = window.visualViewport, W = Math.round(innerWidth), G = Math.round(v && v.scale === 1 ? v.height : innerHeight), f = screen.height - G; this.don = document.body.classList.contains('dokun') && G > W; /* ana ekrandan açılan iPhone dik tutulunca altta durum çubuğu kadar boş şerit bırakıyor: çizimi oraya uzat, düğmeleri uzatma */ this.ek = this.don && navigator.standalone && screen.width === W && f > 0 && f < 70 ? f : 0; const H = G + this.ek; this.w = this.don ? H : W; this.h = this.don ? W : H; const b = document.body, s = b.style; b.classList.toggle('don', this.don); b.classList.toggle('alcak', this.h <= 430); b.classList.toggle('dar', this.w / this.h < 1.2); s.height = document.documentElement.style.height = this.ek ? H + 'px' : ''; s.setProperty('--ek', this.ek + 'px'); s.setProperty('--en', this.w + 'px'); s.setProperty('--boy', this.h + 'px'); }, k(e) { return this.don ? { x: e.clientY, y: this.h - e.clientX } : { x: e.clientX, y: e.clientY }; } };
-document.body.classList.toggle('dokun', matchMedia('(pointer:coarse)').matches); ekran.olc();
+export const ekran = globalThis.EKRAN;
 export const b64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 
 const AD = 'gb-temas';
