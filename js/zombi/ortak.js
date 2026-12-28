@@ -89,7 +89,7 @@ export class OrtakMerkez extends OdaKat(Merkez) {
   skAl(m) { if (this.ev) return; if (m.kmp) { const e = this.uzak.araba, y = this.uzak = kampTemiz(m.kmp); if (e.n !== y.araba.n || e.renk !== y.araba.renk) this.arabaD = 1; this.dizi(); this.ciz(); } if (m.ar) this.arabaKur_(m.ar); }
   /** misafir kendi çantasından ortak depoya aktarır */
   ver() { const k = kamp().m, m = {}, L = []; for (const a in MALZEME) { const n = Math.min(10, k[a]); if (n) { k[a] -= n; m[a] = n; L.push(`${n} ${MALZEME[a].toLocaleLowerCase('tr')}`); } } if (!L.length) { W.hud.bilgi('Verecek malzemen yok'); return; } kampKaydet(); this.yay({ k: 'iste', is: 'ver', m }); W.hud.bilgi('Verdin: ' + L.join(', '), 1); this.ciz(); }
-  ekBar() { return this.ev ? '<button class="btn kucuk" data-oda>Odaya dön</button>' : '<button class="btn kucuk" data-ver>Malzeme ver</button>'; }
+  ekBar() { return this.ev ? `<button class="btn kucuk" data-m data-oda>Odaya dön${this.tus('M')}</button>` : `<button class="btn kucuk" data-m data-ver>Malzeme ver${this.tus('M')}</button>`; }
   odaya() { ag.yolla({ t: 'bit' }); this.bitAl(); }
   bitAl() { if (W.bitti) return; W.bitti = true; ag.oyunda = false; W.girdiSifir?.(); W.E.oda(); }
   sonuc() { return { kazandi: false, baslik: 'Merkez', satir: [] }; }
