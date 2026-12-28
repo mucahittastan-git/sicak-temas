@@ -26,7 +26,7 @@ export const FP = {
   ac: false, omuz: false, get gozde() { return this.ac && !this.omuz; }, uk: 0, yk: 0, yakin: false, engel: false, yaw: 0, pit: 0, y: 1.6, ads: 0, tY: 0, tZ: 0, sal: 0, sx: 0, sy: 0, roll: 0, geri: 0,
   kx: 0, ky: 1.6, kz: 0,
   kur() { // yeni oyuncu için kolları hazırla
-    this.sil(); const A = this.A = (t => new Asker(t || 'operator', null, t ? takimKol(t, Asker.kemikAd) : kolGeo(), true))(W.oyuncu?.asker.takim); A.mesh.castShadow = false; this.G = new T.Group(); this.G.matrixAutoUpdate = false; this.G.add(A.kok); W.sahne.add(this.G); this.G.visible = false; this.ad = null; this.pit = 0; this.ads = 0; this.tY = this.tZ = this.roll = 0;
+    this.sil(); const A = this.A = (t => new Asker(t || 'operator', null, t ? takimKol(t, Asker.kemikAd) : kolGeo(), true))(W.oyuncu?.asker.takim); A.mesh.castShadow = false; if (W.oyuncu?.asker.takim) { A.mesh.receiveShadow = false; A.mal.color.setScalar(.72); } /* gövdenin gölgesi çıplak kolda benek yapıyordu */ this.G = new T.Group(); this.G.matrixAutoUpdate = false; this.G.add(A.kok); W.sahne.add(this.G); this.G.visible = false; this.ad = null; this.pit = 0; this.ads = 0; this.tY = this.tZ = this.roll = 0;
     for (const k of ['atesDur', 'tabDur']) if (!R0[k]) { A.silahTak(k === 'tabDur' ? 'tabanca' : 'karabina'); A.ust.oyna(k, { gecis: 0, yeniden: true }); A.ust.g = 1; A.ust.guncel(0); A.guncel(0); R0[k] = A.silahKok.matrixWorld.clone().invert(); }
   },
   sil() { this.G?.removeFromParent(); this.A?.sil(); this.A = null; },

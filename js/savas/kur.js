@@ -1,4 +1,5 @@
 // "Kar Körlüğü" yükleyicisi: haritaları, araçları ve bölüm sınıflarını tanıtır. İlk girişte iner.
+import { takim as kilikTakim } from './kilik.js';
 import * as T from 'three';
 import { W } from '../dunya.js';
 import { PI, uz, rnd, kayit } from '../cekirdek.js';
@@ -104,9 +105,9 @@ function sahneKur(h, i) {
 // --- konuşmayan, dövüşmeyen yol arkadaşı
 /** hikâye kişilerinin kıyafeti: [yuz, sac, sakal, ust, dis, alt, ayak, el, kusam, taki, goz, rSac, rUst, rDis, rAlt] */
 const KILIK = { Voskan: '111131100015400', Rezan: '332112300000000', Ahmet: '440221000005040' };
-W.isitKod = Object.values(KILIK);
+W.isitKod = Object.values(KILIK).map(k => () => kilikTakim(k));
 class Sivil extends Yoldas {
-  constructor(ad, x, z, o = {}) { super(ad, x, z, { renk: 0x9a9182, ...o }); this.sivil = 1; const t = W.kiyafet?.takim(KILIK[ad]); if (t) { this.asker.giy(t); this.asker.mal.color.set(0xffffff); } const A = this.asker; A.silah.visible = false; const oyna = A.ust.oyna.bind(A.ust); A.ust.oyna = (p, s) => oyna({ atesDur: 'yuru', tasi: 'nobet', kos: 'jog' }[p] || p, s); }
+  constructor(ad, x, z, o = {}) { super(ad, x, z, { renk: 0x9a9182, ...o }); this.sivil = 1; const t = kilikTakim(KILIK[ad]); if (t) { this.asker.giy(t); this.asker.mal.color.set(0xffffff); } const A = this.asker; A.silah.visible = false; const oyna = A.ust.oyna.bind(A.ust); A.ust.oyna = (p, s) => oyna({ atesDur: 'yuru', tasi: 'nobet', kos: 'jog' }[p] || p, s); }
   hedefBul() { return null; }
   guncel(dt) { super.guncel(dt); this.asker.ik = 0; }
 }
