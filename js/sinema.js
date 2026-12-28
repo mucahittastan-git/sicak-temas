@@ -6,9 +6,9 @@ import { KES } from './harita.js';
 import { ses } from './ses.js';
 import { anahtar, hazirla, hazir, cal } from './seslendir.js';
 
-const el = $('#altyazi'), kart = $('#kart'), RENK = { Mehmet: '#ebe5d5', Defne: '#8fd0ff', Mücahit: '#6fe39a', Ahmet: '#ecb629', 'Kara Miralay': '#ff6a50', Nurullah: '#c9b6ff', Voskan: '#d9c08a', Rezan: '#ff8a5c', Sorgucu: '#9fb0bd', 'Bir ses': '#c9b6ff' }; let q = [], kal = 0, bekle = 0;
+const el = $('#altyazi'), kart = $('#kart'), RENK = { Mehmet: '#ebe5d5', Defne: '#8fd0ff', Mücahit: '#6fe39a', Ahmet: '#ecb629', 'Kara Miralay': '#ff6a50', Nurullah: '#c9b6ff', Voskan: '#d9c08a', Rezan: '#ff8a5c', Sorgucu: '#9fb0bd', Halil: '#ffd9a0', 'Bekçi': '#ff7a5c', 'Bir ses': '#c9b6ff' }; let q = [], kal = 0, bekle = 0;
 /** 'Bir ses' henüz tanınmayan Nurullah'dır; (kayıt) ve uzaktakiler telsizden duyulur */
-const kimin = k => k === 'Bir ses' ? 'Nurullah' : k, uzakta = (kim, soz) => /^\(kayıt\)/.test(soz) || kim === 'Defne' || kim === 'Rezan' && !W.gorev?.R || kim === 'Ahmet' && !W.sorgu && !W.gorev?.C && !(W.gorev?.P && !W.gorev.P.oldu) || kim === 'Mücahit' && !W.gorev?.D || kim === 'Nurullah' && !W.gorev?.Y; let calan = null, bekT = 0;
+const kimin = k => k === 'Bir ses' ? 'Nurullah' : k === 'Bekçi' ? 'Halil' : k, uzakta = (kim, soz) => /^\(kayıt\)/.test(soz) || kim === 'Defne' || kim === 'Rezan' && !W.gorev?.R || kim === 'Ahmet' && !W.sorgu && !W.gorev?.C && !(W.gorev?.P && !W.gorev.P.oldu) || kim === 'Mücahit' && !W.gorev?.D || kim === 'Nurullah' && !W.gorev?.Y; let calan = null, bekT = 0;
 export const telsiz = {
   /** L: [[kim, söz, süre?], ...] sırayla gösterir; kim boşsa anlatım */
   de(L) { q.push(...L); for (const s of q.slice(0, 3)) hazirla(anahtar(kimin(s[0]), s[1])); },

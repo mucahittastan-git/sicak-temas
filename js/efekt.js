@@ -91,12 +91,12 @@ class Sacinti { // kovan, moloz, şarjör: basit fizikli küçük parçalar
 }
 const BEY = [1, 1, 1], ATES = [1, .72, .34], KOR = [1, .36, .08], DUM = [.55, .52, .54], KOYU = [.11, .1, .11], TOZ = [.62, .55, .5], KANR = [.42, .012, .012], KANK = [.2, .004, .006];
 /** zemine ve engele göre kopan parçanın rengi: [toz, parça] */
-const RENK = { beton: [[.66, .61, .55], [.33, .31, .28]], doseme: [[.60, .57, .53], [.19, .18, .165]], metal: [[.7, .7, .72], [.14, .14, .15]], tahta: [[.62, .47, .31], [.42, .26, .13]], cuval: [[.75, .62, .4], [.4, .32, .2]], cam: [[.8, .9, .95], [.8, .9, .95]], kar: [[.93, .95, 1], [.86, .9, .97]], buz: [[.85, .92, 1], [.8, .88, .96]], toprak: [[.42, .33, .24], [.12, .085, .055]] };
+const RENK = { beton: [[.66, .61, .55], [.33, .31, .28]], doseme: [[.60, .57, .53], [.19, .18, .165]], metal: [[.7, .7, .72], [.14, .14, .15]], tahta: [[.62, .47, .31], [.42, .26, .13]], cuval: [[.75, .62, .4], [.4, .32, .2]], cam: [[.8, .9, .95], [.8, .9, .95]], kar: [[.93, .95, 1], [.86, .9, .97]], buz: [[.85, .92, 1], [.8, .88, .96]], toprak: [[.42, .33, .24], [.12, .085, .055]], kum: [[.78, .62, .43], [.40, .29, .18]] };
 /** yontulmamış taş: köşeleri oynatılmış çokyüzlü */
 const tasGeo = () => { const g = new T.IcosahedronGeometry(.05, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .55 + .75 * nz(x * 34 + 9, y * 34 + z * 51 + 20); p.setXYZ(i, x * k * 1.25, y * k * .8, z * k); } g.computeVertexNormals(); return g; };
 const icte = (x, z, [a, b, c, d]) => Math.abs(x - a) < c && Math.abs(z - b) < d;
 /** basılan yerin cinsi; oyuğun, tozun ve kopan parçanın görünüşünü belirler */
-export function zeminTur(x, z) { const H = W.harita; if (!H) return 'doseme'; if (H.B?.gol && icte(x, z, H.B.gol)) return 'buz'; if (H.icinde(x, z)) return 'doseme'; return KAR.uKar.value > 0 ? 'kar' : H.toprak ? 'toprak' : 'doseme'; }
+export function zeminTur(x, z) { const H = W.harita; if (!H) return 'doseme'; if (H.B?.gol && icte(x, z, H.B.gol)) return 'buz'; if (H.icinde(x, z)) return 'doseme'; return H.zemTur ? H.zemTur : KAR.uKar.value > 0 ? 'kar' : H.toprak ? 'toprak' : 'doseme'; }
 export class Efekt {
   constructor(sahne, dusuk) {
     this.s = sahne; const a = tex(atlas()); this.dusuk = dusuk; this.N = new Bulut(sahne, dusuk ? 260 : 460, a, false); this.I = new Bulut(sahne, dusuk ? 160 : 260, a, true); this.L = new Leke(sahne, dusuk ? 120 : 240); this.K = new Izler(sahne, dusuk); this.izli = []; this.tuten = [];
@@ -110,15 +110,15 @@ export class Efekt {
   dipGolge(L) { let n = 0; const m = this.dip.instanceMatrix.array; for (const k of L) { if (n >= 40 || k.gorun === false) continue; const s = k.oldu ? 1.5 : k.kay > 0 ? 1.3 : k.egik ? 1.12 : .92, o = n * 16; m.fill(0, o, o + 16); m[o] = m[o + 5] = m[o + 10] = s; m[o + 12] = k.x; m[o + 13] = .014; m[o + 14] = k.z; m[o + 15] = 1; n++; } this.dip.count = n; this.dip.instanceMatrix.needsUpdate = true; }
   parla(x, y, z, g, renk = 0xffb464, sure = .06, uzk = 12) { const l = this.isik[0].userData.t > 0 && this.isik[0].userData.t < (this.isik[0].userData.s || 0) && this.isik[0].userData.g > g ? this.isik[1] : this.isik[0]; l.position.set(x, y, z); l.color.set(renk); l.distance = uzk; l.userData = { t: sure, s: sure, g }; }
   namlu(p, dx, dz, tip) {
-    const sus = tip === 'susturuculu', b = { pompali: 1.7, keskin: 1.6, lmg: 1.2, tabanca: .75, makineli: .8, mikro: .7, altipatlar: 1.25, yari: 1.35, otopompa: 1.6, agirmak: 1.35, bombaatar: .8 }[tip] || 1;
-    if (!sus) { this.I.at(p.x + dx * .12, p.y, p.z + dz * .12, dx, 0, dz, { o: .05, s0: .62 * b, s1: .42 * b, k: 4, c: [1, .84, .55] }); this.I.at(p.x + dx * .3, p.y, p.z + dz * .3, dx * 4, 0, dz * 4, { o: .045, s0: .24 * b, k: 6, en: 4.2, c: ATES, yon: 1 }); this.I.at(p.x, p.y, p.z, 0, 0, 0, { o: .07, s0: 1.9 * b, k: 3, c: [.5, .27, .1], a: .7 }); this.parla(p.x + dx * .3, p.y + .2, p.z + dz * .3, 26 * b, 0xffa552, .06, 9); for (let i = 0; i < 3; i++) this.I.at(p.x, p.y, p.z, dx * rnd(8, 16) + rnd(-3, 3), rnd(-1, 2), dz * rnd(8, 16) + rnd(-3, 3), { o: rnd(.08, .16), s0: .05, k: 6, en: 4, yon: 1, c: ATES, d: 4 }); }
+    const sus = tip === 'susturuculu', b = { pompali: 1.7, keskin: 1.6, lmg: 1.2, tabanca: .75, makineli: .8, mikro: .7, altipatlar: 1.25, yari: 1.35, otopompa: 1.6, agirmak: 1.35, bombaatar: .8, ray: 1.7, percin: 1.1 }[tip] || 1, E = { ark: [[.62, .86, 1], [.35, .68, 1], [.10, .24, .5], 0x74bcff], ray: [[1, .72, .55], [1, .42, .2], [.5, .16, .06], 0xff6a34] }[tip] || [[1, .84, .55], ATES, [.5, .27, .1], 0xffa552]; // elektrikli silahın alevi mavi
+    if (!sus) { this.I.at(p.x + dx * .12, p.y, p.z + dz * .12, dx, 0, dz, { o: .05, s0: .62 * b, s1: .42 * b, k: 4, c: E[0] }); this.I.at(p.x + dx * .3, p.y, p.z + dz * .3, dx * 4, 0, dz * 4, { o: .045, s0: .24 * b, k: 6, en: 4.2, c: E[1], yon: 1 }); this.I.at(p.x, p.y, p.z, 0, 0, 0, { o: .07, s0: 1.9 * b, k: 3, c: E[2], a: .7 }); this.parla(p.x + dx * .3, p.y + .2, p.z + dz * .3, 26 * b, E[3], .06, 9); for (let i = 0; i < 3; i++) this.I.at(p.x, p.y, p.z, dx * rnd(8, 16) + rnd(-3, 3), rnd(-1, 2), dz * rnd(8, 16) + rnd(-3, 3), { o: rnd(.08, .16), s0: .05, k: 6, en: 4, yon: 1, c: E[1], d: 4 }); }
     if (Math.random() < (sus ? .9 : .6)) this.N.at(p.x + dx * .2, p.y, p.z + dz * .2, dx * 1.6 + rnd(-.2, .2), .5, dz * 1.6 + rnd(-.2, .2), { o: rnd(.5, 1), s0: .12, s1: .62 * b, k: Math.random() * 3 | 0, c: [.75, .72, .7], a: .2, d: 3, vr: rnd(-1, 1) });
   }
   iz(a, bx, by, bz, renk = 0xffe2b0, kal = 1) { const i = this.izler.find(i => i.t > .1); if (!i) return; const m = i.m, l = Math.hypot(bx - a.x, by - a.y, bz - a.z); if (l < 1) return; i.t = 0; i.l = l; i.a = i.a ? i.a.copy(a) : a.clone(); m.lookAt; m.position.copy(a); m.lookAt(bx, by, bz); i.dx = (bx - a.x) / l; i.dy = (by - a.y) / l; i.dz = (bz - a.z) / l; m.material.color.set(renk); m.scale.set(kal, kal, 1); m.visible = true; }
   /** mermi bir yüzeye girdi. n: yüzeyin yönü ve engeli {nx, ny, nz, e}, guc: merminin ağırlığı (1 tüfek) */
   carp(x, y, z, n, tip, guc = 1) {
     let t = tip === 'metal' || tip === 'patlar' ? 'metal' : tip === 'tahta' || tip === 'cuval' || tip === 'cam' ? tip : 'beton'; if (n.ny > .9 && !n.e) t = zeminTur(x, z);
-    if (tip !== 'yok' && tip !== 'cam') { const yer = t === 'toprak' || t === 'kar'; this.K.duvar(t === 'doseme' ? 'beton' : t, x, y, z, (t === 'metal' ? .13 : t === 'tahta' ? .26 : t === 'cuval' ? .17 : yer ? .38 : .42) * guc * rnd(.8, 1.2), n, t === 'tahta' ? Math.atan2(-n.nx, -n.nz) : undefined); }
+    if (tip !== 'yok' && tip !== 'cam') { const yer = (t === 'toprak' || t === 'kum') || t === 'kar'; this.K.duvar(t === 'doseme' ? 'beton' : t, x, y, z, (t === 'metal' ? .13 : t === 'tahta' ? .26 : t === 'cuval' ? .17 : yer ? .38 : .42) * guc * rnd(.8, 1.2), n, t === 'tahta' ? Math.atan2(-n.nx, -n.nz) : undefined); }
     this.vurus(x, y, z, n, t, guc);
   }
   /** iz bırakmadan vuruş: kıvılcım, toz, kopan parça ve ses. Hareketli gövdeler (robot, araç) için de bu çağrılır. t: metal, beton, doseme, tahta, cuval, cam, buz, kar, toprak */
@@ -128,7 +128,7 @@ export class Efekt {
       I.at(x + nx * .03, y + ny * .03, z + nZ * .03, 0, 0, 0, { o: .06, s0: .5 * guc, s1: .2, k: 13, c: [1, .86, .6] }); I.at(x + nx * .02, y + ny * .02, z + nZ * .02, 0, 0, 0, { o: .5, s0: .1 * guc, s1: .05, k: 3, c: [1, .5, .15], c1: KOR, a: .9 });
       kat(11, () => { const h = rnd(2, 9); I.at(x, y, z, nx * h + rnd(-3.4, 3.4), ny * h + rnd(-.5, 4.5), nZ * h + rnd(-3.4, 3.4), { o: rnd(.14, .5), s0: rnd(.022, .042), k: 6, en: rnd(3, 7), yon: 1, c: [1, .88, .6], c1: KOR, g: 13, d: 1 }); }); kat(1.4, () => N.at(x, y, z, nx * .8, ny + .4, nZ * .8, { o: rnd(.3, .6), s0: .06, s1: .34, k: Math.random() * 3 | 0, c: [.6, .6, .62], a: .3, d: 3 }));
     } else {
-      const yumusak = t === 'kar' || t === 'toprak' || t === 'cuval', b = guc * (yumusak ? 1.15 : 1);
+      const yumusak = t === 'kar' || (t === 'toprak' || t === 'kum') || t === 'cuval', b = guc * (yumusak ? 1.15 : 1);
       // yüzeyden dik fışkıran huzme, ardından yerinde asılı kalan toz
       kat(3.4, i => { const h = rnd(1.6, 4.6) * b; N.at(x + nx * .04, y + ny * .04, z + nZ * .04, nx * h + rnd(-.6, .6), ny * h + rnd(0, .9), nZ * h + rnd(-.6, .6), { o: rnd(.25, .6), s0: .07, s1: rnd(.28, .55) * b, k: 14, c: toz, a: .85, d: 5.5, vr: rnd(-2, 2) }); }); kat(1.3, () => N.at(x + nx * .1, y + ny * .1, z + nZ * .1, nx * .5, ny * .4 + .1, nZ * .5, { o: rnd(.8, 1.6), s0: .16, s1: .75 * b, k: 14, c: toz, a: .34, d: 1.8, vr: rnd(-.6, .6) }));
       if (yumusak && ny > .5) kat(1.6, () => N.at(x, y + .1, z, rnd(-.3, .3), rnd(1.6, 2.8), rnd(-.3, .3), { o: rnd(.3, .5), s0: .16, s1: .62 * b, k: 12, c: toz, a: .95, d: 2, g: 7, r: rnd(-.35, .35) }));
@@ -136,7 +136,7 @@ export class Efekt {
       if (t !== 'cam') kat(t === 'cuval' ? 0 : t === 'tahta' ? 5 : 4, () => this.moloz.at(x + nx * .04, y + ny * .04, z + nZ * .04, nx * rnd(.8, 3.6) + rnd(-1, 1), ny * rnd(1, 3) + rnd(.3, 2.4), nZ * rnd(.8, 3.6) + rnd(-1, 1), (t === 'tahta' ? rnd(.35, .8) : rnd(.18, .62)) * Math.min(1.3, guc), par, t === 'tahta' ? .22 : 1));
       if (t === 'cuval') kat(7, () => N.at(x + nx * .05, y, z + nZ * .05, nx * rnd(.3, .8), rnd(-.2, .3), nZ * rnd(.3, .8), { o: rnd(.4, .8), s0: rnd(.03, .06), k: 3, c: par, g: 7, tut: .8 })); // delikten akan kum
     }
-    const ad = t === 'cuval' || t === 'kar' || t === 'toprak' ? 'dusus' : t === 'doseme' || t === 'buz' ? 'beton' : t; ses.yer(ad + (Math.random() * (t === 'cam' ? 2 : 3) | 0), x, z, t === 'metal' ? .5 : .4);
+    const ad = t === 'cuval' || t === 'kar' || (t === 'toprak' || t === 'kum') ? 'dusus' : t === 'doseme' || t === 'buz' ? 'beton' : t; ses.yer(ad + (Math.random() * (t === 'cam' ? 2 : 3) | 0), x, z, t === 'metal' ? .5 : .4);
   }
   /** mermi ete girince: sis, damla, arkaya sıçrama */
   kan(x, y, z, dx, dz, g = 1, fizik) {
@@ -164,7 +164,7 @@ export class Efekt {
   patlama(x, z, g = 1, y = .4, F) {
     const tur = F ? this.yaraAc(x, z, g, y, F) : zeminTur(x, z), [toz, par] = RENK[tur], n = this.dusuk ? .55 : 1, N = this.N, I = this.I, yerde = y < .95, kat = (k, f) => { for (let i = 0; i < k * n; i++) f(rnd(TAU), i); }; if (!F) this.L.koy(5, x, 0, z, 4.4 * g, .95);
     const v = Math.random() * 2 | 0; ses.yer('patlama' + v, x, z, 1.5, { yakin: 7, uzak: 75 }); ses.yer('patlama' + (1 - v), x, z, .8, { yakin: 8, uzak: 90, hiz: .58, yan: .4 }); // altta kalın gümbürtü
-    if (F) for (let i = 0; i < 5; i++) W.sonra(rnd(.55, 1.5), () => ses.yer((yerde && (tur === 'kar' || tur === 'toprak') ? 'dusus' : 'beton') + (Math.random() * 3 | 0), x + rnd(-3, 3), z + rnd(-3, 3), rnd(.12, .26), { hiz: rnd(.75, 1.15) })); // yağan parçalar
+    if (F) for (let i = 0; i < 5; i++) W.sonra(rnd(.55, 1.5), () => ses.yer((yerde && (tur === 'kar' || (tur === 'toprak' || tur === 'kum')) ? 'dusus' : 'beton') + (Math.random() * 3 | 0), x + rnd(-3, 3), z + rnd(-3, 3), rnd(.12, .26), { hiz: rnd(.75, 1.15) })); // yağan parçalar
     this.parla(x, 1.6, z, 460 * g, 0xffa04a, .5, 26);
     I.at(x, y + .5, z, 0, 0, 0, { o: .09, s0: 5.5 * g, s1: 8 * g, k: 13, c: [1, .93, .78] }); I.at(x, y + .5, z, 0, 0, 0, { o: .3, s0: 3 * g, s1: 7.5 * g, k: 3, c: [1, .62, .3], c1: [.5, .12, .02], a: .8 });
     // ateş topu: önce sarı beyaz, sönerken kızıl ve is

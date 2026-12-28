@@ -41,7 +41,7 @@ export function zeminKur(h, ISIKR) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vZ;uniform sampler2D uP,uC,uCn;uniform vec4 uB,uPl;uniform vec3 uD,uTr,uGk;float disM,suM,tpM;' + (h.cukur ? 'uniform vec4 uCk;' : ''))
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (h.cukur ? '\n{vec2 q=abs(vZ-uCk.xy)-uCk.zw;if(max(q.x,q.y)<0.)discard;}' : ''))
       .replace('#include <map_fragment>', `vec4 ps=texture2D(uP,vZ/(2.*uB.zw)+.5);vec3 pk=ps.rgb*ps.rgb*${KAT};
-disM=smoothstep(0.,.02,max(abs(vZ.x)-uB.x-.3,abs(vZ.y)-uB.y-.3));suM=max(0.,ps.a*2.-1.)*(1.-disM);
+disM=smoothstep(${h.kenarYumus ? '-5.,2.5' : '0.,.02'},max(abs(vZ.x)-uB.x-.3,abs(vZ.y)-uB.y-.3));suM=max(0.,ps.a*2.-1.)*(1.-disM);
 vec3 ck=texture2D(uC,vZ*.19).rgb,ck2=texture2D(uC,vZ.yx*.043+.37).rgb;
 ${pl ? `tpM=disM;vec3 ic=pk;${pl > 1.5 ? 'ic*=.35+2.9*texture2D(map,vMapUv*2.3).g;' : ''}` : `tpM=max(disM,max(0.,1.-ps.a*2.));vec3 ic=diffuseColor.rgb*texture2D(map,vMapUv).rgb*pk;{float ly=dot(ck,vec3(.3,.6,.1));tpM=smoothstep(.0,.55,tpM*1.7-.55+(ly-.15)*1.6*(1.-tpM));}`}
 ${pl ? `{vec2 q=vZ/uPl.y,f=abs(fract(q)-.5);float w=fwidth(q.x)+.001;ic*=1.-${pl < 1.5 ? '.35' : pl < 2.5 ? '.12' : '.3'}*max(smoothstep(.5-.008-w,.5-.003,f.x),smoothstep(.5-.008-w,.5-.003,f.y));}` : `{vec2 f=abs(fract(vZ/3.)-.5);float w=fwidth(vZ.x)/3.+.002;ic*=1.-.46*max(smoothstep(.5-.006-w,.5-.004,f.x),smoothstep(.5-.006-w,.5-.004,f.y));}`}
@@ -49,7 +49,7 @@ vec3 top=ck*(.7+3.4*dot(ck2,vec3(.33)));vec3 dt=top*mix(uTr,uD,disM);dt=mix(dt,t
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${pl ? 'uPl.z' : 'clamp(.62+.42*dot(pk,vec3(.33)),.3,1.)'},1.,tpM);roughnessFactor=mix(roughnessFactor,.05,suM);`)
       .replace('#include <normal_fragment_maps>', `vec3 duzN=normal;{vec3 a=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;${az ? '' : 'vec3 b=texture2D(uCn,vZ*.19).xyz*2.-1.;b.xy*=1.5;a=mix(a,b,tpM);'}normal=normalize(tbn*vec3(a.xy*normalScale,a.z));}normal=normalize(mix(normal,duzN,max(suM*.97,${pl ? '(1.-uPl.w)*(1.-disM)' : '0.'})));`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGk*suM*.045;');
-  }; m.customProgramCacheKey = () => 'zemin' + (pl < 1 ? 0 : pl < 1.5 ? 1 : pl < 2.5 ? 2 : 3) + to + (az ? 'a' : '') + (h.cukur ? 'c' : '');
+  }; m.customProgramCacheKey = () => 'zemin' + (pl < 1 ? 0 : pl < 1.5 ? 1 : pl < 2.5 ? 2 : 3) + to + (az ? 'a' : '') + (h.cukur ? 'c' : '') + (h.kenarYumus ? 'y' : '');
   const W = h.kat ? h.w + .9 : h.w + 70, D = h.kat ? h.d + .9 : h.d + 70, g = new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * W / 3.4, u.getY(i) * D / 3.4);
   const z = new T.Mesh(g, m); z.receiveShadow = true; h.g.add(z); h.cop.push(g, m, rt);
   let ren = null; // hangi çizicide pişti

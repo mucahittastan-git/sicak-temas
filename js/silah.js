@@ -30,12 +30,19 @@ export const SILAH = {
   roketatar: { ad: 'RK-2 Roketatar', ar: 1, h: 340, s: 1, y: 8, d: 2.9, sp: .004, tep: 2.6, roket: 1, duz: 1, uz: 70, ses: 45, hizli: .88 },
   tabanca: { yuva: 2, grup: 'tab', ad: 'T-17 Tabanca', ar: .15, h: 30, s: 15, y: 90, d: 1.45, sp: .022, tep: .5, uz: 24, ses: 24, ac: 0, hizli: 1.05, acik: 'Yedek silah, çabuk dolar.' },
   ak: { ad: 'AK', ar: .1, h: 9, s: 30, d: 2.6, sp: .05, tep: .6, oto: 1, uz: 40, ses: 34 },
-  lmg: { ad: 'LMG', ar: .085, h: 7, s: 70, d: 4.2, sp: .075, tep: .5, oto: 1, uz: 40, ses: 36 }
+  lmg: { ad: 'LMG', ar: .085, h: 7, s: 70, d: 4.2, sp: .075, tep: .5, oto: 1, uz: 40, ses: 36 },
+  // robot silahları (js/kasaba). iz: mermi izinin rengi
+  ark: { ad: 'Ark', ar: .13, h: 7, s: 40, d: 2.5, sp: .045, tep: .35, oto: 1, uz: 30, ses: 32, kovansiz: 1, iz: 0x7fcaff },
+  ray: { ad: 'Ray', ar: 1.3, h: 46, s: 6, d: 2.8, sp: .002, tep: 2, uz: 60, ses: 42, del: 1, surgu: 1, kovansiz: 1, iz: 0xff7a48 },
+  percin: { ad: 'Perçin', ar: .12, h: 8, s: 45, d: 3.4, sp: .06, tep: .7, oto: 1, uz: 34, ses: 36, kovansiz: 1, iz: 0xffc27a }
 };
 /** yerden alınan düşman silahları: oyuncunun elinde bu değerler geçer, düşmanınki değişmez */
 export const ALINAN = {
   ak: { ad: 'AK-7 Tüfek', h: 38, y: 120, sp: .024, tep: .72, uz: 32, ac: 0 },
-  lmg: { ad: 'LM-9 Ağır Makineli', h: 34, y: 140, d: 4, sp: .04, tep: .66, uz: 34, ac: 0, hizli: .87 }
+  lmg: { ad: 'LM-9 Ağır Makineli', h: 34, y: 140, d: 4, sp: .04, tep: .66, uz: 34, ac: 0, hizli: .87 },
+  ark: { ad: 'Ark Tüfeği', h: 36, y: 120, sp: .016, uz: 26, ac: 0 },
+  ray: { ad: 'Ray Topu', h: 190, y: 18, sp: .002, uz: 60, ac: 0, hizli: .92 },
+  percin: { ad: 'Perçin Makinesi', h: 52, y: 135, d: 3, sp: .03, tep: .8, uz: 32, ac: 0, hizli: .9 }
 };
 const v0 = new T.Vector3(), v1 = new T.Vector3();
 const vurulabilir = k => k.kukla ? [] : k.taraf === 'oyuncu' ? [W.dusman, W.hedef] : k.yoldas ? [W.dusman, W.hedef] : [[W.oyuncu, ...W.dost]];
@@ -49,7 +56,7 @@ export function mermi(o) {
   aracCamMermi(o, X, Y, Z, son); const guc = clamp(Math.sqrt(o.h / 36), .72, 1.7);
   if (R && son === R.t && !(vurdu && !o.del)) { const x = o.x + X * R.t, y = o.y + Y * R.t, z = o.z + Z * R.t; W.efekt.carp(x, y, z, R, R.e.tip, guc); if (R.e.varil) varilVur(R.e.varil, o.h, o.kim); }
   else if (!vurdu && zemin < o.menzil && !R) W.efekt.carp(o.x + X * son, .01, o.z + Z * son, { nx: 0, ny: 1, nz: 0 }, 'beton', guc);
-  W.efekt.iz(o.cik, o.x + X * son, o.y + Y * son, o.z + Z * son, o.kim.taraf === 'oyuncu' ? 0xffe6b8 : 0xff9a5c); return vurdu;
+  if (!W.isinCiz?.(o, o.x + X * son, o.y + Y * son, o.z + Z * son, vurdu)) W.efekt.iz(o.cik, o.x + X * son, o.y + Y * son, o.z + Z * son, SILAH[o.silah]?.iz || (o.kim.taraf === 'oyuncu' ? 0xffe6b8 : 0xff9a5c)); return vurdu;
 }
 /** tek atış: saçma sayısı, kovan, alev, ses */
 export function atisYap(k, a, dy, y, spread, boost = 1) {

@@ -26,6 +26,7 @@ export const BAGIR = {
 const son = {}, SES = { dusman: 3 }; let genelT = -9;
 /** k: konuşan kişi (yeri için). Aynı anda tek bağırış, aynı tür arka arkaya gelmez */
 export function bagir(kim, tur, k, sans = 1) {
+  if (kim === 'dusman' && k.T?.robot && !k.T.kan) return k.ses_?.(tur, sans); // robot konuşmaz, öter
   if (!SOZ.genel?.length || W.sin || W.bitti || W.sessiz || Math.random() > sans || W.t < genelT || W.t - (son[kim + tur] ?? -99) < (kim === 'dusman' ? 9 : 14)) return; if (kim !== 'dusman' && W.konusma) return; const o = W.oyuncu; if (!o || o.oldu && kim !== 'dusman') return; if (uz(k.x, k.z, o.x, o.z) > 26) return;
   const L = BAGIR[kim]?.[tur]; if (!L) return; const a = anahtar(SES[kim] ? kim + (1 + (k.no || 0) % SES[kim]) : kim, L[Math.random() * L.length | 0]); if (!yer.has(a)) return; hazirla(a); son[kim + tur] = W.t; genelT = W.t + 2.1; const c = cozuk.get(a); let n = 0;
   const dene = () => { if (c?.b) { if (!W.sin && !W.bitti) ses.konus(c.b, k === o ? { g: .8 } : { x: k.x, z: k.z, g: W.konusma ? .5 : .95, engel: W.duyum(k) }); } else if (c && !c.yok && n++ < 8) setTimeout(dene, 25); }; dene();

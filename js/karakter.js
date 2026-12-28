@@ -39,7 +39,7 @@ export const NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 let dR, dN; const dokular = () => { if (!dR) { dR = dokuAc(ASKERDOKU.r); dN = dokuAc(ASKERDOKU.n); for (const t of [dR, dN]) { t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 8; } } return [dR, dN]; }; dokular();
 /** kumaş kırışığı, dikiş, kolan ve yüz ortak atlastan gelir; kamuflaj ve kan duruş uzayında hesaplanır */
-function malzeme(elde) {
+export function malzeme(elde) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0, map: dR }); if (!LOD.uzak) { m.normalMap = dN; m.normalScale.setScalar(1); }
   m.userData.u = { uKan: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -9, 0, 0)) }, uFlas: { value: 0 }, uKis: { value: 0 } }; // uKis: kumaş kar kamuflajına döner, ten değişmez
   m.onBeforeCompile = s => {
@@ -117,7 +117,7 @@ export class Asker {
     this.kok = new T.Group(); this.kemik = ISK.map(b => { const k = new T.Bone(); k.position.fromArray(b.p); k.quaternion.fromArray(b.q); return k; });
     ISK.forEach((b, i) => { if (b.ata >= 0) this.kemik[b.ata].add(this.kemik[i]); }); this.kok.add(this.kemik[0]);
     for (const [n, q] of Object.entries(KLIPLER.parmak)) this.kemik[ix[n]].quaternion.fromArray(q);
-    this.mal = G ? G.malzeme() : malzeme(elde); this.mesh = new T.SkinnedMesh(geoOzel || (G ? G.geo : askerGeo(ad)), this.mal); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.mesh.frustumCulled = false; this.mesh.onBeforeShadow = golgeAc; this.mesh.onAfterShadow = golgeKapa; this.mesh.onBeforeRender = cizAc; this.kok.add(this.mesh);
+    this.mal = G ? G.malzeme() : (geo[ad]?.userData.mal || malzeme)(elde); this.mesh = new T.SkinnedMesh(geoOzel || (G ? G.geo : askerGeo(ad)), this.mal); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.mesh.frustumCulled = false; this.mesh.onBeforeShadow = golgeAc; this.mesh.onAfterShadow = golgeKapa; this.mesh.onBeforeRender = cizAc; this.kok.add(this.mesh);
     this.kok.updateMatrixWorld(true); this.bagla(G, geoOzel);
     this.alt = new Katman('atesDur'); this.ust = new Katman('atesDur'); this.tum = null; this.tumG = 0;
     this.yon = 0; this.nisan = 0; this.kalca = 0; this.tepme = 0; this.egil = 0; this.ik = 1; this.kanN = 0; this.flas = 0; this.kisa = false; this.titre = 0; this.gizli = false;

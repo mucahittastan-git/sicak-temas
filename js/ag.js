@@ -3,7 +3,7 @@ import { W } from './dunya.js';
 import { clamp, kayit } from './cekirdek.js';
 import { benimKod, kodTemizle } from './kiyafet.js';
 const HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ON = 'sicaktemas5-', AZAMI = 4;
-const say = (v, a, b, y = 0) => Number.isFinite(v) ? clamp(v, a, b) : y, AGV = 10 /* ileti biçimi değişince artar */, temizAd = s => String(s ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) || 'Oyuncu';
+const say = (v, a, b, y = 0) => Number.isFinite(v) ? clamp(v, a, b) : y, AGV = 11 /* ileti biçimi değişince artar */, temizAd = s => String(s ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) || 'Oyuncu';
 export const KOD_BOY = 5, kodTemiz = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, KOD_BOY);
 /** tarayıcı ve sayfa bu bağlantıya izin veriyor mu */
 /** karşı taraf yetişemiyorsa eski durumlar kuyrukta birikmesin; nasılsa yenisi gelir */

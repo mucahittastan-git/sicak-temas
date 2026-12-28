@@ -17,7 +17,7 @@ export const b64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (
 const AD = 'gb-temas';
 /** görünüşler: [kayıt numarası, ad], V tuşunun geçiş sırasıyla */
 export const GORUNUS = [[0, 'Üstten görünüş'], [2, 'Omuz kamerası'], [1, 'Birinci şahıs']];
-const ilk = { v: 1, ayar: { ses: .9, adim: 1, soz: 1, titre: 1, kan: 1, sars: 1, nisan: 1, q: 'oto', fps: 60, duy: 1, jiro: 0, jduy: 1, jters: 0, olcek: 1, sol: 0, lazer: 1, fpp: 0, kam: 1, fov: 66, giris: 1, zorluk: 1 }, ad: '', gorev: {}, rekor: {}, silah: 'karabina', silah2: 'tabanca', ogren: 0, parca: 0, ek: {}, gunluk: null, toplam: { oldurme: 0, kafa: 0, sure: 0 } };
+const ilk = { v: 1, ayar: { ses: .9, adim: 1, ortam: 1, soz: 1, titre: 1, kan: 1, sars: 1, nisan: 1, q: 'oto', fps: 60, duy: 1, jiro: 0, jduy: 1, jters: 0, olcek: 1, sol: 0, lazer: 1, fpp: 0, kam: 1, fov: 66, giris: 1, zorluk: 1 }, ad: '', gorev: {}, rekor: {}, silah: 'karabina', silah2: 'tabanca', ogren: 0, parca: 0, ek: {}, gunluk: null, toplam: { oldurme: 0, kafa: 0, sure: 0 } };
 let k; try { k = JSON.parse(localStorage[AD]); } catch { }
 export const kayit = { ...ilk, ...k, ayar: { ...ilk.ayar, ...k?.ayar }, gorev: { ...k?.gorev }, rekor: { ...k?.rekor }, ek: { ...k?.ek }, tanit: { ...k?.tanit }, toplam: { ...ilk.toplam, ...k?.toplam } };
 export const kaydet = () => { try { localStorage[AD] = JSON.stringify(kayit); } catch { } };

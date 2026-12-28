@@ -30,6 +30,7 @@ import { TUR } from './dusman.js';
 import { parcaMesh } from './ekler.js';
 import './zkayit.js';
 import './savaskayit.js';
+import './kasabakayit.js';
 import { jiroKur, jiroTanit } from './jiroskop.js';
 import { benim, benimKod, yukle as kiyafetYukle, hazir as kiyafetHazir, takim as kiyafetTakim } from './kiyafet.js';
 
@@ -45,7 +46,7 @@ const isindi = new Set;
 async function isit() {
   const g = new T.Group(); for (const [ad, mal] of [['bomba', metalMal], ['bomba', esyaMal]]) { const m = new T.Mesh(esyaGeo(ad), mal); m.castShadow = m.receiveShadow = true; g.add(m); } for (const p of ['kalkan', 'molotof', 'pala']) g.add(parcaMesh(p));
   const an = [...Object.keys(TUR), 'militan', 'yoldas'].filter(t => !isindi.has(t)).map(t => { isindi.add(t); const a = new Asker(t, g); a.siluet(true); return a; }); // düşman modelleri görev ortasında değil burada açılır
-  for (const kod of new Set([benimKod(), ...ag.oy.map(o => o.kar), ...(W.gorevAd?.oyku === 'savas' ? W.isitKod : [])])) { const t = !isindi.has(kod) && (kod.call ? kod() : kiyafetTakim(kod)); if (t) { isindi.add(kod); const a = new Asker(t, g); a.siluet(true); an.push(a); } }
+  for (const kod of new Set([benimKod(), ...ag.oy.map(o => o.kar), ...(W.gorevAd?.oyku === 'savas' ? W.isitKod : [])])) { const t = !isindi.has(kod) && (kod.call ? kod() : kiyafetTakim(kod)); if (t) { isindi.add(kod); const a = new Asker(t, g); a.siluet(true); an.push(a); } } if (W.gorevAd?.oyku === 'kasaba') for (const t of W.isitRobot || []) { const a = new Asker(t, g); a.siluet(true); an.push(a); }
   g.position.copy(kam.position); sahne.add(g);
   ren.setRenderTarget(kal.parla && par ? par.A : null); try { await ren.compileAsync(sahne, kam); } catch { } ren.setRenderTarget(null);
   const L = []; sahne.traverse(o => { L.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); ciz(); for (const [o, v, f] of L) { o.visible = v; o.frustumCulled = f; } g.removeFromParent(); for (const a of an) a.sil(); ciz();
