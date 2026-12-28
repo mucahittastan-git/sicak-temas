@@ -100,7 +100,7 @@ export class Hikaye extends Temel {
 for (const t of ['adim', 'bas', 'kulok', 'tel', 'duy', 'sis', 'son']) ag.EV_ILETI.add(t);
 /** Hikâyenin 2-4 kişilik hâli. Ev sahibi adımları, düşmanları ve telsizi yürütür; misafir aynı adımı kendi ekranında kurar.
  * Ara sahneyi herkes kendi izler, son izleyen bitirince adım başlar. Düşeni arkadaşı kaldırır, herkes düşerse kontrol noktasına dönülür. */
-class OrtakHikaye extends OrtakKat(Hikaye) {
+export class OrtakHikaye extends OrtakKat(Hikaye) {
   constructor(B, g) {
     super(B, g.ks); this.hz = new Set(); this.gel = new Set([0]); this.bekT = 0; if (!this.ev) this.bekleyen = undefined; this.bagla();
     const f = ag.say;
@@ -112,7 +112,7 @@ class OrtakHikaye extends OrtakKat(Hikaye) {
       dosya: m => { const e = W.esya.find(e => e.tur === 'dosya' && e.no === m.no); if (!e || this.dosya.has(e.no)) return; W.esya.splice(W.esya.indexOf(e), 1); e.m.removeFromParent(); e.h.removeFromParent(); super.belge(e); }
     }); this.boya();
   }
-  get yonet() { return this.ev; }
+  get yonet() { return this.ev; } /** sıradaki bölüm bu listeden bulunur */ get oyku() { return BOLUM; }
   defter() { return kayit.ortak ??= {}; } durdu() { return false; }
   // --- ev sahibinden herkese
   tel(L) { telsiz.de(L); if (this.ev) ag.yolla({ t: 'tel', L }); }
@@ -162,7 +162,7 @@ class OrtakHikaye extends OrtakKat(Hikaye) {
   finale(A) { this.cag = (this.cag || 0) + 1; this.hz.clear(); ag.yolla({ t: 'son', e: this.cag, o: this.olum }); super.finale(A); }
   bitti_() { if (!this.ev) return; const y = this.yildiz(); ag.yolla({ t: 'bit', y }); this.bitAl({ y }); }
   bitAl(m) {
-    if (W.bitti) return; W.bitti = true; this.yil = ag.say(m.y, 1, 3, 1) | 0; delete this.defter()[this.B.id]; kaydet(); W.hud.duyuru('GÖREV TAMAM'); const s = BOLUM[BOLUM.indexOf(this.B) + 1]; if (this.ev && s) ag.odaYaz(ag.mod, s.id); W.sonra(1.4, () => W.agBitti());
+    if (W.bitti) return; W.bitti = true; this.yil = ag.say(m.y, 1, 3, 1) | 0; delete this.defter()[this.B.id]; kaydet(); W.hud.duyuru('GÖREV TAMAM'); const L = this.oyku, s = L[L.indexOf(this.B) + 1]; if (this.ev && s) ag.odaYaz(ag.mod, s.id); W.sonra(1.4, () => W.agBitti());
   }
   yildiz() { return this.yil ?? super.yildiz(); }
   yildizYazi() { return `Gizli dosya ${this.dosya.size}/${this.B.dosya.length}. İkinci yıldız: bütün dosyaları bulun. Üçüncü yıldız: hiç kontrol noktasına dönmeden bitirin.`; }
@@ -194,10 +194,15 @@ function kayitTemiz(k, B) {
   if (!k || !B.adim[k.i]) return null; const f = ag.say, S = (Array.isArray(k.S) ? k.S : []).filter(s => Array.isArray(s) && SILAH[s[0]]).slice(0, 2).map(s => [s[0], f(s[1], 0, 1e6) | 0, f(s[2], 0, 300) | 0, f(s[3], 0, 999) | 0]);
   return { i: k.i | 0, S: S.length ? S : null, el: f(k.el, 0, 1) | 0, bomba: f(k.bomba, 0, 6, 2) | 0, sis: f(k.sis, 0, 6, 1) | 0, olum: f(k.olum, 0, 999) | 0, t: f(k.t, 0, 1e5) | 0, dosya: (Array.isArray(k.dosya) ? k.dosya : []).filter(n => B.dosya[n]) };
 }
-for (const [n, B] of BOLUM.entries()) GOREV.push({ id: B.id, hik: 1, no: n + 1, ad: B.ad, yer: B.yer, harita: B.harita, isik: B.isik, zor: B.zor ?? .46, z: 0, yazi: B.yazi, S: class extends Hikaye { constructor(s, g) { super(B, g?.devam && kayit.hikaye?.[B.id]); } }, O: class extends OrtakHikaye { constructor(s, g) { super(B, g); } } });
-const sira = id => GOREV.findIndex(g => g.hik && g.id === id), kk = id => { const k = kayit.ortak?.[id], B = BOLUM.find(b => b.id === id); return k?.i > 0 && B?.adim[k.i] ? [k, B] : null; };
-AG_MOD.hikaye = {
-  ad: 'Hikâye', sira: 0, zor: 1, harita: BOLUM.map((b, n) => [b.id, `${n + 1}. ${b.ad}`]), acik: id => sira(id) >= 0 && acikMi(sira(id)), yazi: id => BOLUM.find(b => b.id === id)?.yazi || '',
-  devam: id => { const k = kk(id); return k && `Devam et: ${k[1].adim[k[0].i].ad}`; }, ek: (id, devam) => { const k = devam && kk(id); return k ? { ks: k[0] } : {}; },
-  basla: m => { const i = sira(m.harita), B = BOLUM.find(b => b.id === m.harita); return i < 0 ? null : [i, { ag: 1, S: GOREV[i].O, ks: kayitTemiz(m.ks, B) }]; }
-};
+const sira = id => GOREV.findIndex(g => g.hik && g.id === id);
+/** bir hikâyeyi menüye ve oda modlarına tanıtır. ek: GOREV alanları (S, O sınıfları ya da yukle ile sonradan) */
+export function oykuTanit(mod, ad, no, L, ek) {
+  for (const [n, B] of L.entries()) GOREV.push({ id: B.id, hik: 1, oyku: mod, no: n + 1, ad: B.ad, yer: B.yer, harita: B.harita, isik: B.isik, zor: B.zor ?? .46, z: 0, yazi: B.yazi, ...ek(B) });
+  const kk = id => { const k = kayit.ortak?.[id], B = L.find(b => b.id === id); return k?.i > 0 && B?.adim[k.i] ? [k, B] : null; };
+  AG_MOD[mod] = {
+    ad, sira: no, zor: 1, harita: L.map((b, n) => [b.id, `${n + 1}. ${b.ad}`]), acik: id => sira(id) >= 0 && acikMi(sira(id)), yazi: id => L.find(b => b.id === id)?.yazi || '',
+    devam: id => { const k = kk(id); return k && `Devam et: ${k[1].adim[k[0].i].ad}`; }, ek: (id, devam) => { const k = devam && kk(id); return k ? { ks: k[0] } : {}; },
+    basla: m => { const i = sira(m.harita), B = L.find(b => b.id === m.harita); return i < 0 || !B ? null : [i, { ag: 1, S: GOREV[i].O, ks: kayitTemiz(m.ks, B) }]; }
+  };
+}
+oykuTanit('hikaye', 'Kayıp Frekans', 0, BOLUM, B => ({ S: class extends Hikaye { constructor(s, g) { super(B, g?.devam && kayit.hikaye?.[B.id]); } }, O: class extends OrtakHikaye { constructor(s, g) { super(B, g); } } }));

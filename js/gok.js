@@ -11,7 +11,7 @@ export const GOK = {
 };
 const GUR = 'float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5);}float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
 export function gokKur(ad, I, dusuk) {
-  const G = GOK[ad], B = dusuk ? 512 : 1024, kup = new T.WebGLCubeRenderTarget(B, { depthBuffer: false }), un = { ust: { value: C(G.ust) }, orta: { value: C(G.orta) }, ufuk: { value: C(G.ufuk) }, sil: { value: C(G.sil) }, bul: { value: C(G.bulut) }, gol: { value: C(G.golge) }, gun: { value: C(I.gun) }, yon: { value: new T.Vector3(...I.yon).normalize() }, yil: { value: G.y }, ort: { value: G.ort }, orm: { value: G.orman ? 1 : 0 }, kup: { value: kup.texture } };
+  const G = GOK[ad], B = dusuk ? 512 : 1024, kup = new T.WebGLCubeRenderTarget(B, { depthBuffer: false }), un = { ust: { value: C(G.ust) }, orta: { value: C(G.orta) }, ufuk: { value: C(G.ufuk) }, sil: { value: C(G.sil) }, bul: { value: C(G.bulut) }, gol: { value: C(G.golge) }, gun: { value: C(I.gun) }, yon: { value: new T.Vector3(...I.yon).normalize() }, yil: { value: G.y }, ort: { value: G.ort }, orm: { value: G.orman || 0 }, kup: { value: kup.texture } };
   const cizim = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { ...un, kup: { value: null } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 ust,orta,ufuk,bul,gol,gun,yon;uniform float yil,ort;varying vec3 d;${GUR}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<7;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return s;}
 float yog(vec2 p){vec2 w=vec2(fb(p*.9+2.),fb(p*.9+9.));return fb(p+w*1.1);}
@@ -27,7 +27,7 @@ float fb(vec2 p){return n(p)*.5+n(p*2.1+7.)*.27+n(p*4.3+3.)*.15+n(p*9.1)*.08;}
 void main(){vec3 k=normalize(d);float y=k.y;vec3 c=textureCube(kup,vec3(-k.x,k.yz)).rgb;c=c*c*2.;float s=max(0.,dot(k,yon));c+=gun*(pow(s,1400.)*7.+pow(s,60.)*.35)*(1.-yil*.6);
 if(yil>.5&&y>.04){vec2 q=vec2(atan(k.x,k.z)*42.,y*60.);float r=h(floor(q));vec2 f=fract(q)-.5;c+=vec3(.8,.88,1.)*step(.965,r)*smoothstep(.16,.0,length(f))*smoothstep(.05,.3,y)*.8;}
 if(y<.13){vec2 cd=normalize(k.xz);float a=atan(k.x,k.z),dag=.045+.05*fb(cd*2.6+9.)+.018*n(cd*14.+20.)+.004*n(cd*90.),bi=floor(a*34.),bl=.014+.042*h(vec2(bi,3.))*step(.42,h(vec2(bi,8.)));float vin=step(.93,h(vec2(floor(a*22.),5.)))*(1.-step(.07,abs(fract(a*22.)-.5)))*.085;
-vec3 sk=mix(sil,ufuk,.55-.2*smoothstep(0.,.09,y));c=mix(c,sk,smoothstep(.0015,-.0015,y-dag));if(orm>.5){float t=a*46.;bl=.030+.018*n(vec2(a*9.,1.))+.050*(1.-abs(fract(t)-.5)*2.)*(.35+.65*h(vec2(floor(t),4.)));vin=0.;}float o=max(bl,vin);c=mix(c,mix(sil,ufuk,.12),smoothstep(.0012,-.0012,y-o));
+vec3 sk=mix(sil,ufuk,.55-.2*smoothstep(0.,.09,y));c=mix(c,sk,smoothstep(.0015,-.0015,y-dag));if(orm>1.5){bl=-1.;vin=-1.;}else if(orm>.5){float t=a*46.;bl=.030+.018*n(vec2(a*9.,1.))+.050*(1.-abs(fract(t)-.5)*2.)*(.35+.65*h(vec2(floor(t),4.)));vin=0.;}float o=max(bl,vin);c=mix(c,mix(sil,ufuk,.12),smoothstep(.0012,-.0012,y-o));
 if(yil>.5&&orm<.5&&y<bl&&y>.003){vec2 w=vec2(a*260.,y*420.);c+=vec3(1.,.72,.36)*step(.86,h(floor(w)))*.5;}}
 gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const o = new T.Mesh(new T.SphereGeometry(100, 48, 24), m); o.frustumCulled = false; o.renderOrder = 9; let ren = null;

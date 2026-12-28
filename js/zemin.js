@@ -34,11 +34,12 @@ const QV = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 export function zeminKur(h, ISIKR) {
   const I = h.I, az = h.kal.dusuk, ds = h.doseme || [0, 1, 1, 0], pl = ds[0], to = h.toprak ? 1 : 0, kapali = h.plaza || h.isikAd === 'siginak', R = c => new T.Color(c), pay = 3, W2 = h.w / 2 + pay, D2 = h.d / 2 + pay;
   const en = Math.min(az ? 1024 : h.kal.parla ? 3072 : 2048, Math.round(W2 * 2 * 60)), rt = new T.WebGLRenderTarget(en, Math.round(en * D2 / W2), { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, anisotropy: az ? 1 : 4 });
-  const zem = doku('zemin'), cak = h.zemDoku || doku('cakil'), un = { uP: { value: rt.texture }, uB: { value: new T.Vector4(h.w / 2, h.d / 2, W2, D2) }, uD: { value: R(I.dis) }, uTr: { value: R(h.toprak || 0) }, uC: { value: cak.map }, uCn: { value: cak.normalMap }, uPl: { value: new T.Vector4(...ds) }, uGk: { value: R(I.gok) } };
+  const zem = doku('zemin'), cak = h.zemDoku || doku('cakil'), un = { uP: { value: rt.texture }, uB: { value: new T.Vector4(h.w / 2, h.d / 2, W2, D2) }, uD: { value: R(I.dis) }, uTr: { value: R(h.toprak || 0) }, uC: { value: cak.map }, uCn: { value: cak.normalMap }, uPl: { value: new T.Vector4(...ds) }, uGk: { value: R(I.gok) }, ...h.cukur && { uCk: { value: new T.Vector4(...h.cukur) } } };
   const m = new T.MeshStandardMaterial({ map: zem.map, normalMap: zem.normalMap, color: I.zemin, roughness: 1 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZ=(modelMatrix*vec4(position,1.)).xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vZ;uniform sampler2D uP,uC,uCn;uniform vec4 uB,uPl;uniform vec3 uD,uTr,uGk;float disM,suM,tpM;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vZ;uniform sampler2D uP,uC,uCn;uniform vec4 uB,uPl;uniform vec3 uD,uTr,uGk;float disM,suM,tpM;' + (h.cukur ? 'uniform vec4 uCk;' : ''))
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (h.cukur ? '\n{vec2 q=abs(vZ-uCk.xy)-uCk.zw;if(max(q.x,q.y)<0.)discard;}' : ''))
       .replace('#include <map_fragment>', `vec4 ps=texture2D(uP,vZ/(2.*uB.zw)+.5);vec3 pk=ps.rgb*ps.rgb*${KAT};
 disM=smoothstep(0.,.02,max(abs(vZ.x)-uB.x-.3,abs(vZ.y)-uB.y-.3));suM=max(0.,ps.a*2.-1.)*(1.-disM);
 vec3 ck=texture2D(uC,vZ*.19).rgb,ck2=texture2D(uC,vZ.yx*.043+.37).rgb;
@@ -48,7 +49,7 @@ vec3 top=ck*(.7+3.4*dot(ck2,vec3(.33)));vec3 dt=top*mix(uTr,uD,disM);dt=mix(dt,t
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${pl ? 'uPl.z' : 'clamp(.62+.42*dot(pk,vec3(.33)),.3,1.)'},1.,tpM);roughnessFactor=mix(roughnessFactor,.05,suM);`)
       .replace('#include <normal_fragment_maps>', `vec3 duzN=normal;{vec3 a=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;${az ? '' : 'vec3 b=texture2D(uCn,vZ*.19).xyz*2.-1.;b.xy*=1.5;a=mix(a,b,tpM);'}normal=normalize(tbn*vec3(a.xy*normalScale,a.z));}normal=normalize(mix(normal,duzN,max(suM*.97,${pl ? '(1.-uPl.w)*(1.-disM)' : '0.'})));`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGk*suM*.045;');
-  }; m.customProgramCacheKey = () => 'zemin' + (pl < 1 ? 0 : pl < 1.5 ? 1 : pl < 2.5 ? 2 : 3) + to + (az ? 'a' : '');
+  }; m.customProgramCacheKey = () => 'zemin' + (pl < 1 ? 0 : pl < 1.5 ? 1 : pl < 2.5 ? 2 : 3) + to + (az ? 'a' : '') + (h.cukur ? 'c' : '');
   const W = h.kat ? h.w + .9 : h.w + 70, D = h.kat ? h.d + .9 : h.d + 70, g = new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * W / 3.4, u.getY(i) * D / 3.4);
   const z = new T.Mesh(g, m); z.receiveShadow = true; h.g.add(z); h.cop.push(g, m, rt);
   let ren = null; // hangi çizicide pişti

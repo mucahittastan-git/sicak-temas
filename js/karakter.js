@@ -41,16 +41,16 @@ let dR, dN; const dokular = () => { if (!dR) { dR = dokuAc(ASKERDOKU.r); dN = do
 /** kumaş kırışığı, dikiş, kolan ve yüz ortak atlastan gelir; kamuflaj ve kan duruş uzayında hesaplanır */
 function malzeme(elde) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0, map: dR }); if (!LOD.uzak) { m.normalMap = dN; m.normalScale.setScalar(1); }
-  m.userData.u = { uKan: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -9, 0, 0)) }, uFlas: { value: 0 } };
+  m.userData.u = { uKan: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -9, 0, 0)) }, uFlas: { value: 0 }, uKis: { value: 0 } }; // uKis: kumaş kar kamuflajına döner, ten değişmez
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position;vK=color.a;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uKan[6];uniform float uFlas;float kumas,ten,kan,goz;\n' + GLSL + NOISE)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uKan[6];uniform float uFlas,uKis;float kumas,ten,kan,goz;\n' + GLSL + NOISE)
       .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `vec3 dk=texture2D(map,vMapUv).rgb*1.25;
 goz=step(.886,vMapUv.x)*step(.2601,vMapUv.y)*step(vMapUv.y,.3333);ten=max(step(vMapUv.x,.3545)*step(vMapUv.y,.3325),max(goz,step(.93,vMapUv.x)*step(.13,vMapUv.y)*step(vMapUv.y,.17)));
 kumas=smoothstep(.03,.06,vK);float a2=n3(vB*KAM*vec3(23.,31.,23.)+9.);
 vec3 kk=vec3(1.);if(vK>.07){vec3 p=vB*KAM;float b=n3(p*41.);float a1=n3(p*vec3(15.,21.,15.)+3.+b*.35),a3=n3(p*vec3(26.,44.,26.)+17.+b*.4);kk=mix(kk,vec3(.72,.73,.63),smoothstep(.50,.56,a1));kk=mix(kk,vec3(1.22,1.17,1.05),smoothstep(.60,.65,a2+b*.06));kk=mix(kk,vec3(.50,.45,.38),smoothstep(.66,.70,a3));kk=mix(vec3(1.),kk,smoothstep(.06,.5,vK)*vK);}
-vec3 kr=vColor.rgb*vColor.rgb*1.45*kk*dk.r*1.5625;
+vec3 kr=vColor.rgb*vColor.rgb*1.45*kk*dk.r*1.5625;kr=mix(kr,vec3(.02,.023,.028)+pow(dot(kr,vec3(.33,.5,.17)),1.1)*vec3(1.12,1.2,1.32),uKis);
 float toz=(1.-ten)*smoothstep(.42,.0,vB.y)*(.25+.75*a2)*.42;kr=mix(kr,vec3(.17,.14,.105),toz);
 diffuseColor.rgb*=mix(kr,pow(dk,vec3(2.2))*vColor.rgb*vColor.rgb*2.6,ten);
 kan=0.;for(int i=0;i<6;i++){vec4 k=uKan[i];if(k.w<=0.)continue;float d=distance(vB,k.xyz);kan=max(kan,1.-smoothstep(k.w*.55,k.w,d+(a2-.5)*.12));}
@@ -104,6 +104,7 @@ function elAyar(ad, kay) {
   const p = new T.Vector3().setFromMatrixPosition(M).add(kay); return M.invert().multiply(new T.Matrix4().makeTranslation(p.x, p.y, p.z));
 }
 const bagQ = n => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().copy(IBM[ix[n]]).invert());
+const AYAK = { l: bagQ('foot_l'), r: bagQ('foot_r') };
 export const EL = { donus: -.75, avuc: PI * .94, bilek: new T.Vector3(.045, -.05, -.085), solBag: bagQ('hand_l'), uzun: elAyar('atesDur', new T.Vector3(.02, .015, .075)), kisa: elAyar('tabDur', new T.Vector3(.0, .02, .08)) };
 
 /** klibin ayağı kaymayan hızı (m/sn), en çok oynatma hızı, en çok adım uzatma. Ölçüm: testler/ayak.html */
@@ -151,7 +152,7 @@ export class Asker {
     if (v && !this.sl) { const s = this.sl = new T.SkinnedMesh(this.mesh.geometry, SIL); s.bind(this.mesh.skeleton, new T.Matrix4()); s.frustumCulled = false; s.renderOrder = .5; s.onBeforeRender = (r, S, c, g) => { const b = g.userData.bol[2]; g.setDrawRange(b[0], b[1]); }; this.kok.add(s); } if (this.sl) this.sl.visible = v;
   }
   /** tüm gövdeyi kaplayan klip (kayma, ölüm, savrulma) */
-  tumOyna(ad, o = {}) { if (!this.tum) { this.tum = new Katman(ad); this.tum.dongu = false; } this.tum.oyna(ad, { dongu: false, yeniden: true, gecis: this.tumG > .5 ? .12 : 0, ...o }); this.tumHedef = 1; this.tumHizi = o.gir ?? 9; this.tumUst = o.ust ?? 1; }
+  tumOyna(ad, o = {}) { if (ad === 'diz') o = { ...o, dongu: false, bas: o.gir > 50 ? 2 : 0 }; /* çöker ve öyle kalır */ if (!this.tum) { this.tum = new Katman(ad); this.tum.dongu = false; } this.tum.oyna(ad, { dongu: false, yeniden: true, gecis: this.tumG > .5 ? .12 : 0, ...o }); this.tumHedef = 1; this.tumHizi = o.gir ?? 9; this.tumUst = o.ust ?? 1; }
   tumBirak(h = 7) { this.tumHedef = 0; this.tumHizi = h; }
   /** hareket: vx,vz dünya hızı; nisan dünya açısı */
   hareket(vx, vz, nisan, { kos = false, egik = false, dt }) {
@@ -202,10 +203,17 @@ export class Asker {
     this.canlilik(dt, tg);
     this.silahKok.matrix.copy(this.kisa ? EL.kisa : EL.uzun); if (this.tepme > .01) this.silahKok.matrix.multiply(m0.makeTranslation(0, this.tepme * .006, -this.tepme * .045));
     this.kok.updateMatrixWorld(true);
-    if (tg < .3 && Math.abs((this.adimB ?? 1) - 1) > .04) this.adimUzat();
+    if (tg < .3 && Math.abs((this.adimB ?? 1) - 1) > .04) this.adimUzat(); if (this.ayakYer && tg > .3) this.ayakBas(); if (this.elYer && tg > .3) this.elBas();
     if (this.kalkan) this.kalkanTut(dt); else if (!this.yakin && this.ik > .01 && tg < .5 | !this.tumUst && !this.kisa && this.silah) this.solKol();
     if (this.etek && this.kok.visible) this.etek.guncel(dt);
   }
+  /** araçta oturanın ayakları tabana basar. ayakYer: [tabanın dünya yüksekliği, öne uzaklık, iki ayağın arası] */
+  ayakBas() {
+    const K = this.kemik, [y, on, ara] = this.ayakYer, c = Math.cos(this.kalca), S = Math.sin(this.kalca), k = this.kok.position;
+    for (const [n, yan] of [['l', 1], ['r', -1]]) { const F = K[ix['foot_' + n]], X = ara * yan, Z = on + yan * .03; ikiKemik(K[ix['thigh_' + n]], K[ix['calf_' + n]], F, v0.set(k.x + S * Z + c * X, y + .1, k.z + c * Z - S * X)); q1.setFromAxisAngle(YU, this.kalca + yan * .12).multiply(q0.copy(AYAK[n])); F.parent.getWorldQuaternion(q3); F.quaternion.copy(q3.invert().multiply(q1)); F.updateMatrixWorld(true); }
+  }
+  /** direksiyonu tutan eller. elYer: sol ve sağ bileğin dünya yeri */
+  elBas() { const K = this.kemik; ['l', 'r'].forEach((n, i) => { const H = K[ix['hand_' + n]]; H.getWorldQuaternion(qA); ikiKemik(K[ix['upperarm_' + n]], K[ix['lowerarm_' + n]], H, v0.copy(this.elYer[i])); H.parent.getWorldQuaternion(q3); H.quaternion.copy(q3.invert().multiply(qA)); H.updateMatrixWorld(true); }); }
   /** adım boyunu gerçek hıza uydurur: ayak basarken yerde kaymaz */
   adimUzat() {
     const K = this.kemik, s = this.adimB, c = Math.cos(this.kalca), S = Math.sin(this.kalca), X = this.kok.position.x, Z = this.kok.position.z;

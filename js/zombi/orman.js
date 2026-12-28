@@ -5,7 +5,7 @@ import { W } from '../dunya.js';
 import { Harita, ISIK, OLCU, KES, Yigin, kesik } from '../harita.js';
 import { GOK } from '../gok.js';
 import { otGeo, mal as otMal, ruzgar } from '../bitki.js';
-import { dokuAc, doku, esyaEkle, esyaGeo } from '../modeller.js';
+import { dokuAc, doku, esyaEkle, esyaGeo, KAR, KARG } from '../modeller.js';
 import { ORMANDOKU } from '../veri/ormandoku.js';
 import { ORMAN } from '../veri/ormanesya.js';
 
@@ -48,9 +48,9 @@ const BAY = 'float bay2(vec2 p){return fract(dot(floor(p),vec2(.754877,.569840))
 /** r0..r1 metre: ekranda oyuncuya bu kadar yakın parçalar (y metreden yüksekse) silinir. Gölgesi kalır. */
 function acik(m, y, r0, r1, esnek, ad) {
   m.onBeforeCompile = s => {
-    s.uniforms.uOyE = KES.uOyE; s.uniforms.uRz = ruzgar;
+    s.uniforms.uOyE = KES.uOyE; s.uniforms.uRz = ruzgar; Object.assign(s.uniforms, KAR, { uDk: { value: doku('detay').map } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uRz;varying float vYk;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{vec3 q=instanceMatrix[3].xyz;float f=position.y*position.y*${esnek.toFixed(4)};transformed.x+=sin(uRz*1.1+q.x*.5+q.z*.4+position.y*.35)*f;transformed.z+=cos(uRz*.9+q.z*.6)*f*.6;vYk=(instanceMatrix*vec4(transformed,1.)).y;}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vYk;uniform vec3 uOyE;${BAY}`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{float d=length((gl_FragCoord.xy-uOyE.xy)/uOyE.z)*2.5;if(vYk>${y.toFixed(2)}&&smoothstep(${r0.toFixed(1)},${r1.toFixed(1)},d)<=bay2(gl_FragCoord.xy)*.98+.005)discard;}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vYk;uniform vec3 uOyE;uniform sampler2D uDk;${KARG}${BAY}`).replace('#include <roughnessmap_fragment>', `if(uKar>.01){float g=texture2D(uDk,vMapUv*vec2(${ad === 'govde' ? '1.3,.7' : '2.1,1.3'})+vYk*.21).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.85),uKar*${ad === 'govde' ? 'smoothstep(.52,.62,g)*.7' : 'smoothstep(.34,.56,g)*.86'});}\n#include <roughnessmap_fragment>`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{float d=length((gl_FragCoord.xy-uOyE.xy)/uOyE.z)*2.5;if(vYk>${y.toFixed(2)}&&smoothstep(${r0.toFixed(1)},${r1.toFixed(1)},d)<=bay2(gl_FragCoord.xy)*.98+.005)discard;}`);
     if (m.side === T.DoubleSide) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.05;');
   }; m.customProgramCacheKey = () => 'orman' + ad; return m;
 }
@@ -90,7 +90,7 @@ export class Orman extends Harita {
   ates(x, z, g = 26) { this.esya('zAtes', x, z, this.r() * TAU); this.lambalar.push({ x, y: .75, z, renk: 0xff8a3c, g }); (this.atesler ??= []).push([x, z]); }
   /** orman dokusu: bitir() içinde çağrılır */
   orman() {
-    const B = this.B, q = this.kal, r = this.r, Wx = this.w / 2, D = this.d / 2, az = q.dusuk ? 1 : 0, ag = q.parla ? 0 : 1, F = this.f, gece = B.isik === 'orman', dis = 15, agac = [], dolu = (x, z, p) => F.e.some(b => uz(x, z, b.x, b.z) < b.r + p) || this.ara.some(a => uz(x, z, a.x, a.z) < p + .8);
+    const B = this.B, q = this.kal, r = this.r, Wx = this.w / 2, D = this.d / 2, az = q.dusuk ? 1 : 0, ag = q.parla ? 0 : 1, F = this.f, kis = B.kis, gece = !!this.I.gece, dis = 15, agac = [], dolu = (x, z, p) => F.e.some(b => uz(x, z, b.x, b.z) < b.r + p) || this.ara.some(a => uz(x, z, a.x, a.z) < p + .8);
     const hucre = (az ? 4 : 3.5) * (B.seyrek || 1); // ağaç: titretilmiş ızgara, patika ve açıklık boş kalır. Çarpışan ağaçlar her kalitede aynı
     const Rr = zar(B.tohum * 7 + 1), Hh = 3.5 * (B.seyrek || 1); for (let x = -Wx; x < Wx; x += Hh) for (let z = -D; z < D; z += Hh) { const X = x + Hh * (.12 + Rr() * .76), Z = z + Hh * (.12 + Rr() * .76), s = Rr(), t = Rr(), u = Rr(); if (u < .06 || Math.abs(X) > Wx - .4 || Math.abs(Z) > D - .4 || this.yolUz(X, Z) < (B.yolG || 1.15) + .95 + s * .8 || this.acikta(X, Z, .5) || this.suda(X, Z, 1) || dolu(X, Z, 1)) continue; agac.push([X, Z, .78 + s * .5, t]); }
     for (const [X, Z, s] of agac) { this.f.ekle(X, Z, .25 * s, .25 * s, 7, { tip: 'tahta', siperYok: 1, agac: 1 }); this.ao.push([X, Z, .22 * s, .22 * s, 0, .75]); } this.agac = agac;
@@ -101,10 +101,10 @@ export class Orman extends Harita {
     const yerler = [...(B.cali || [])]; { const Y = this.yollar[0], Zr = zar(B.tohum * 3 + 5); let bir = 0, yan = 1; for (let i = 1; Y && i < Y.length; i++) { bir += uz(...Y[i], ...Y[i - 1]); if (bir < 8.5) continue; bir = 0; yan = -yan; const dx = Y[i][0] - Y[i - 1][0], dz = Y[i][1] - Y[i - 1][1], l = Math.hypot(dx, dz) || 1, u = 2.7 + Zr() * 1.3, x = Y[i][0] - dz / l * yan * u, z = Y[i][1] + dx / l * yan * u; if (Math.abs(x) < Wx - 2 && Math.abs(z) < D - 2 && !this.acikta(x, z, -1) && !this.suda(x, z, 1.4)) yerler.push([x, z, 1.25]); } }
     const caliL = [], egL = [], otL = []; for (const [x, z, R = 1.3] of yerler) { this.cali.push({ x, z, r: R }); for (let k = 0, n = Math.round(R * 5); k < n; k++) { const a = k * 2.4, d = R * .82 * Math.sqrt((k + .3) / n), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (F.e.some(b => uz(X, Z, b.x, b.z) < .35)) continue; caliL.push({ x: X, z: Z, s: .95 + r() * .3, b: 1 + r() * .2, a: r() * TAU, c: y1.clone().lerp(y2, r()).multiplyScalar(.75 + r() * .35) }); } }
     for (let k = 0; k < (az ? 60 : 130); k++) { const x = (r() * 2 - 1) * (Wx + 12), z = (r() * 2 - 1) * (D + 12); if (this.yolUz(x, z) < 1.8 || this.acikta(x, z) || this.suda(x, z, .8)) continue; if (Math.abs(x) > Wx || Math.abs(z) > D) caliL.push({ x, z, s: 1 + r() * .7, a: r() * TAU, c: y1.clone().multiplyScalar(.7 + r() * .3) }); }
-    for (const [x, z] of agac) { if (r() < (az ? .25 : .55)) for (let k = 0, n = 1 + r() * 3 | 0; k < n; k++) { const a = r() * TAU, d = .5 + r() * .8, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (this.yolUz(X, Z) > 1.1) egL.push({ x: X, z: Z, s: .5 + r() * .5, a: r() * TAU, c: y1.clone().lerp(y2, r()).multiplyScalar(.75 + r() * .4) }); } }
+    for (const [x, z] of agac) { if (!kis && r() < (az ? .25 : .55)) for (let k = 0, n = 1 + r() * 3 | 0; k < n; k++) { const a = r() * TAU, d = .5 + r() * .8, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (this.yolUz(X, Z) > 1.1) egL.push({ x: X, z: Z, s: .5 + r() * .5, a: r() * TAU, c: y1.clone().lerp(y2, r()).multiplyScalar(.75 + r() * .4) }); } }
     ek(this, al('cali' + ag, () => caliGeo(ag)), yaprakMal(.5, .7, 1.7, .012, 'cali'), caliL, !az); ek(this, al('egrelti' + ag, () => egreltiGeo(ag)), yaprakMal(9, 0, .1, .03, 'egrelti'), egL, false);
-    for (let k = 0, n = (az ? 340 : ag ? 520 : 900) * this.w * this.d / 4600; k < n; k++) { const x = (r() * 2 - 1) * (Wx + 6), z = (r() * 2 - 1) * (D + 6), u = this.yolUz(x, z); if (u < 1.2 && r() < .85 || this.suda(x, z, .3) || this.icinde(x, z, .2)) continue; const p = 1 + r() * 4 | 0; for (let j = 0; j < p; j++) otL.push({ x: x + (r() - .5) * .9, z: z + (r() - .5) * .9, s: .2 + r() * .32, b: .8 + r() * .5, a: r() * TAU, c: new T.Color(gece ? 0x55624a : 0x77743f).lerp(new T.Color(gece ? 0x6d6f52 : 0xa39a5c), r()) }); }
-    ek(this, al('ot' + az, () => otGeo([9, 6][az])), otMal(.10), otL, false); this.patika(); if (B.su) this.suKur(); if (!B.temiz) this.sisKur(az);
+    for (let k = 0, n = (az ? 340 : ag ? 520 : 900) * this.w * this.d / 4600; k < n * (kis ? .3 : 1); k++) { const x = (r() * 2 - 1) * (Wx + 6), z = (r() * 2 - 1) * (D + 6), u = this.yolUz(x, z); if (u < 1.2 && r() < .85 || this.suda(x, z, .3) || this.icinde(x, z, .2)) continue; const p = 1 + r() * 4 | 0; for (let j = 0; j < p; j++) otL.push({ x: x + (r() - .5) * .9, z: z + (r() - .5) * .9, s: .2 + r() * .32, b: .8 + r() * .5, a: r() * TAU, c: new T.Color(gece ? 0x55624a : 0x77743f).lerp(new T.Color(gece ? 0x6d6f52 : 0xa39a5c), r()) }); }
+    if (kis) for (const o of otL) o.c = new T.Color(gece ? 0x8a8a78 : 0xb0a47c); ek(this, al('ot' + az, () => otGeo([9, 6][az])), otMal(.10), otL, false); this.patika(); if (B.su) this.suKur(); if (!B.temiz) this.sisKur(az);
   }
   /** çiğnenmiş toprak: kenarı yumuşak, girintili çıkıntılı şerit */
   patika() {

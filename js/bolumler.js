@@ -13,16 +13,16 @@ import { camAlan } from './plaza.js';
 
 const T_ = 'tufekli', K_ = 'kosucu', N_ = 'nisanci', A_ = 'agir', S_ = 'kalkanli', B_ = 'kundakci', V_ = 'avci', M_ = 'bombaci', I_ = 'sihhiye', DUR = { dur: 1 }, AK = { silah: 'ak' };
 /** kişinin yüzünü gören, önü açık bir kamera yeri; duvar varsa döner */
-function yuzden(k, u = 3, sap = .5, y = 1.75) { const F = W.harita.f, a0 = k.asker?.kalca ?? k.nisan ?? 0; for (const l of [u, u * .75, u * .5]) for (const s of [sap, -sap, sap * 2, -sap * 2, 1.6, -1.6, 2.3, -2.3, PI]) { const x = k.x + Math.sin(a0 + s) * l, z = k.z + Math.cos(a0 + s) * l; if (!F.isin(k.x, 1.4, k.z, Math.sin(a0 + s), 0, Math.cos(a0 + s), l + .3) && Math.abs(x) < W.harita.w / 2 && Math.abs(z) < W.harita.d / 2) return [x, y, z]; } return [k.x + .1, 6, k.z + 3]; }
-const kay = (p, dx, dy, dz) => [p[0] + dx, p[1] + dy, p[2] + dz];
+export function yuzden(k, u = 3, sap = .5, y = 1.75) { const F = W.harita.f, a0 = k.asker?.kalca ?? k.nisan ?? 0; for (const l of [u, u * .75, u * .5]) for (const s of [sap, -sap, sap * 2, -sap * 2, 1.6, -1.6, 2.3, -2.3, PI]) { const x = k.x + Math.sin(a0 + s) * l, z = k.z + Math.cos(a0 + s) * l; if (!F.isin(k.x, 1.4, k.z, Math.sin(a0 + s), 0, Math.cos(a0 + s), l + .3) && Math.abs(x) < W.harita.w / 2 && Math.abs(z) < W.harita.d / 2) return [x, y, z]; } return [k.x + .1, 6, k.z + 3]; }
+export const kay = (p, dx, dy, dz) => [p[0] + dx, p[1] + dy, p[2] + dz];
 /** yakın çekim: söz söylenirken yavaşça yaklaşır */
-const yakin = (k, s, ek = {}) => { const a = yuzden(k, 2.6, .45, 1.72), b = [k.x, 1.42, k.z]; return { s, a, a2: [a[0] + (b[0] - a[0]) * .18, a[1], a[2] + (b[2] - a[2]) * .18], b, fov: 36, tek: k, ...ek }; };
+export const yakin = (k, s, ek = {}) => { const a = yuzden(k, 2.6, .45, 1.72), b = [k.x, 1.42, k.z]; return { s, a, a2: [a[0] + (b[0] - a[0]) * .18, a[1], a[2] + (b[2] - a[2]) * .18], b, fov: 36, tek: k, ...ek }; };
 /** iki kişiyi birden gösterir */
-const ikili = (k, d, s, ek = {}) => { const o = { x: (k.x + d.x) / 2, z: (k.z + d.z) / 2, nisan: k.asker.kalca }, a = yuzden(o, 4.4, .7, 1.9); return { s, a, a2: kay(a, .5, .1, .3), b: [o.x, 1.2, o.z], fov: 40, ...ek }; };
-const don = (k, h) => { k.nisan = k.asker.kalca = Math.atan2(h.x - k.x, h.z - k.z); };
+export const ikili = (k, d, s, ek = {}) => { const o = { x: (k.x + d.x) / 2, z: (k.z + d.z) / 2, nisan: k.asker.kalca }, a = yuzden(o, 4.4, .7, 1.9); return { s, a, a2: kay(a, .5, .1, .3), b: [o.x, 1.2, o.z], fov: 40, ...ek }; };
+export const don = (k, h) => { k.nisan = k.asker.kalca = Math.atan2(h.x - k.x, h.z - k.z); };
 /** arkadaşı oyuncunun yanına, yüz yüze getirir */
-const yanyana = (h, D = h.D) => { const o = W.oyuncu; if (!D) return; if (D.oldu) { D.oldu = 0; D.can = 100; D.asker.tumBirak(9); } if (D.durus) D.esir(0); D.H = null; D.seri = 0; if (uz(o.x, o.z, D.x, D.z) > 2.4 || uz(o.x, o.z, D.x, D.z) < 1) { for (const a of [0, .8, -.8, 1.6, -1.6, 2.6, PI]) { const x = o.x + Math.sin(o.nisan + a) * 1.7, z = o.z + Math.cos(o.nisan + a) * 1.7; if (!W.harita.f.dolu(x, z, .35) && !W.dost.some(q => q !== D && uz(q.x, q.z, x, z) < 1) && W.harita.f.gorur(o.x, 1, o.z, x, 1, z, false)) { D.x = x; D.z = z; break; } } } D.git(); D.vx = D.vz = 0; D.asker.kok.position.set(D.x, 0, D.z); don(D, o); D.bak = D.nisan; don(o, D); };
-const de = L => () => telsiz.de(L);
+export const yanyana = (h, D = h.D) => { const o = W.oyuncu; if (!D) return; if (D.oldu) { D.oldu = 0; D.can = 100; D.asker.tumBirak(9); } if (D.durus) D.esir(0); D.H = null; D.seri = 0; if (uz(o.x, o.z, D.x, D.z) > 2.4 || uz(o.x, o.z, D.x, D.z) < 1) { for (const a of [0, .8, -.8, 1.6, -1.6, 2.6, PI]) { const x = o.x + Math.sin(o.nisan + a) * 1.7, z = o.z + Math.cos(o.nisan + a) * 1.7; if (!W.harita.f.dolu(x, z, .35) && !W.dost.some(q => q !== D && uz(q.x, q.z, x, z) < 1) && W.harita.f.gorur(o.x, 1, o.z, x, 1, z, false)) { D.x = x; D.z = z; break; } } } D.git(); D.vx = D.vz = 0; D.asker.kok.position.set(D.x, 0, D.z); don(D, o); D.bak = D.nisan; don(o, D); };
+export const de = L => () => telsiz.de(L);
 
 export const BOLUM = [
   { id: 'h1', ad: 'Zemin Kat', yer: 'Lobi, gece', harita: 'lobi', zor: .44, silah: [['tabanca', ['susturucu'], 15, 45]], bomba: 1,

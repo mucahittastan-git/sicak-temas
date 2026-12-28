@@ -3,9 +3,11 @@ import { W } from './dunya.js';
 import { clamp, kayit } from './cekirdek.js';
 import { benimKod, kodTemizle } from './kiyafet.js';
 const HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ON = 'sicaktemas5-', AZAMI = 4;
-const say = (v, a, b, y = 0) => Number.isFinite(v) ? clamp(v, a, b) : y, AGV = 8 /* ileti biçimi değişince artar */, temizAd = s => String(s ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) || 'Oyuncu';
+const say = (v, a, b, y = 0) => Number.isFinite(v) ? clamp(v, a, b) : y, AGV = 10 /* ileti biçimi değişince artar */, temizAd = s => String(s ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) || 'Oyuncu';
 export const KOD_BOY = 5, kodTemiz = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, KOD_BOY);
 /** tarayıcı ve sayfa bu bağlantıya izin veriyor mu */
+/** karşı taraf yetişemiyorsa eski durumlar kuyrukta birikmesin; nasılsa yenisi gelir */
+const dolu = c => (c?.bufferSize || 0) > 8 || (c?.dataChannel?.bufferedAmount || 0) > 96e3;
 export const agOlur = () => { try { if (window.top !== window) return false; } catch { return false; } return !!window.RTCPeerConnection && /^https?:$/.test(location.protocol); };
 /** yalnız ev sahibinin gönderebileceği iletiler; misafirden gelirse atılır */
 const EV_ILETI = new Set(['oy', 'kabul', 'basla', 'bit', 'cik', 'D', 'sk', 'eol', 'esya', 'oda', 'surum']);
@@ -39,7 +41,7 @@ export const ag = {
     if (hizli) { const a = m.t + (m.k ?? 0); if (m.n <= (this.sonD[a] ?? -1)) return; this.sonD[a] = m.n; } this.dinle[m.t]?.(m);
   },
   oyAl(L) { if (Array.isArray(L)) this.oy = L.slice(0, AZAMI).map(o => ({ id: o.id | 0, ad: temizAd(o.ad), kar: kodTemizle(o.kar) })); }, oda(m) { if (/^[a-z]{3,9}$/.test(m.mod)) this.mod = m.mod; if (/^[a-z0-9]{2,9}$/.test(m.harita)) this.harita = m.harita; if (m.z !== undefined) this.z = say(m.z, 0, 2, 1) | 0; },
-  tek(x, m, hizli) { const c = hizli && x.d?.open ? x.d : x.r; try { if (c?.open) c.send(m); } catch { } },
+  tek(x, m, hizli) { const c = hizli && x.d?.open ? x.d : x.r; if (hizli && dolu(c)) return; try { if (c?.open) c.send(m); } catch { } },
   /** güvenilir ileti; he: yalnız o oyuncuya */
   yolla(m) { if (this.rol === 'ev') { m.k ??= 0; for (const [id, x] of mis) if (m.he === undefined || m.he === id) this.tek(x, m); } else if (evR?.open) try { evR.send(m); } catch { } },
   /** karakterim değişti: ev sahibi üye listesini yeniden dağıtır */
@@ -48,7 +50,7 @@ export const ag = {
   /** oyuncunun kıyafet kodu; '' operatör */
   kar(id) { return this.oy.find(o => o.id === id)?.kar || ''; },
   /** sık giden durum; kaybolursa sonraki yeter */
-  hizli(m) { m.n = this.no = (this.no || 0) + 1; if (this.rol === 'ev') { m.k = 0; for (const x of mis.values()) this.tek(x, m, true); } else { const c = evD?.open ? evD : evR; if (c?.open) try { c.send(m); } catch { } } },
+  hizli(m) { m.n = this.no = (this.no || 0) + 1; if (this.rol === 'ev') { m.k = 0; for (const x of mis.values()) this.tek(x, m, true); } else { const c = evD?.open ? evD : evR; if (c?.open && !dolu(c)) try { c.send(m); } catch { } } },
   odaYaz(mod, harita, z = this.z) { this.mod = mod; this.harita = harita; this.z = z; this.yolla({ t: 'oda', mod, harita, z }); },
   saat() { clearInterval(sayac); this.sonEv = this.sonTik = performance.now(); sayac = setInterval(() => { const t = performance.now(), uyudu = t - this.sonTik > 6000; this.sonTik = t; if (uyudu) { this.sonEv = t; for (const x of mis.values()) x.son = t; } /* arka planda duran sekme uyanınca karşıdakileri hemen kopmuş sayma */ if (this.rol === 'ev') { if (peer?.disconnected && !peer.destroyed) try { peer.reconnect(); } catch { } this.yolla({ t: 'nb' }); for (const [id, x] of [...mis]) if (t - x.son > 20000) this.cikar(id); } else { this.yolla({ t: 'nb' }); if (t - this.sonEv > 25000) this.koptu(); } }, 1500); },
   koptu() { if (this.rol !== 'misafir') return; this.kapat(); this.dinle.koptu?.(); },

@@ -35,7 +35,7 @@ export class Yoldas {
   }
   hedefBul() { if (W.sessiz) return null; const F = W.harita.f; let e = null, eu = 17; for (const d of W.dusman) { if (d.oldu || this.gizli && d.durum !== 'savas') continue; const u = uz(this.x, this.z, d.x, d.z); if (u < eu && F.gorur(this.x, 1.5, this.z, d.x, d.boy * .8, d.z)) { eu = u; e = d; } } return e; }
   guncel(dt) {
-    if (this.uzak) return this.uzakGuncel(dt); const A = this.asker, F = W.harita.f, o = W.gorev.lider?.(this) ?? W.oyuncu; this.ix = this.iz = 0;
+    if (this.arac) return this.arac.yoldasGuncel(this, dt); if (this.uzak) return this.uzakGuncel(dt); const A = this.asker, F = W.harita.f, o = W.gorev.lider?.(this) ?? W.oyuncu; this.ix = this.iz = 0;
     if (this.durus === 'esir') { A.kok.position.set(this.x, 0, this.z); A.guncel(dt); return; }
     if (this.oldu) { this.dusT -= dt; A.kok.position.set(this.x, 0, this.z); A.guncel(dt); if (this.dusT <= 0) { this.oldu = 0; this.can = 100; A.tumBirak(4); bagir(this.ad, 'kalk', this); } return; }
     if (W.t - (this.sonVur ?? -9) > 4) this.can = Math.min(100, this.can + dt * 14); if (uz(this.x, this.z, this.kx ?? 99, this.kz ?? 99) > 1.6) { this.kx = this.x; this.kz = this.z; this.yerT = W.t; }

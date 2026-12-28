@@ -109,7 +109,7 @@ export function ayrinti(h, Yigin, kesik) {
   }
   const DY = new Yigin; if (h.vinc) for (const [x, z, y, c] of h.vinc) vinc(DY, Yigin, x, z, y, c); if (h.suKule) suKulesi(DY, Yigin, ...h.suKule);
   const m = kesik(new T.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), 1.15); h.cop.push(m); for (const [y, golge] of [[Y, sv > 0 && !orman], [DY, false]]) if (y.p.length) { const o = new T.Mesh(y.geo(), m); o.castShadow = golge; o.receiveShadow = true; h.g.add(o); h.cop.push(o.geometry); }
-  if (!ic) yaprak(h, [14, 34, 70][sv], orman, r); if (!ic && gunduz) kuslar(h, [5, 8, 11][sv], r);
+  if (!ic && !h.B?.kis) yaprak(h, [14, 34, 70][sv], orman, r); if (!ic && gunduz) kuslar(h, [5, 8, 11][sv], r);
   { const P = [], S = [], n = [30, 60, 120][sv]; for (let i = 0; i < n; i++) { P.push(r() * 20, .3 + r() * 2.3, r() * 18); S.push(r() * 6.28, r()); } if (orman && h.isikAd === 'orman') noktalar(h, P, S, 0xb8e060, 1.5, SAR([20, 18]) + 'p.x+=sin(t*.5+aS.x)*.8;p.y+=sin(t*.8+aS.x*2.)*.35;p.z+=cos(t*.43+aS.x*3.)*.8;b=.11;A=smoothstep(.25,1.,sin(t*1.3+aS.x*5.))*step(aS.y,.45);', 0, 1); else noktalar(h, P, S, h.I.gun, gunduz ? .55 : .4, 'p.x+=t*.11;p.y+=sin(t*.3+aS.x)*.3;p.z+=sin(t*.21+aS.x*2.)*.4;' + SAR([20, 18]) + 'b=.022+aS.y*.018;A=.35+.65*max(0.,sin(t*.6+aS.x*4.));', 0, 1); }
   // çatı bacalarından ve rögarlardan buhar
   if (!orman && !ic && sv) { const P = [], S = []; for (const b of h.binalar.slice(0, 4)) for (let i = 0; i < 12; i++) { P.push(b.x + b.W * .45, b.h + .8, b.z + b.D * .25); S.push(i / 12, r()); } if (P.length) noktalar(h, P, S, h.isikAd === 'gece' ? 0x55606e : 0xb9b4ae, .15, 'float k=fract(t*.13+aS.x);p.y+=k*3.;p.x+=k*k*1.6+sin(k*5.+aS.y*6.)*.18*k;p.z+=k*k*.5;b=.45+k*1.9;A=smoothstep(0.,.15,k)*(1.-k)*(1.-k)*1.6;', 1); }

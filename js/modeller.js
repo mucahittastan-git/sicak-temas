@@ -19,21 +19,27 @@ const tl = new T.TextureLoader(), bekle = []; const dk = {};
 function yukle(u, srgb) { let ok; bekle.push(new Promise(r => ok = r)); const t = tl.load(u, ok, undefined, ok); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; }
 export const dokuAc = (u, srgb) => yukle(u, srgb);
 export const doku = ad => dk[ad] ??= { map: yukle(DOKU[ad].d, ad !== 'detay'), ...DOKU[ad].n && { normalMap: yukle(DOKU[ad].n) }, ...DOKU[ad].r && { roughnessMap: yukle(DOKU[ad].r) } };
-const gc = {}; /** sonradan inen modelleri (zombi modu) tanıtır */ export const esyaEkle = L => { for (const ad in L) gc[ad] ??= geoAc(L[ad]); };
+const gc = {}; /** sonradan inen modelleri (zombi modu) tanıtır */ export const esyaEkle = L => { for (const ad in L) gc[ad] ??= L[ad].l ? katli(geoAc(L[ad]), L[ad]) : geoAc(L[ad]); };
 export const esyaGeo = ad => gc[ad] ??= PLAZA[ad] ? plazaGeo(ad) : geoAc(MODEL.esya[ad]);
 /** köşe renkleri karekök kodlu saklanır; gölgelendirici doğrusala çevirir */
 export function kareRenk(m, ek = '') { const e = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { e?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=vColor.rgb*vColor.rgb;\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=vColor*vColor;\n#endif' + ek); }; m.customProgramCacheKey = () => 'kare' + ek; return m; }
 /** eşya yüzeyi: ince doku, dipte toz, dökülen boya. Köşe alfası 0 düz, .5 betondan, 1 metalden dökülen boya */
 export const kirOran = { value: 1 };
-export function kirli(m) {
+/** kar örtüsü: uKar 0 ise kapalı. uIc: üstü kapalı yerler [x, z, yarı en, yarı boy], oralara kar düşmez */
+export const KAR = { uKar: { value: 0 }, uIc: { value: Array.from({ length: 8 }, () => new T.Vector4(1e5, 1e5, 0, 0)) } };
+export const KARG = `uniform float uKar;uniform vec4 uIc[8];
+float karIc(vec3 w){if(w.y<2.85)for(int i=0;i<8;i++){vec2 d=abs(w.xz-uIc[i].xy)-uIc[i].zw;if(max(d.x,d.y)<0.)return 0.;}return 1.;}
+float karK(float ny,vec3 w,float g){return uKar<.01?0.:smoothstep(.62,.86,ny+(g-.5)*.42)*uKar*karIc(w);}`;
+/** kar: 0 ise kar tutmaz (hareketli araç) */
+export function kirli(m, kar = 1) {
   const e = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => {
-    e.call(m, s, r); s.uniforms.uDk = { value: doku('detay').map }; s.uniforms.uKi = kirOran; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo;varying float vYy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPo=position;vNo=normal;{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;vPo+=instanceMatrix[3].xzx*.37;\n#endif\nvYy=(modelMatrix*q).y;}');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo;varying float vYy;uniform sampler2D uDk;uniform float uKi;').replace('#include <roughnessmap_fragment>', `{vec3 an=abs(vNo);vec2 q=an.y>.6?vPo.xz:an.x>.6?vPo.zy:vPo.xy;vec3 k1=texture2D(uDk,q*.43).rgb,k2=texture2D(uDk,q*1.7+.3).rgb;
+    e.call(m, s, r); s.uniforms.uDk = { value: doku('detay').map }; s.uniforms.uKi = kirOran; if (kar) Object.assign(s.uniforms, KAR); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo,vKw;varying float vYy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPo=position;vNo=normal;{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;vPo+=instanceMatrix[3].xzx*.37;\n#endif\nvKw=(modelMatrix*q).xyz;vYy=vKw.y;}');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo,vKw;varying float vYy;uniform sampler2D uDk;uniform float uKi;' + (kar ? KARG : '')).replace('#include <roughnessmap_fragment>', `{vec3 an=abs(vNo);vec2 q=an.y>.6?vPo.xz:an.x>.6?vPo.zy:vPo.xy;vec3 k1=texture2D(uDk,q*.43).rgb,k2=texture2D(uDk,q*1.7+.3).rgb;
 #ifdef USE_COLOR_ALPHA
 if(vColor.a>.3&&uKi>.5){float t=k1.r*.58+k2.r*.34+k2.g*.1,al=(1.-smoothstep(0.,.35,vYy))*.10,s=smoothstep(.70,.725,t+al);diffuseColor.rgb*=1.-.4*smoothstep(.62,.70,t+al)*(1.-s);diffuseColor.rgb=mix(diffuseColor.rgb,vColor.a<.75?vec3(.33,.31,.28)*(.6+.7*k2.g):vec3(.17,.072,.036)*(.5+k2.g),s);}
 #endif
-diffuseColor.rgb*=mix(1.,(.70+.44*k1.r)*(.84+.32*k2.g),uKi);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.085,.070,.052),uKi*.8*(1.-smoothstep(-.02,.38,vYy+k1.r*.3-.14)));}
-#include <roughnessmap_fragment>`); }; m.customProgramCacheKey = () => k + 'kir'; return m;
+diffuseColor.rgb*=mix(1.,(.70+.44*k1.r)*(.84+.32*k2.g),uKi);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.085,.070,.052),uKi*.8*(1.-smoothstep(-.02,.38,vYy+k1.r*.3-.14)));${kar ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.87)*(.86+.24*k2.r),karK(vNo.y,vKw,k1.r*.6+k2.g*.4)*.94);' : ''}}
+#include <roughnessmap_fragment>`); }; m.customProgramCacheKey = () => k + 'kir' + (kar ? '' : 'K'); return m;
 }
 export const esyaMal = kirli(kareRenk(new T.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: 0 })));
 // silah metali: aşınmış kenar, ince çizik ve mat tane. vS modelin kendi ölçüsünde, hareketle kaymaz
@@ -52,6 +58,9 @@ export function katli(g, m) {
 export const LOD = { uzak: false, en: 1e9 };
 /** ekranda kapladığı boya göre katman: görüş yüksekliği yaklaşık 5 metreyi aşınca az üçgenli olan çizilir (onBeforeRender) */
 export function cizAc(r, s, c, g) { const B = g.userData.bol; if (!B) return; if (this.material.colorWrite === false) { g.setDrawRange(0, 0); return; } /* birinci şahısta kendi gövden: yalnız gölgesi çizilir */ const e = this.matrixWorld.elements, p = c.matrixWorld.elements, u = Math.hypot(e[12] - p[12], e[13] - p[13], e[14] - p[14]) / c.projectionMatrix.elements[5], b = B[u > LOD.en ? B.length - 1 : LOD.uzak || u > 2.6 ? 1 : 0]; g.setDrawRange(b[0], b[1]); }
+/** iki katmanlı büyük eşya (savaş hikâyesi): gölgede ve uzakta sade üçgenler. Yakınlık, sınır küresinin kenarından ölçülür */
+const buKure = new T.Sphere(), esyaCiz = function (r, s, c, g) { const B = g.userData.bol; buKure.copy(this.isInstancedMesh ? this.boundingSphere : g.boundingSphere).applyMatrix4(this.matrixWorld); const e = c.matrixWorld.elements, u = (Math.hypot(e[12] - buKure.center.x, e[13] - buKure.center.y, e[14] - buKure.center.z) - buKure.radius) / c.projectionMatrix.elements[5], b = B[u > (LOD.uzak ? 3 : LOD.en < 1e9 ? 6 : 14) ? 1 : 0]; g.setDrawRange(b[0], b[1]); };
+export function esyaKat(m) { if (!m.geometry.userData.bol) return m; if (m.isInstancedMesh && !m.boundingSphere) m.computeBoundingSphere(); m.onBeforeRender = esyaCiz; m.onBeforeShadow = silGolge; return m; }
 const silGolge = (r, o, c, s, g) => { const b = g.userData.bol[1]; g.setDrawRange(b[0], b[1]); };
 const sc = {}; export function silahMesh(ad) { const d = MODEL.silah[ad], mesh = new T.Mesh(sc[ad] ??= katli(geoAc(d), d), metalMal); mesh.castShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.onBeforeRender = cizAc; mesh.onBeforeShadow = silGolge; return { mesh, d }; }
 export const dokularHazir = () => Promise.all(bekle);
