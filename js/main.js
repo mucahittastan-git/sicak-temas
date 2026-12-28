@@ -34,7 +34,7 @@ import { jiroKur, jiroTanit } from './jiroskop.js';
 import { benim, benimKod, yukle as kiyafetYukle, hazir as kiyafetHazir, takim as kiyafetTakim } from './kiyafet.js';
 
 // mp: çizilecek en çok milyon nokta. Retina ekranda tam çözünürlük (7-8 milyon) ekran kartını boğuyordu
-const KAL = { dusuk: { dpr: 1, golge: 1024, lamba: 1, en: 7, dusuk: 1 }, orta: { dpr: 1.6, mp: 2.6, golge: 2048, lamba: 2, en: 9, cevre: 1 }, yuksek: { dpr: 2, mp: 5, golge: 3072, lamba: 3, en: 11, cevre: 1, parla: 1 }, masa: { dpr: 2, mp: 2.8, golge: 2048, lamba: 3, en: 11, cevre: 1, parla: 1 } };
+const KAL = { dusuk: { dpr: 1, golge: 1024, lamba: 1, en: 7, dusuk: 1 }, orta: { dpr: 1.6, mp: 2.6, golge: 1536, lamba: 2, en: 9, cevre: 1 }, yuksek: { dpr: 2, mp: 5, golge: 3072, lamba: 3, en: 11, cevre: 1, parla: 1 }, masa: { dpr: 2, mp: 2.8, golge: 2048, lamba: 3, en: 11, cevre: 1, parla: 1 } };
 const mobil = matchMedia('(pointer:coarse)').matches; const kalSec = () => KAL[kayit.ayar.q] ? kayit.ayar.q : mobil && (navigator.hardwareConcurrency || 4) < 6 ? 'dusuk' : mobil ? zayif ? 'dusuk' : 'orta' : zayif ? 'orta' : 'masa'; let zayif = false; // en düşük çözünürlükte bile yavaş kalan cihaz: sonraki görev bir alt kalitede açılır
 let kalAd = kalSec(), kal = W.kal = KAL[kalAd], ren, kam, sahne, durum = 'yukle', w, h, dpr, menuA, sonG = 0, par = null; const yuk = (f, t) => { $('#yukle u').style.width = f * 100 + '%'; if (t) $('#yukle span').textContent = t; };
 /** Gölge haritası sahneyi ikinci kez çizdirir. Telefonda akıcıyken iki karede bir yenilenir; 30 kare seçiliyken ve yavaşken her karede */
@@ -133,10 +133,14 @@ function olcek(ms) {
     if (ort > 30 && kayit.ayar.fps !== 30) { if (!kal.dusuk) zayif = true; if (kal.golge > 1024) { kal = W.kal = { ...kal, golge: 1024 }; const g = W.harita.gun.shadow; g.mapSize.set(1024, 1024); g.map?.dispose(); g.map = null; W.harita.kal = kal; } }
   } else if (ort < hedef * 1.06 && kareS > 600) { bos = 0; sinav = null; if (s + .05 <= tavan) { iyi = s; olcKoy(s + .06); } }
 }
+/** Telefonda menü kayarken arkadaki sahne çizilmez, parmağı bekletmesin; menü dururken saniyede 30 kare yeter, telefon boşuna ısınmasın.
+ *  Karakter ekranında askeri parmakla döndürürken tam hız */
+let kayar = 0; const kaydi = sure => { kayar = Math.max(kayar, performance.now() + sure); }; if (mobil) { addEventListener('pointerdown', e => { if (e.target.closest?.('.panel') && !e.target.closest('.kdon')) kaydi(300); }, true); addEventListener('pointerup', () => { kayar = 0; }, true); document.addEventListener('scroll', () => kaydi(160), { capture: true, passive: true }); }
+const sakin = () => mobil && durum === 'menu' && !(menu.cizili === 'karakter' && (menu.kd.x !== undefined || Math.abs(menu.kd.hiz) > .05));
 function kare(t) {
-  requestAnimationFrame(kare); if (W.elle) return; const ms = t - son0; if (kayit.ayar.fps === 30 && ms < 31) return; if (ms < 10) return; /* 120 Hz ekranda boşuna iki kat çizme; 90 Hz ekranda (11,1 ms) kare atlama */ son0 = t; const dt0 = Math.min(.05, ms / 1000);
-  if (durum === 'oyun') { olcek(ms); let dt = dt0; if (W.don > 0) { W.don -= dt0; dt *= .12; } if (W.yavas > 0) { W.yavas -= dt0; dt *= .3; } try { adim(dt); } catch (e) { console.error(e); } golgeSira(); ciz(); ren.shadowMap.autoUpdate = true; if (kayit.ayar.olc && t - olT > 400) { olT = t; $('#olcum').textContent = `${(1000 / ort).toFixed(0)} kare/sn  ${ren.info.render.calls} çizim  ${(ren.info.render.triangles / 1000).toFixed(0)}k üçgen  ×${dpr.toFixed(2)}`; } }
-  else if (durum === 'menu') menuKare(dt0, t); else if (durum === 'giris') girisKare(dt0);
+  requestAnimationFrame(kare); if (W.elle) return; const ms = t - son0; if ((kayit.ayar.fps === 30 || sakin()) && ms < 31) return; if (ms < 10) return; /* 120 Hz ekranda boşuna iki kat çizme; 90 Hz ekranda (11,1 ms) kare atlama */ son0 = t; const dt0 = Math.min(.05, ms / 1000), kaydir = performance.now() < kayar && (durum === 'menu' || ust); if (kaydir && durum === 'menu') return;
+  if (durum === 'oyun') { olcek(ms); let dt = dt0; if (W.don > 0) { W.don -= dt0; dt *= .12; } if (W.yavas > 0) { W.yavas -= dt0; dt *= .3; } try { adim(dt); } catch (e) { console.error(e); } if (!kaydir) { golgeSira(); ciz(); ren.shadowMap.autoUpdate = true; } if (kayit.ayar.olc && t - olT > 400) { olT = t; $('#olcum').textContent = `${(1000 / ort).toFixed(0)} kare/sn  ${ren.info.render.calls} çizim  ${(ren.info.render.triangles / 1000).toFixed(0)}k üçgen  ×${dpr.toFixed(2)}`; } }
+  else if (durum === 'menu') { if (mobil && W.harita.gun.shadow.map) ren.shadowMap.autoUpdate = (golgeS ^= 1) === 1; menuKare(dt0, t); ren.shadowMap.autoUpdate = true; } else if (durum === 'giris') girisKare(dt0);
 }
 const mP = new T.Vector3(), mB = new T.Vector3(); let mT = 0, mKol = [];
 function menuKare(dt) {

@@ -46,7 +46,7 @@ export const hud = {
     for (const z of W.gorev.isaretler()) ok(z.x, z.z, z.dus ? 'dus' : z.renk === 0x6fe39a ? 'yes' : '', fp ? 1.6 : 2.4); { const A = W.dusman.filter(d => !d.oldu && d.durum === 'savas' && d.kimlik === undefined && !W.kor && !d.ekranda && uz(d.x, d.z, o.x, o.z) < 26).sort((a, b) => uz(a.x, a.z, o.x, o.z) - uz(b.x, b.z, o.x, o.z)).slice(0, 5); for (const d of A) ok(d.x, d.z, 'dus teh' + (d.gorur ? ' gor' : '')); } for (const d of W.dost) { if (d.oldu && !d.yoldas && !W.gorev.kurtar || W.kor && d.yoldas || d.arac && d.arac === o.arabada || i >= izH.length) continue; const [sx, sy] = P(d.x, 2.25, d.z); if (sx < 10 || sx > w - 10 || sy < 10 || sy > h - 10) { ok(d.x, d.z, 'yes'); continue; } const H = izH[i++]; H.d.hidden = false; H.d.className = 'iz dost'; H.s.style.display = 'none'; H.t.className = ''; H.t.textContent = d.oldu ? d.ad + (d.yoldas ? ' yaralı' : ' düştü, kaldır') : d.ad; H.d.style.transform = `translate(${sx}px,${sy}px)`; } for (const d of W.dusman) { if (d.oldu || d.isaret <= 0 || d.gorun === false || fp && !d.gorur && !W.harita.f.gorur(o.x, W.fp.y, o.z, d.x, 1.7, d.z) || i >= izH.length) continue; const [sx, sy] = P(d.x, 2.35, d.z), H = izH[i++]; H.d.hidden = false; H.d.className = 'iz'; H.s.style.display = 'none'; H.t.className = 'unlem' + (d.isaretT === '?' ? ' s' : ''); H.t.textContent = d.isaretT; H.d.style.transform = `translate(${sx}px,${sy}px)`; } for (; i < izH.length; i++) if (!izH[i].d.hidden) izH[i].d.hidden = true;
   }
 };
-W.hud = hud; const SURUM = '7.7'; degisince(() => { if (menu.cizili === 'ana' && W.E?.menude()) menu.ana(W.E, menu.sekme); });
+W.hud = hud; const SURUM = '7.8'; degisince(() => { if (menu.cizili === 'ana' && W.E?.menude()) menu.ana(W.E, menu.sekme); });
 // --- menüler
 const S = p => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`, KUR_SVG = S('M12 3v12M7 10l5 5 5-5M5 20h14');
 const yil = n => '<u>★</u>'.repeat(n) + '★'.repeat(3 - n), M = el.menu; let secG = 0;
@@ -150,6 +150,12 @@ export const menu = {
     const liste = b => { const k = b.dataset.l; if (!k) return false; listeAc(...LS[k], a[k], (v, ad) => { b.textContent = ad; koy(k, v); }); return true; };
     if (E) { this.kabuk(E, 'ayar', ic); tikla(b => liste(b) || this.gez(E, b)); } else { this.cizili = 'ayar'; goster('kapla', `<div class="kutu genis">${ic}<div class="satir"><button class="btn bir" id="ag">Tamam</button></div></div>`); tikla(b => { if (!liste(b) && b.id === 'ag') geri(); }); }
     M.oninput = e => { const t = e.target, k = t.dataset.k; if (k) koy(k, t.type === 'checkbox' ? +t.checked : t.type === 'range' ? +t.value : t.value); };
+    /* telefon dik tutulurken oyun yan çevrili: tarayıcı kaydırgacı ekranın yatayına göre sürüklüyor, parmağı kendimiz izleriz */
+    if (girdi.dokun) for (const r of M.querySelectorAll('input[type=range]')) {
+      r.addEventListener('touchstart', e => { if (donuk()) e.preventDefault(); }, { passive: false }); let p;
+      const git = e => { const b = r.getBoundingClientRect(), y = 8, f = clamp((e.clientY - b.top - y) / (b.height - 2 * y), 0, 1); r.value = +r.min + f * (r.max - r.min); r.dispatchEvent(new Event('input', { bubbles: true })); };
+      r.addEventListener('pointerdown', e => { if (!donuk() || e.pointerType === 'mouse') return; p = e.pointerId; r.setPointerCapture(p); git(e); }); r.addEventListener('pointermove', e => { if (e.pointerId === p) git(e); }); for (const n of ['pointerup', 'pointercancel']) r.addEventListener(n, () => { p = undefined; });
+    }
     const koy = (k, v) => { if (k === 'jiro') { jiroSec(v); return; } a[k] = k === 'fps' || k === 'fpp' || k === 'zorluk' ? +v : v; kaydet(); if (k === 'ses') ses.duzey(a.ses); if (k === 'soz') ses.sozDuzey(a.soz); if (k === 'fpp' && W.oyuncu && !E) W.fp.sec(!!a.fpp, a.fpp === 2); W.ayarla?.(k); };
   },
   /** ok tuşları ve oyun kolu ile menüde gezinme: yon 1 aşağı, -1 yukarı, 0 seç */
