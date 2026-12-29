@@ -5,22 +5,20 @@ import { b64, clamp, kayit, kaydet, lerp } from './cekirdek.js';
 import { dokuAc, dokularHazir, LOD } from './modeller.js';
 import { NOISE } from './karakter.js';
 
-/** kod: online odada gönderilen değişmez karakter kodu (7.2 ile aynı); etek: palto eteği sallanır; '' oyunun kendi askeri */
+/** kod: online odada gönderilen değişmez karakter kodu; eski sürümler tanımadığı kodu kendi askeri olarak çizer */
 export const KARAKTER = [
-  { id: '', ad: 'Operatör', yazi: 'Oyunun kendi askeri. Zırhı ve miğferi sabittir.', kod: '' },
-  { id: 'poyraz', ad: 'Poyraz', yazi: 'Beyaz saç, yakası kalkık siyah palto, balıkçı kazak.', kod: '000110000000000', etek: 1 },
-  { id: 'tekin', ad: 'Tekin', yazi: 'Beyaz gömlek, kravat, yelek ve ince çerçeveli gözlük.', kod: '111231000010000' },
-  { id: 'boran', ad: 'Boran', yazi: 'Yeşil yakalı uzun kaban, dalgalı koyu saç, kısa sakal.', kod: '220120100000000', etek: 1 },
-  { id: 'demir', ad: 'Demir', yazi: 'Yaralı yüz, dövmeler, kargo pantolon, kılıf ve dizlik.', kod: '332002202100000' },
-  { id: 'alp', ad: 'Alp', yazi: 'Kolsuz taktik üst, teçhizat kemeri, kamuflaj ve uzun botlar.', kod: '440303311000000' }
+  { id: 'bordo', ad: 'Bordo Bereli', yazi: 'Özel Kuvvetler askeri. Bordo bere, kamuflaj, ağır yelek ve sırt çantası.', kod: 'bordo' },
+  { id: 'mit', ad: 'MİT Ajanı', yazi: 'Lacivert takım elbise, güneş gözlüğü ve kulaklık. Sivil görünür, sahaya hazırdır.', kod: 'mit' },
+  { id: 'ozelharekat', ad: 'Özel Harekât', yazi: 'Özel hareket polisi. Miğfer, balaklava, lacivert üniforma ve şarjörlü yelek.', kod: 'ozelharekat' }
 ];
-/** kodun ilk hanesi karakteri söyler: 7.2 ve öncesinden gelen karışık takım da kendi karakterine çevrilir */
-const coz = s => typeof s === 'string' && /^[0-4][0-9a-z]{14}$/.test(s) ? KARAKTER[+s[0] + 1] : null;
-export const kodTemizle = s => coz(s)?.kod || '';
+/** 8.1 ve öncesinin karakterleri (kayıtta adıyla, odada ilk hanesiyle) görünüşü en yakın olana çevrilir */
+const ESKI = { poyraz: 'mit', tekin: 'mit', boran: 'mit', demir: 'ozelharekat', alp: 'bordo' }, bul = id => KARAKTER.find(c => c.id === (Object.hasOwn(ESKI, id) ? ESKI[id] : id));
+const coz = s => typeof s !== 'string' ? null : bul(/^[0-4][0-9a-z]{14}$/.test(s) ? Object.keys(ESKI)[+s[0]] : s) || null;
+export const kodTemizle = s => (coz(s) || KARAKTER[0]).kod;
 
 // --- kayıt: yalnız seçili karakter. 7.2 ve öncesinin kıyafet seçimleri (g) okunmaz, bir sonraki kayıtta silinir
-const kar = () => { if (!kayit.kar || typeof kayit.kar !== 'object') kayit.kar = { id: '' }; delete kayit.kar.g; return kayit.kar; };
-export const secili = () => KARAKTER.find(c => c.id === kar().id) || KARAKTER[0];
+const kar = () => { if (!kayit.kar || typeof kayit.kar !== 'object') kayit.kar = { id: KARAKTER[0].id }; delete kayit.kar.g; return kayit.kar; };
+export const secili = () => bul(kar().id) || KARAKTER[0];
 export const benimKod = () => secili().kod;
 export function sec(id) { kar().id = id; kaydet(); }
 
@@ -79,10 +77,10 @@ export class Etek {
 }
 
 const gc = new Map();
-/** Asker'e giydirilecek takım; veri inmemişse ya da kod boşsa null (oyunun kendi askeri) */
+/** Asker'e giydirilecek takım; veri inmemişse ya da kod tanınmıyorsa null (oyunun kendi askeri) */
 export function takim(kod) {
   const c = V && coz(kod); if (!c || !V.parca[c.id]) return null; let t = gc.get(c.id);
-  if (!t) gc.set(c.id, t = { ad: c.id, geo: ag(c.id), ibm: V.ibm, malzeme: () => malzeme(D), etek: c.etek ? A => new Etek(A, V) : null }); return t;
+  if (!t) gc.set(c.id, t = { ad: c.id, geo: ag(c.id), ibm: V.ibm, malzeme: () => malzeme(D), etek: null }); return t;
 }
 /** birinci şahısta görünen kollar: dirseğin üstünden parmak ucuna, kumaş yakından kabzayı örtmesin diye ön kolda biraz dar */
 export function kolGeo(t, kemikAd) {
